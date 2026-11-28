@@ -1,0 +1,33 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic card = ViewData["card"];
+    dynamic o = ViewData["o"];
+    dynamic projects = ViewData["projects"];
+}
+
+@{ ViewData["title"] = Lang.T("إرسال طلب خدمة"); }
+@{ ViewData["nav"] = "providers"; }
+
+@{
+    dynamic pv = o.Provider;
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "pv", pv }, { "crumbs", Php.List(Php.List(Lang.T("المزوّدون"), Php.Route(Url, "providers.index")), Php.List(pv.FullName, Php.Route(Url, "providers.show", pv)), Php.List(Lang.T("إرسال طلب خدمة"))) }, { "title", Lang.T("إرسال طلب خدمة") }, { "sub", Lang.T("اختر المشروع وتاريخ البدء المقترح، ثم أرسل الطلب ليقرّر المزوّد.") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-7"><div class="wz">
+<form method="post" action="@(Php.Route(Url, "owner.requests.store"))">@Html.AntiForgeryToken()<input type="hidden" name="serviceOfferingID" value="@(o.ServiceOfferingID)">
+@if (Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("لا يمكن إرسال الطلب بعد"))</b>@((Php.Truthy(errors.First("serviceOfferingID")) ? errors.First("serviceOfferingID") : (Php.Truthy(errors.First("projectID")) ? errors.First("projectID") : Lang.T("صحّح الحقول المحدّدة بالأحمر ثم أرسل الطلب."))))</div></div><div style="height:26px"></div></text>}
+<h3>@(Lang.T("طلب")) @(Lang.T(o.Service.ServiceName))</h3><p class="s2">@(Lang.T("يُرسل الطلب إلى")) @(pv.FullName) @(Lang.T("في")) @(Lang.T(o.Area.City))@(Lang.T(". تتابع حالته من «طلباتي»."))</p>
+@if (Php.Truthy(Php.Coll((object?)(projects)).IsEmpty())) {<text>
+<div class="alert warn" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><div><b>@(Lang.T("لا يوجد لديك مشروع نشط في")) @(Lang.T(o.Area.City))</b>@(Lang.T("يقدّم المزوّد هذه الخدمة في")) @(Lang.T(o.Area.City)) @(Lang.T("فقط. أنشئ مشروعًا بعنوان في هذه المدينة أولًا."))</div></div>
+<div class="wz-f"><a class="btn btn-g" href="@(Php.Route(Url, "providers.show", pv))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a><a class="btn btn-p" href="@(Php.Route(Url, "owner.projects.create"))"><i class="bi bi-plus-lg"></i> @(Lang.T("إنشاء مشروع جديد"))</a></div>
+</text>} else {<text>
+<div class="fld"><label>@(Lang.T("المشروع"))<em>*</em></label>@await Html.PartialAsync("~/Views/owner/_ProjectRadios.cshtml", new ViewDataDictionary(ViewData) { { "pv", pv } })</div>
+@await Html.PartialAsync("~/Views/Shared/Components/_Date.cshtml", new DateProps { Name = "startDate", Label = Lang.T("تاريخ بدء الخدمة"), Min = DateTime.Now.ToDateString(), Placeholder = Lang.T("اختر تاريخ البدء"), Weekday = true, Hint = Lang.T("لا يسبق تاريخ بدء المشروع. يمكنك تغييره قبل بدء العمل.") })
+<div class="rv"><div class="rv-h"><b>@(Lang.T("ملخّص الطلب"))</b><span class="badge br">@(Lang.T("طلب جديد"))</span></div>
+  <div class="rv-r"><span class="k"><i class="bi @(o.Service.IconClass)"></i>@(Lang.T("الخدمة"))</span><span class="v">@(Lang.T(o.Service.ServiceName))<small>@(Lang.T(o.Service.CategoryLabel))</small></span><span></span></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-person-fill"></i>@(Lang.T("المزوّد"))</span><span class="v">@(pv.FullName)<small>@(pv.Ref)</small></span><a class="ed" href="@(Php.Route(Url, "providers.show", pv))"><i class="bi bi-eye"></i>@(Lang.T("الملف"))</a></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-geo-alt-fill"></i>@(Lang.T("منطقة الخدمة"))</span><span class="v">@(Lang.T(o.Area.City))<small>@(Lang.T(o.Area.Region))</small></span><span></span></div>
+</div><div class="note"><i class="bi bi-info-circle-fill"></i><span>@(Lang.T("لا يُدفع أي مبلغ عبر دارنا. تتفق مع المزوّد على التفاصيل والتكلفة مباشرة عبر واتساب أو الهاتف."))</span></div>
+<div class="wz-f"><a class="btn btn-g" href="@(Php.Route(Url, "providers.show", pv))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ إرسال الطلب…"))"><i class="bi bi-send-check"></i> @(Lang.T("إرسال طلب الخدمة"))</button></div>
+</text>}
+</form></div></div><div class="col-5"><div class="pvl"><i class="bi bi-eye"></i>@(Lang.T("المزوّد"))</div>@await Html.PartialAsync("~/Views/Shared/_ProviderCard.cshtml", new ViewDataDictionary(ViewData) { { "pv", pv }, { "c", card } })</div></div><div style="height:80px"></div></div>

@@ -1,0 +1,48 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic from = ViewData["from"];
+    dynamic rows = ViewData["rows"];
+    dynamic since = ViewData["since"];
+    dynamic to = ViewData["to"];
+    dynamic type = ViewData["type"];
+}
+
+@{ ViewData["title"] = Lang.T("التقارير"); }
+@{ ViewData["nav"] = "reports"; }
+@{ PushWriter(new StringWriter()); }<style media="print">.hdr,.da-backdrop,.crumbs,.da-noprint{display:none!important}.app-bg{display:none}</style>@{ Php.PushHtml(Context, "head", PopWriter().ToString()); }
+
+@{
+    dynamic types = Lang.Tr(Darana.Controllers.Admin.ReportController.TYPES);
+    dynamic levels = Lang.Tr(Darana.Controllers.Admin.ReportController.LEVELS);
+    dynamic exportUrl = Php.Route(Url, "admin.reports.export", type == "demand" ? Php.Map("type", "demand") : Php.Map("type", "financial", "from", from, "to", to));
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "types", types }, { "levels", levels }, { "exportUrl", exportUrl }, { "crumbs", Php.List(Php.List(Lang.T("التقارير"))) }, { "title", Php.Idx(types, type) }, { "aside", "<span class=\"da-noprint\" style=\"display:flex;gap:10px\"><a class=\"btn btn-o btn-lg\" href=\"" + exportUrl + Lang.T("\"><i class=\"bi bi-file-earmark-excel\"></i>تصدير Excel</a><button type=\"button\" class=\"btn btn-o btn-lg\" data-da-print><i class=\"bi bi-printer\"></i>طباعة</button></span>") } })
+<div class="wrap">
+<form method="get" class="row g-4 align-items-end da-noprint" style="margin-bottom:6px">
+  <div class="col-3">@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "type", Label = Lang.T("نوع التقرير"), Icon = "bi-bar-chart", Options = types, Value = type, Required = false, Attributes = Php.Map("data-da-autosubmit", true) })</div>
+@if (type == "financial") {<text>
+  <div class="col-3">@await Html.PartialAsync("~/Views/Shared/Components/_Date.cshtml", new DateProps { Name = "from", Label = Lang.T("من"), Value = from, Placeholder = Lang.T("بداية الفترة") })</div>
+  <div class="col-3">@await Html.PartialAsync("~/Views/Shared/Components/_Date.cshtml", new DateProps { Name = "to", Label = Lang.T("إلى"), Value = to, Placeholder = Lang.T("نهاية الفترة") })</div>
+  <div class="col-3"><div class="fld"><button type="submit" class="btn btn-p btn-full" style="height:58px"><i class="bi bi-funnel"></i>@(Lang.T("عرض التقرير"))</button></div></div>
+</text>} else {<text>
+  <div class="col-9"><div class="fld"><p class="rep-note"><i class="bi bi-info-circle"></i>@(Lang.T("طلبات آخر")) @(Fmt.Count(Darana.Controllers.Admin.ReportController.MONTHS, "month")) @(Lang.T("(منذ")) @(DaDate.Human(since))@(Lang.T(") مقابل عدد المزوّدين الذين يقدّمون الخدمة في المدينة. الأعلى أولًا: هنا نحتاج نستقطب مزوّدين أكثر."))</p></div></div>
+</text>}
+</form>
+@if (type == "financial") {<text>
+<div class="lst-h" style="padding:18px 0 16px"><h3>@(Lang.T("العمليات من")) @(DaDate.Human(from)) @(Lang.T("إلى")) @(DaDate.Human(to))<small>(<bdi>@(Php.Coll((object?)(rows)).Count())</bdi>)</small></h3></div>
+<div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("التاريخ"))</th><th>@(Lang.T("اسم المزوّد"))</th><th>@(Lang.T("الباقة"))</th><th>@(Lang.T("طريقة الدفع"))</th><th>@(Lang.T("المبلغ"))</th><th>@(Lang.T("الضريبة"))</th><th>@(Lang.T("حالة العملية"))</th></tr></thead><tbody>
+@{ var __l1 = Php.Iter((object?)(rows)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic r_ in __l1) {<text>
+<tr><td><bdi>@(DaDate.Human(Php.Idx(r_, "date")))</bdi></td><td>@(Php.Idx(r_, "provider"))</td><td>@(Php.Idx(r_, "plan"))</td><td>@(Php.Idx(r_, "method"))</td><td><bdi>@(Fmt.Money(Php.Idx(r_, "amount")))</bdi> @(Lang.T("ر.س"))</td><td><bdi>@(Fmt.Money(Php.Idx(r_, "vat")))</bdi> @(Lang.T("ر.س"))</td><td>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Payment(Php.Idx(r_, "payment").PaymentStatus) })</td></tr>
+</text>}} else {<text><tr><td colspan="7" style="color:var(--ink-2)">@(Lang.T("لا توجد عمليات في هذه الفترة."))</td></tr></text>}
+</tbody></table></div>
+</text>} else {<text>
+<div class="lst-h" style="padding:18px 0 16px"><h3>@(Lang.T("الطلب مقابل العرض"))<small>(<bdi>@(Php.Coll((object?)(rows)).Count())</bdi>)</small></h3><span class="rep-legend">@foreach (var (k_, __v2) in Php.Each((object?)(levels))) { dynamic label_ = Php.At(__v2, 0);<text> <span class="lv lv-@(k_)">@(label_)</span></text>}</span></div>
+<div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("الخدمة"))</th><th>@(Lang.T("المدينة"))</th><th>@(Lang.T("عدد الطلبات"))</th><th>@(Lang.T("عدد المزوّدين"))</th><th>@(Lang.T("الطلبات لكل مزوّد"))</th><th>@(Lang.T("المستوى"))</th></tr></thead><tbody>
+@{ var __l3 = Php.Iter((object?)(rows)).ToList(); }
+@if (__l3.Count > 0) {foreach (dynamic r_ in __l3) {<text>
+<tr class="row-@(Php.Idx(r_, "level"))"><td><b>@(Php.Idx(r_, "service"))</b></td><td>@(Php.Idx(r_, "city"))</td><td><bdi>@(Php.Idx(r_, "requests"))</bdi></td><td><bdi>@(Php.Idx(r_, "providers"))</bdi></td><td><bdi>@(Php.NumberFormat(Php.Idx(r_, "ratio"), 1))</bdi></td><td><span class="lv lv-@(Php.Idx(r_, "level"))">@(Php.Idx(Php.Idx(levels, Php.Idx(r_, "level")), 0))</span></td></tr>
+</text>}} else {<text><tr><td colspan="6" style="color:var(--ink-2)">@(Lang.T("لا توجد طلبات أو عروض بعد."))</td></tr></text>}
+</tbody></table></div>
+</text>}
+<div style="height:80px"></div></div>

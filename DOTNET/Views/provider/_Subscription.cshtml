@@ -1,0 +1,33 @@
+@{
+    dynamic pay = null;
+    dynamic pl = null;
+    dynamic current = ViewData["current"];
+    dynamic history = ViewData["history"];
+    dynamic plans = ViewData["plans"];
+    dynamic queued = ViewData["queued"];
+}
+
+<section class="sub-sec" id="subscription"><div class="lst-h" style="padding:44px 0 18px"><h3><i class="bi bi-patch-check" style="color:var(--brown);margin-inline-end:8px"></i>@(Lang.T("الاشتراك"))</h3></div>
+@if (Php.Truthy(current)) {<text>
+<div class="dt"><div class="dt-h"><div><div class="r1">@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Subscription("Active"), Icon = true })<span class="swatch">@(Lang.T(current.Plan.PlanName))</span></div>
+  <h2>@(Lang.T("اشتراكك فعّال"))</h2><p>@(Lang.T(current.Plan.PlanName)) @(Lang.T("· من")) @(DaDate.Human(current.StartDate)) @(Lang.T("إلى")) @(DaDate.Human(current.EndDate))@if (Php.Truthy(Php.Coll((object?)(queued)).IsNotEmpty())) {<text> @(Lang.T("· يليه")) @(Lang.T(Php.Coll((object?)(queued)).First().Plan.PlanName)) @(Lang.T("من")) @(DaDate.Human(Php.Coll((object?)(queued)).First().StartDate))</text>}</p></div><div class="dtile"><span class="d"><bdi>@(current.DaysLeft())</bdi></span><div><span class="lb">@(Lang.T("الأيام المتبقية"))</span><span class="m">@(Lang.T("حتى")) @(DaDate.Dm(current.EndDate))</span><small>@(DaDate.Weekday(current.EndDate)) · @(DaDate.Relative(current.EndDate))</small></div></div></div></div>
+</text>} else {<text>
+<div class="alert warn" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><div><b>@(Lang.T("لا يوجد اشتراك فعّال"))</b>@(Lang.T("عرضك لا يظهر في نتائج البحث حاليًا. اختر باقة أدناه ليصلك الملّاك من جديد. الخدمات الجارية تستمر كما هي."))</div></div>
+</text>}
+<div class="lst-h" style="padding:34px 0 18px"><h3>@(Lang.T("الباقات"))@(Php.Truthy(current) ? Lang.T(" · التجديد يبدأ بعد انتهاء اشتراكك الحالي") : "")</h3></div>
+<div class="row g-4">@foreach (dynamic pc_ in Php.Iter((object?)(plans))) {<text>@{
+    pl = Php.Idx(pc_, "plan");
+}<div class="col-4"><div class="plan@(Php.Truthy(Php.Idx(pc_, "hot")) ? " hot" : "")">
+  <div class="tp"><h3>@(Lang.T(pl.PlanName))</h3>@if (Php.Truthy(Php.Idx(pc_, "hot"))) {<text><span class="badge br">@(Lang.T("الأكثر اختيارًا"))</span></text>} else if (Php.Truthy(Php.Idx(pc_, "best"))) {<text><span class="badge ok">@(Lang.T("أفضل قيمة"))</span></text>}</div><p class="d">@(Lang.T(pl.Description))</p>
+  <div class="pr"><b>@(Php.Idx(pc_, "price"))</b><span>@(Lang.T("ر.س"))</span></div><div class="du">@(Lang.T("مدّة الاشتراك:")) @(Php.Idx(pc_, "duration"))@if (Php.Idx(pc_, "save") > 0) {<text> @(Lang.T("· وفّر")) <bdi>@(Php.Idx(pc_, "save"))%</bdi></text>}</div>
+  <ul><li><i class="bi bi-check-circle-fill"></i><span>@(Lang.T("ظهور في نتائج البحث والتصفية"))</span></li><li><i class="bi bi-check-circle-fill"></i><span>@(Lang.T("استقبال طلبات المشاريع والمواعيد"))</span></li><li><i class="bi bi-check-circle-fill"></i><span>@(Lang.T("ملف مهني ومعرض أعمال"))</span></li><li><i class="bi bi-check-circle-fill"></i><span>@(Lang.T("فاتورة اشتراك إلكترونية"))</span></li></ul><a class="btn @(Php.Truthy(Php.Idx(pc_, "hot")) ? "btn-s" : "btn-o") btn-lg" href="@(Php.Route(Url, "provider.subscription.pay", pl.SubscriptionPlanID))">@(Php.Truthy(current) ? Lang.T("جدّد بهذه الباقة") : Lang.T("اشترك الآن"))</a></div></div></text>}</div>
+<div class="lst-h" style="padding:40px 0 18px"><h3>@(Lang.T("سجل الاشتراكات"))<small>(<bdi>@(Php.Coll((object?)(history)).Count())</bdi>)</small></h3></div>
+<div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("الباقة"))</th><th>@(Lang.T("البداية"))</th><th>@(Lang.T("النهاية"))</th><th>@(Lang.T("الحالة"))</th><th>@(Lang.T("الدفع"))</th><th>@(Lang.T("المبلغ"))</th><th></th></tr></thead><tbody>
+@{ var __l1 = Php.Iter((object?)(history)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic s_ in __l1) {<text>@{
+    pay = s_.Payment;
+}
+<tr><td><b>@(Lang.T(s_.Plan.PlanName))</b></td><td><bdi>@(DaDate.Human(s_.StartDate))</bdi></td><td><bdi>@(DaDate.Human(s_.EndDate))</bdi></td><td>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Subscription(s_.SubscriptionStatus) })</td><td>@if (Php.Truthy(pay)) {<text>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Payment(pay.PaymentStatus) }) <small style="color:var(--ink-2)">@(Php.Idx(Lang.Tr(Payment.METHODS), pay.PaymentMethod) ?? pay.PaymentMethod)</small></text>}</td><td><bdi>@(Fmt.Money(pay.Amount ?? s_.Plan.Price))</bdi> @(Lang.T("ر.س"))</td><td>@if (Php.Truthy(pay) && pay.PaymentStatus == "Paid") {<text><a class="btn btn-o btn-sm" href="@(Php.Route(Url, "provider.invoice", pay))"><i class="bi bi-receipt"></i>@(pay.InvoiceRef)</a></text>} else if (Php.Truthy(pay) && pay.PaymentStatus == "Failed") {<text><a class="btn btn-g btn-sm" href="@(Php.Route(Url, "provider.subscription.retry", pay))"><i class="bi bi-arrow-repeat"></i>@(Lang.T("إعادة المحاولة"))</a></text>}</td></tr>
+</text>}} else {<text><tr><td colspan="7" style="color:var(--ink-2)">@(Lang.T("لا توجد اشتراكات بعد."))</td></tr></text>}
+</tbody></table></div>
+</section>

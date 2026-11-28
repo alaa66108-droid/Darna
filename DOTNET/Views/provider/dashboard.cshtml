@@ -1,0 +1,67 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic st = null;
+    dynamic active = ViewData["active"];
+    dynamic appts = ViewData["appts"];
+    dynamic chart = ViewData["chart"];
+    dynamic completed = ViewData["completed"];
+    dynamic current = ViewData["current"];
+    dynamic pending = ViewData["pending"];
+    dynamic rating = ViewData["rating"];
+    dynamic total = ViewData["total"];
+    dynamic visible = ViewData["visible"];
+}
+
+@{ ViewData["title"] = Lang.T("الصفحة الرئيسية"); }
+@{ ViewData["nav"] = "dashboard"; }
+
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "crumbs", Php.List(Php.List(Lang.T("الصفحة الرئيسية"))) }, { "title", Lang.T("الصفحة الرئيسية") }, { "badge", Php.Truthy(active) ? "<a class=\"badge ok ttl-badge\" href=\"" + Php.Route(Url, "provider.profile") + Lang.T("#subscription\"><i class=\"bi bi-check-circle-fill\"></i>الاشتراك فعّال</a>") : "<a class=\"badge err ttl-badge\" href=\"" + Php.Route(Url, "provider.profile") + Lang.T("#subscription\"><i class=\"bi bi-exclamation-circle-fill\"></i>الاشتراك منتهي</a>") }, { "aside", "<a class=\"btn btn-p btn-lg\" href=\"" + Php.Route(Url, "provider.requests", Php.Map("tab", "pending")) + Lang.T("\"><i class=\"bi bi-inbox\"></i>الطلبات الواردة</a>") } })
+<div class="wrap">
+@{
+    dynamic overdue = Php.Coll((object?)(Php.Coll((object?)(current)).Filter((r_) => r_.IsOverdue()))).Count();
+    dynamic kpis = Php.List(Php.List(Lang.T("خدمات حالية مُسندة إليك"), "bi-tools", "brown", Php.Coll((object?)(current)).Count(), Php.Truthy(overdue) ? Fmt.Count(overdue, "service") + " " + Lang.T("متأخرة") : Lang.T("لا توجد خدمات متأخرة"), Php.Route(Url, "provider.services")), Php.List(Lang.T("إجمالي طلبات الخدمة"), "bi-envelope-paper", "green", total, completed + Lang.T(" مكتمل"), Php.Route(Url, "provider.requests")), Php.List(Lang.T("طلبات معلّقة"), "bi-hourglass-split", "amber", Php.Coll((object?)(pending)).Count(), Lang.T("بانتظار ردّك"), Php.Route(Url, "provider.requests", Php.Map("tab", "pending"))), Php.List(Lang.T("المواعيد القادمة"), "bi-calendar-event", "green", Php.Coll((object?)(appts)).Count(), Lang.T("زيارات معاينة محجوزة"), Php.Route(Url, "provider.appointments")), Php.List(Lang.T("متوسط تقييمك"), "bi-star", "sand", Php.Truthy(Php.Idx(rating, "count")) ? Php.NumberFormat(Php.Idx(rating, "avg"), 1) : "-", Fmt.Count(Php.Idx(rating, "count"), "rating"), Php.Route(Url, "provider.ratings")));
+}
+<div class="kpi-grid">
+@foreach (var (loop, __v1) in Php.Loop((object?)(kpis))) { dynamic label_ = Php.At(__v1, 0); dynamic icon_ = Php.At(__v1, 1); dynamic tone_ = Php.At(__v1, 2); dynamic n_ = Php.At(__v1, 3); dynamic sub_ = Php.At(__v1, 4); dynamic href_ = Php.At(__v1, 5);<text>
+  <a class="kpi-card kc-@(tone_)" href="@(href_)">
+    <div class="kc-top"><span class="kc-i"><i class="bi @(icon_)"></i></span><span class="kc-t">@(label_)</span><i class="bi bi-arrow-left kc-go"></i></div>
+    <div class="kc-n"><bdi dir="ltr">@(n_)</bdi>@if (icon_ == "bi-star" && Php.Truthy(Php.Idx(rating, "count"))) {<text><small>/ 5</small></text>}</div>
+    <div class="kc-s">@(sub_)</div>
+  </a>
+</text>}
+  <a class="kpi-card kc-dark" href="@(Php.Route(Url, "provider.profile"))#subscription">
+    <div class="kc-top"><span class="kc-i"><i class="bi bi-patch-check"></i></span><span class="kc-t">@(Lang.T("الاشتراك"))</span><i class="bi bi-arrow-left kc-go"></i></div>
+    <div class="kc-n kc-txt">@(Php.Truthy(active) ? Lang.T(active.Plan.PlanName) : Lang.T("لا يوجد اشتراك فعّال"))</div>
+    <div class="kc-s">@if (Php.Truthy(active)) {<text>@(Lang.T("ينتهي")) @(DaDate.Relative(active.EndDate)) · @(Php.Truthy(visible) ? Lang.T("ظاهر في البحث") : Lang.T("غير ظاهر في البحث"))</text>} else {<text>@(Lang.T("اشترك في باقة ليظهر عرضك للملّاك."))</text>}</div>
+  </a>
+</div>
+@await Html.PartialAsync("~/Views/Shared/_Chart.cshtml", new ViewDataDictionary(ViewData) { { "overdue", overdue }, { "kpis", kpis }, { "chart", chart }, { "title", Lang.T("طلباتك خلال آخر 6 أشهر") }, { "sub", Lang.T("الطلبات الواردة مقابل الطلبات التي قبلتها كل شهر.") }, { "icon", "bi-bar-chart-line" } })
+<div class="row g-4 align-items-start" style="margin-top:8px"><div class="col-8"><div class="lst" id="current"><div class="lst-h"><h3>@(Lang.T("خدماتي الحالية"))<small>(<bdi>@(Php.Coll((object?)(current)).Count())</bdi>)</small></h3><a class="btn btn-g btn-sm" href="@(Php.Route(Url, "provider.services"))#current">@(Lang.T("تحديث التقدّم"))</a></div>
+@{ var __l2 = Php.Iter((object?)(current)).ToList(); }
+@if (__l2.Count > 0) {foreach (var (loop, r_) in Php.Loop(__l2)) {<text>@{
+    st = Status.Request(r_.State);
+}
+<a class="rq" href="@(Php.Route(Url, "provider.requests", Php.Map("request", r_.ServiceRequestID)))"><span class="av @(Php.Idx(Php.List("", "av-s", "av-g", "av-a"), loop.Index % 4))">@(r_.Project.Owner.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(r_.Project.Owner.FullName)</b>@if (Php.Truthy(r_.IsOverdue())) {<text><span class="badge err">@(Lang.T("متأخرة"))</span></text>} else {<text>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = st })</text>}</div>
+    <div class="t2">@(Lang.T(r_.Offering.Service.ServiceName)) · @(r_.Project.ProjectName)</div>
+    <div class="t3"><span><i class="bi bi-geo-alt-fill"></i>@(Lang.T(r_.Offering.Area.City))</span><span><i class="bi bi-calendar-event"></i>@(Lang.T("يبدأ")) <bdi>@(DaDate.Dm(r_.StartDate))</bdi></span><span><i class="bi bi-graph-up-arrow"></i><bdi>@(r_.ServiceProgress)%</bdi></span><span class="swatch lt" style="height:24px;font-size:11px">@(r_.Ref)</span></div><div class="prg"><i style="width:@(r_.ServiceProgress)%"></i></div></div></a>
+</text>}} else {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لا توجد خدمات حالية. اقبل الطلبات الواردة لتظهر هنا."))</span></div></text>}
+</div>
+<div class="lst" style="margin-top:24px"><div class="lst-h"><h3>@(Lang.T("طلبات معلّقة"))<small>(<bdi>@(Php.Coll((object?)(pending)).Count())</bdi>)</small></h3></div>
+@{ var __l3 = Php.Iter((object?)(Php.Coll((object?)(pending)).Take(5))).ToList(); }
+@if (__l3.Count > 0) {foreach (var (loop, r_) in Php.Loop(__l3)) {<text>
+<a class="rq" href="@(Php.Route(Url, "provider.requests", Php.Map("tab", "pending", "request", r_.ServiceRequestID)))"><span class="av av-s">@(r_.Project.Owner.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(r_.Project.Owner.FullName)</b><span class="badge warn">@(Lang.T("طلب معلّق"))</span></div>
+    <div class="t2">@(Lang.T(r_.Offering.Service.ServiceName)) · @(r_.Project.ProjectName)</div>
+    <div class="t3"><span><i class="bi bi-geo-alt-fill"></i>@(Lang.T(r_.Offering.Area.City))</span><span><i class="bi bi-calendar-event"></i>@(Lang.T("يبدأ")) <bdi>@(DaDate.Dm(r_.StartDate))</bdi></span><span class="swatch lt" style="height:24px;font-size:11px">@(r_.Ref)</span></div></div></a>
+</text>}} else {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لا توجد طلبات معلّقة."))</span></div></text>}
+</div></div>
+<div class="col-4"><div class="lst"><div class="lst-h"><h3>@(Lang.T("المواعيد القادمة"))<small>(<bdi>@(Php.Coll((object?)(appts)).Count())</bdi>)</small></h3></div>
+@{ var __l4 = Php.Iter((object?)(appts)).ToList(); }
+@if (__l4.Count > 0) {foreach (var (loop, a_) in Php.Loop(__l4)) {<text>
+<a class="rq" href="@(Php.Route(Url, "provider.appointments", Php.Map("appointment", a_.AppointmentID)))"><span class="av av-g">@(a_.Project.Owner.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(a_.Project.Owner.FullName)</b>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Appointment(a_.ShownStatus, "provider") })</div>
+    <div class="t2">@(Lang.T(a_.Offering.Service.ServiceName)) · @(a_.Project.ProjectName)</div>
+    <div class="t3"><span><i class="bi bi-calendar-event"></i><bdi>@(DaDate.Weekday(a_.AppointmentDate)) @(DaDate.Dm(a_.AppointmentDate))</bdi></span><span><i class="bi bi-clock"></i><bdi>@(DaDate.TimeNum(a_.AppointmentTime))</bdi> @(DaDate.TimeSuffix(a_.AppointmentTime))</span></div></div></a>
+</text>}} else {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لا توجد مواعيد قادمة."))</span></div></text>}
+</div></div></div><div style="height:80px"></div></div>

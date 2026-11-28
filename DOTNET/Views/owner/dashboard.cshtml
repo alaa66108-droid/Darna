@@ -1,0 +1,55 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic mb = null;
+    dynamic st = null;
+    dynamic owner = ViewData["owner"];
+    dynamic p = ViewData["p"];
+    dynamic projects = ViewData["projects"];
+    dynamic providers = ViewData["providers"];
+    dynamic upcoming = ViewData["upcoming"];
+}
+
+@{ ViewData["title"] = Lang.T("الصفحة الرئيسية"); }
+@{ ViewData["nav"] = "dashboard"; }
+
+@{
+    dynamic pr = p.Progress();
+    dynamic phase = p.Phase();
+    dynamic reqs = Php.Coll((object?)(Php.Coll((object?)(p.Requests)).WhereNotIn("serviceStatus", Php.List("Rejected", "Cancelled")))).SortBy("startDate");
+    dynamic pUpcoming = p.Appointments.Filter.IsUpcoming();
+    dynamic overdue = Php.Coll((object?)(reqs.Filter.IsOverdue())).Count();
+    dynamic dash = Php.Round(376.99 * pr / 100, 1);
+    dynamic opts = Php.Coll((object?)(Php.Coll((object?)(projects)).MapWithKeys((x_) => Php.Map(x_.ProjectID, x_.ProjectName)))).All();
+    dynamic aside = "<form method=\"get\" action=\"" + Php.Route(Url, "owner.dashboard") + "\" style=\"min-width:320px\" data-da-full>" + Php.Render(await Html.PartialAsync("~/Views/Shared/Components/_SelectInline.cshtml", new SelectInlineProps { Name = "project", Options = opts, Value = p.ProjectID })) + "</form>";
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "pr", pr }, { "phase", phase }, { "reqs", reqs }, { "pUpcoming", pUpcoming }, { "overdue", overdue }, { "dash", dash }, { "opts", opts }, { "aside", aside }, { "crumbs", Php.List(Php.List(Lang.T("الصفحة الرئيسية"))) }, { "title", Lang.T("الصفحة الرئيسية") }, { "sub", Lang.T("أهلًا ") + owner.FirstName + Lang.T("، هذه خلاصة مشروعك: الإنجاز والمراحل والخدمات والمواعيد القادمة.") }, { "aside", aside } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-8"><div class="dash">
+    <div class="dash-h"><div><h4>@(p.ProjectName)</h4><small>@(p.Address.District)@(Lang.T("،")) @(Lang.T(p.Address.City)) @(Lang.T("· تاريخ البدء")) <bdi>@(p.StartDate.Day)</bdi> @(DaDate.Month(p.StartDate.Month)) @(p.StartDate.Year)</small></div><a class="swatch lt" href="@(Php.Route(Url, "owner.projects.show", p))">@(p.Ref)</a></div>
+    <div class="dash-b">
+      <div class="d-top"><div class="ring"><svg width="148" height="148" viewBox="0 0 148 148" fill="none"><circle cx="74" cy="74" r="60" stroke="#F3ECE7" stroke-width="14"/>@if (pr > 0) {<text><circle cx="74" cy="74" r="60" stroke="#724428" stroke-width="14" stroke-linecap="round" stroke-dasharray="@(dash) 377" transform="rotate(-90 74 74)"/></text>}</svg><div class="c"><b><bdi>@(pr)%</bdi></b><span>@(Lang.T("إنجاز المشروع"))</span></div></div>
+        <div class="kpis"><div class="kpi"><i class="bi bi-tools"></i><b>@(Php.Coll((object?)(reqs)).Count())</b><span>@(Lang.T("خدمات في المشروع"))</span></div><div class="kpi"><i class="bi bi-calendar-event"></i><b>@(Php.Coll((object?)(pUpcoming)).Count())</b><span>@(Lang.T("مواعيد قادمة"))</span></div><div class="kpi@(Php.Truthy(overdue) ? " late" : "")"><i class="bi bi-exclamation-triangle-fill"></i><b>@(overdue)</b><span>@(Lang.T("خدمة متأخرة"))</span></div></div></div>
+      <div class="phases">@foreach (var (n_, label_) in Php.Each((object?)(Lang.Tr(Service.PHASES)))) {<text><div class="@(n_ < phase ? "f" : (n_ == phase ? "h" : ""))"><i></i>@(label_)</div></text>}</div>
+      <div class="svc-rows">@{ var __l1 = Php.Iter((object?)(reqs)).ToList(); }
+@if (__l1.Count > 0) {foreach (var (loop, r_) in Php.Loop(__l1)) {<text>@{
+    st = Status.Request(r_.State, "owner", r_);
+    mb = r_.ServiceStatus == "Completed" ? "g" : (Php.Truthy(r_.IsOverdue()) ? "r" : "");
+}<a class="sr" href="@(Php.Route(Url, "owner.requests", Php.Map("request", r_.ServiceRequestID)))"><span class="av @(Php.Idx(Php.List("", "av-s", "av-a", "av-g"), loop.Index % 4))">@(r_.Offering.Provider.Initials)</span><div><b>@(Lang.T(r_.Offering.Service.ServiceName))</b><span class="s">@(r_.Offering.Provider.FullName)</span></div><div class="mb @(mb)"><i style="width:@(r_.ServiceProgress)%"></i></div><span class="st">@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = st })</span></a></text>}} else {<text><div class="sr"><span class="av av-s"><i class="bi bi-search"></i></span><div><b>@(Lang.T("لا توجد خدمات بعد"))</b><span class="s">@(Lang.T("ابحث عن مزوّد في")) @(Lang.T(p.Address.City)) @(Lang.T("وأرسل طلب الخدمة."))</span></div><div></div><span class="st"><a class="btn btn-p btn-sm" href="@(Php.Route(Url, "providers.index", Php.Map("city", p.Address.City)))">@(Lang.T("ابحث"))</a></span></div></text>}</div>
+    </div></div></div>
+<div class="col-4"><div class="lst"><div class="lst-h"><h3>@(Lang.T("المواعيد القادمة"))<small>(<bdi>@(Php.Coll((object?)(upcoming)).Count())</bdi>)</small></h3><a class="btn btn-g btn-sm" href="@(Php.Route(Url, "owner.appointments"))">@(Lang.T("الكل"))</a></div>
+@{ var __l2 = Php.Iter((object?)(upcoming)).ToList(); }
+@if (__l2.Count > 0) {foreach (var (loop, a_) in Php.Loop(__l2)) {<text>
+<a class="rq" href="@(Php.Route(Url, "owner.appointments", Php.Map("appointment", a_.AppointmentID)))"><span class="av av-s">@(a_.Offering.Provider.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(a_.Offering.Provider.FullName)</b>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Appointment(a_.ShownStatus) })</div>
+    <div class="t2">@(Lang.T(a_.Offering.Service.ServiceName)) · @(a_.Project.ProjectName)</div>
+    <div class="t3"><span><i class="bi bi-calendar-event"></i><bdi>@(DaDate.Weekday(a_.AppointmentDate)) @(DaDate.Dm(a_.AppointmentDate))</bdi></span><span><i class="bi bi-clock"></i><bdi>@(DaDate.TimeNum(a_.AppointmentTime))</bdi> @(DaDate.TimeSuffix(a_.AppointmentTime))</span></div></div></a>
+</text>}} else {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لا توجد مواعيد قادمة."))</span></div></text>}
+</div>
+<div class="lst" style="margin-top:24px"><div class="lst-h"><h3>@(Lang.T("المزوّدون المختارون"))<small>(<bdi>@(Php.Coll((object?)(providers)).Count())</bdi>)</small></h3></div>
+@{ var __l3 = Php.Iter((object?)(providers)).ToList(); }
+@if (__l3.Count > 0) {foreach (var (loop, pv_) in Php.Loop(__l3)) {<text>
+<div class="rq"><span class="av av-g">@(pv_.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(pv_.FullName)</b><span style="display:flex;gap:6px"><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Wa(pv_.WhatsappNumber))" target="_blank" rel="noopener" aria-label="@(Lang.T("واتساب"))"><i class="bi bi-whatsapp"></i></a><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Tel(pv_.PhoneNumber))" aria-label="@(Lang.T("اتصال"))"><i class="bi bi-telephone"></i></a></span></div>
+    <div class="t2">@(Php.Coll((object?)(Php.Coll((object?)(Php.Coll((object?)(Php.Coll((object?)(Php.Coll((object?)(p.Requests)).Filter((r_) => r_.Offering.ServiceProviderID == pv_.ServiceProviderID))).Pluck("offering.service.serviceName"))).Unique())).Map((n_) => Lang.T(n_)))).Implode(Lang.T("، ")))</div>
+    <div class="t3"><span><i class="bi bi-telephone"></i><bdi>@(Fmt.Phone(pv_.PhoneNumber))</bdi></span></div></div></div>
+</text>}} else {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لم يُقبل أي طلب في هذا المشروع بعد."))</span></div></text>}
+</div></div></div><div style="height:80px"></div></div>

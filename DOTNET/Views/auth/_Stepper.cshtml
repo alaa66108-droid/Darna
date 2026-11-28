@@ -1,0 +1,9 @@
+@{
+    dynamic step = ViewData["step"];
+    dynamic type = ViewData["type"];
+}
+
+@{
+    dynamic s2 = type == "provider" ? Php.List(Lang.T("البيانات المهنية"), Lang.T("الخبرة والتصنيف والأعمال")) : Php.List(Lang.T("العنوان"), Lang.T("موقع سكنك"));
+}
+<div class="stepper">@if (step == 1) {<text><div class="st on"><span class="n">1</span><div><b>@(Lang.T("بيانات الحساب"))</b><small>@(Lang.T("الاسم والتواصل وكلمة المرور"))</small></div></div><span class="sl"></span><div class="st "><span class="n">2</span><div><b>@(Php.Idx(s2, 0))</b><small>@(Php.Idx(s2, 1))</small></div></div></text>} else {<text><a class="st done" href="@(Php.Route(Url, type == "provider" ? "register.provider" : "register.owner"))"><span class="n"><i class="bi bi-check-lg"></i></span><div><b>@(Lang.T("بيانات الحساب"))</b><small>@(Lang.T("الاسم والتواصل وكلمة المرور"))</small></div></a><span class="sl done"></span><div class="st on"><span class="n">2</span><div><b>@(Php.Idx(s2, 0))</b><small>@(Php.Idx(s2, 1))</small></div></div></text>}</div>

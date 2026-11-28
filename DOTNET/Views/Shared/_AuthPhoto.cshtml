@@ -1,0 +1,22 @@
+@{
+    dynamic photo = ViewData["photo"];
+}
+
+@if (photo == "login") {<text>
+<aside class="au-photo"><div class="bg pb im-hero"></div><div class="ov"></div>
+  <div class="in"><div class="ph-top"><span class="pill glass"><span class="dot"></span>@(Lang.T("سكن يليق بك"))</span></div>
+  <div><div class="fcard pj"><div class="t"><span>@(Lang.T("مشروعك بانتظارك"))</span><span class="swatch lt">DR-2026-0147</span></div><h4>@(Lang.T("فيلا الفناتير · الجبيل"))</h4>
+  <div class="l"><span>@(Lang.T("المرحلة")) <bdi>03</bdi> @(Lang.C("من", "of")) <bdi>04</bdi> @(Lang.T("· التشطيبات"))</span><b><bdi>62%</bdi></b></div><div class="course"><i class='f'></i><i class='f'></i><i class='f'></i><i class='f'></i><i class='f'></i><i class='f'></i><i class="f" style="opacity:.5"></i><i></i><i></i><i></i></div></div><div style="margin-top:34px"><h2>@(Lang.T("بيتك يستحق")) <em>@(Lang.T("أمهر الأيادي"))</em></h2><p class="lead">@(Lang.T("سجّل دخولك لتتابع مراحل مشروعك، وتقارن المزوّدين، وتحدّث طلباتك."))</p></div></div></div></aside>
+</text>} else if (photo == "provider") {<text>
+<aside class="au-photo"><div class="bg pb im-paint"></div><div class="ov"></div>
+  <div class="in"><div class="ph-top"><span class="pill glass"><span class="dot"></span>@(Lang.T("سكن يليق بك"))</span></div>
+  <div><div style="margin-top:0"><h2>@(Lang.T("اعرض خدماتك أمام")) <em>@(Lang.T("ملّاك المنازل"))</em></h2><p class="lead">@(Lang.T("انضم إلى مزوّدي دارنا المعتمدين، واستقبل طلبات مشاريع حقيقية."))</p><ul><li><i class="bi bi-check-lg"></i>@(Lang.T("ملف مهني ومعرض أعمال"))</li><li><i class="bi bi-check-lg"></i>@(Lang.T("طلبات ومواعيد من ملّاك حقيقيين"))</li><li><i class="bi bi-check-lg"></i>@(Lang.T("تقييمات تبني سمعتك"))</li></ul></div></div></div></aside>
+</text>} else if (photo == "status") {<text>
+<aside class="au-photo"><div class="bg pb im-arch"></div><div class="ov"></div>
+  <div class="in"><div class="ph-top"><span class="pill glass"><span class="dot"></span>@(Lang.T("سكن يليق بك"))</span></div>
+  <div><div style="margin-top:0"><h2>@(Lang.T("نراجع كل حساب")) <em>@(Lang.T("بعناية"))</em></h2><p class="lead">@(Lang.T("اعتماد المزوّدين هو ما يجعل الملّاك يثقون بكل اسم يرونه في دارنا."))</p><ul><li><i class="bi bi-check-lg"></i>@(Lang.T("مراجعة بيانات الخبرة والتصنيف"))</li><li><i class="bi bi-check-lg"></i>@(Lang.T("التحقق من معرض الأعمال"))</li><li><i class="bi bi-check-lg"></i>@(Lang.T("إشعارك فور اكتمال الاعتماد"))</li></ul></div></div></div></aside>
+</text>} else {<text>
+<aside class="au-photo"><div class="bg pb im-interior"></div><div class="ov"></div>
+  <div class="in"><div class="ph-top"><span class="pill glass"><span class="dot"></span>@(Lang.T("سكن يليق بك"))</span></div>
+  <div><div style="margin-top:0"><h2>@(Lang.T("ابنِ بيتك")) <em>@(Lang.T("بخطوات واضحة"))</em></h2><p class="lead">@(Lang.T("أنشئ حسابك خلال دقيقة، وابدأ بتنظيم مشروعك مع أفضل المزوّدين."))</p><ul><li><i class="bi bi-check-lg"></i>@(Lang.T("ابحث وقارن مزوّدين معتمدين"))</li><li><i class="bi bi-check-lg"></i>@(Lang.T("أرسل طلبات الخدمة وتابع تقدّمها"))</li><li><i class="bi bi-check-lg"></i>@(Lang.T("قيّم المزوّد بعد اكتمال العمل"))</li></ul></div></div></div></aside>
+</text>}

@@ -1,0 +1,7 @@
+@{
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic projects = ViewData["projects"];
+}
+
+<div role="radiogroup" aria-label="@(Lang.T("المشروع"))">@foreach (dynamic pj_ in Php.Iter((object?)(projects))) {<text><label class="addr"><input type="radio" class="da-hide" name="projectID" value="@(pj_.ProjectID)" @Html.Raw(Php.Int(OldInput.Old(ViewContext, "projectID", Php.Request(Context, "project", Php.Coll((object?)(projects)).Count() == 1 ? pj_.ProjectID : 0))) == pj_.ProjectID ? "checked" : "") required><span class="rd"><i class="bi bi-check-lg"></i></span><span class="ic"><i class="bi bi-house-door"></i></span><div><b>@(pj_.ProjectName) <span class="swatch lt" style="height:24px;font-size:11px;margin-inline-start:6px">@(pj_.Ref)</span></b><span class="l">@(pj_.Address.Line1) · @(Lang.T(pj_.Address.City)) @(Lang.T("· يبدأ")) @(DaDate.Human(pj_.StartDate))</span></div></label></text>}</div>
+@if (errors.Has("projectID")) { dynamic message = errors.First("projectID"); <text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(message)</div></text>}

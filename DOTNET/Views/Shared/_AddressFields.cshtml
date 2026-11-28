@@ -1,0 +1,21 @@
+@{
+    dynamic a = ViewData["a"];
+    dynamic c = ViewData["c"];
+    dynamic cities = ViewData["cities"];
+    dynamic p = ViewData["p"];
+    dynamic r = ViewData["r"];
+    dynamic regions = ViewData["regions"];
+}
+
+@{
+    a = a ?? Php.List();
+    p = p ?? "";
+    dynamic regionOpts = Php.Coll((object?)(Php.Coll((object?)(Php.Collect(Php.ArrayKeys(regions)))).MapWithKeys((r_) => Php.Map(r_, Lang.T(r_))))).All();
+    dynamic cityOpts = Php.List();
+    foreach (var (r_, cities_) in Php.Each((object?)(regions))) {
+        foreach (dynamic c_ in Php.Iter((object?)(cities))) {
+            Php.Append(cityOpts, Php.Map("value", c, "label", Lang.T(c), "parent", r));
+        }
+    }
+}
+<div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "region", Id = p + "region", Label = Lang.T("المنطقة"), Icon = "bi-map", Options = regionOpts, Value = Php.Idx(a, "region") ?? Php.ArrayKeyFirst(regionOpts), Placeholder = Lang.T("اختر المنطقة") })@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "city", Id = p + "city", Label = Lang.T("المدينة"), Icon = "bi-buildings", Options = cityOpts, Value = Php.Idx(a, "city") ?? null, Placeholder = Lang.T("اختر المدينة"), FilterBy = "#" + p + "region" })@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "district", Id = p + "district", Label = Lang.T("الحي"), Icon = "bi-signpost-2", Value = Php.Idx(a, "district") ?? null, Placeholder = Lang.T("مثال: الفناتير"), Attributes = Php.Map("minlength", "2", "maxlength", "80") })@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "street", Id = p + "street", Label = Lang.T("الشارع"), Icon = "bi-sign-turn-right", Value = Php.Idx(a, "street") ?? null, Placeholder = Lang.T("مثال: شارع الأمير نايف"), Attributes = Php.Map("minlength", "3", "maxlength", "120") })<div class="full">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "postalCode", Id = p + "postalCode", Label = Lang.T("الرمز البريدي"), Icon = "bi-mailbox", Value = Php.Idx(a, "postalCode") ?? null, Placeholder = Lang.T("مثال: 31961"), Ltr = true, Attributes = Php.Map("inputmode", "numeric", "maxlength", "5", "pattern", "[1-9][0-9]{4}") })</div></div>

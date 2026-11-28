@@ -1,0 +1,42 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic min = null;
+    dynamic o = null;
+    dynamic pcts = null;
+    dynamic current = ViewData["current"];
+    dynamic i = ViewData["i"];
+    dynamic open = ViewData["open"];
+}
+
+@{ ViewData["title"] = Lang.T("خدماتي"); }
+@{ ViewData["nav"] = "services"; }
+
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "crumbs", Php.List(Php.List(Lang.T("خدماتي"))) }, { "title", Lang.T("خدماتي") }, { "aside", "<a class=\"btn btn-o btn-lg\" href=\"" + Php.Route(Url, "provider.offerings") + Lang.T("\"><i class=\"bi bi-gear\"></i>إدارة خدماتي</a>") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-12"><div class="lst" id="current"><div class="lst-h"><h3>@(Lang.T("خدماتي الحالية"))<small>(<bdi>@(Php.Coll((object?)(current)).Count())</bdi>)</small></h3></div>
+@{ var __l1 = Php.Iter((object?)(current)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic r_ in __l1) {<text>@{
+    o = r_.Project.Owner;
+}
+<div class="rq"><span class="av @(Php.Idx(Php.List("", "av-s", "av-g", "av-a"), o.HomeOwnerID % 4))">@(o.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(Lang.T(r_.Offering.Service.ServiceName))</b>@if (Php.Truthy(r_.IsOverdue())) {<text><span class="badge err">@(Lang.T("متأخرة"))</span></text>} else {<text>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Request(r_.State) })</text>}</div>
+    <div class="t2">@(o.FullName) · @(r_.Project.ProjectName)</div>
+    <div class="t3"><span><i class="bi bi-geo-alt-fill"></i>@(Lang.T(r_.Offering.Area.City))</span><span><i class="bi bi-calendar-event"></i>@(Lang.T("يبدأ")) <bdi>@(DaDate.Dm(r_.StartDate))</bdi></span><span><i class="bi bi-graph-up-arrow"></i><bdi>@(r_.ServiceProgress)%</bdi></span><span class="swatch lt" style="height:24px;font-size:11px">@(r_.Ref)</span></div>
+    <div class="prg"><i style="width:@(r_.ServiceProgress)%"></i></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn btn-p btn-sm" data-da-open="#progress-@(r_.ServiceRequestID)"><i class="bi bi-graph-up-arrow"></i>@(Lang.T("تحديث التقدّم"))</button><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Wa(o.PhoneNumber))" target="_blank" rel="noopener" aria-label="@(Lang.T("واتساب"))"><i class="bi bi-whatsapp"></i></a><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Tel(o.PhoneNumber))" aria-label="@(Lang.T("اتصال"))"><i class="bi bi-telephone"></i></a></div></div></div>
+@{ PushWriter(new StringWriter()); }
+@{
+    min = Php.Max(r_.ServiceProgress, 5);
+    pcts = Php.List();
+    for (dynamic i_ = Php.Int((Php.Ceil(min / 5) * 5)); i_ <= 100; i_ += 5) {
+        Php.Set(pcts, i, i + "%");
+    }
+}
+@{ PushWriter(new StringWriter()); }
+  <form method="post" action="@(Php.Route(Url, "provider.services.progress", r_))">@Html.AntiForgeryToken()<div class="body" style="padding-top:18px"><div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "serviceStatus", Id = "st-" + r_.ServiceRequestID, Label = Lang.T("حالة الخدمة"), Icon = "bi-flag", Options = Php.Map("In Progress", Lang.T("جارية"), "Completed", Lang.T("مكتملة")), Value = r_.ServiceStatus == "In Progress" ? "In Progress" : "", Placeholder = Lang.T("اختر الحالة") })@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "serviceProgress", Id = "pg-" + r_.ServiceRequestID, Label = Lang.T("نسبة الإنجاز"), Icon = "bi-percent", Options = pcts, Value = null, Placeholder = Lang.T("اختر النسبة") })</div></div>
+  <div class="df"><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn ac" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("حفظ التقدّم"))</button></div></form>
+@{ var __slot2 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "progress-" + r_.ServiceRequestID, Title = Lang.T("تحديث تقدّم ") + Lang.T(r_.Offering.Service.ServiceName), Text = Lang.T("المشروع «") + r_.Project.ProjectName + Lang.T("» · النسبة الحالية ") + r_.ServiceProgress + Lang.T("%. لا يمكن أن تقل النسبة الجديدة عن الحالية، والمكتملة نسبتها 100%."), Tone = "ok", Icon = "bi-graph-up-arrow", Width = "600px", Open = open == "progress-" + r_.ServiceRequestID, Slot = __slot2 })
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }
+</text>}} else {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لا توجد خدمات حالية. تظهر هنا الطلبات التي قبلتها حتى تكتمل."))</span></div></text>}
+</div></div>
+</div><div style="height:80px"></div></div>

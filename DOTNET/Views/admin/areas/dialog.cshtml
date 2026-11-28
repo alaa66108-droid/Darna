@@ -1,0 +1,20 @@
+@{
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic a = ViewData["a"];
+}
+
+@{
+    dynamic did = Php.Truthy(a.Exists) ? "area-edit-" + a.ServiceAreaID : "area-add";
+    dynamic active = OldInput.Old(ViewContext, "_dialog") == did;
+    dynamic open = Php.Truthy(active) || Php.Request(Context, "dialog") == did;
+}
+@{ PushWriter(new StringWriter()); }
+  <form method="post" action="@(Php.Truthy(a.Exists) ? Php.Route(Url, "admin.areas.update", a) : Php.Route(Url, "admin.areas.store"))">@Html.AntiForgeryToken() @if (Php.Truthy(a.Exists)) {<text> <input type="hidden" name="_method" value="PUT" /> </text>}<input type="hidden" name="_dialog" value="@(did)">
+  <div class="body" style="padding-top:18px">
+@if (Php.Truthy(active) && Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("يرجى تصحيح الحقول المحدّدة"))</b>@(Fmt.FieldsToReview(Php.Count(errors.Keys())))</div></div><div style="height:18px"></div></text>}
+<div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "region", Id = did + "-region", Label = Lang.T("المنطقة"), Icon = "bi-map", Value = a.Region, Isolated = !Php.Truthy(active), Placeholder = Lang.T("مثال: المنطقة الشرقية"), Attributes = Php.Map("minlength", "2", "maxlength", "60") })@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "city", Id = did + "-city", Label = Lang.T("المدينة"), Icon = "bi-buildings", Value = a.City, Isolated = !Php.Truthy(active), Placeholder = Lang.T("مثال: الجبيل"), Attributes = Php.Map("minlength", "2", "maxlength", "60") })</div>
+  </div>
+  <div class="df"><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn ac" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("حفظ"))</button></div>
+  </form>
+@{ var __slot1 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = did, Title = Php.Truthy(a.Exists) ? Lang.T("تعديل المدينة") : Lang.T("إضافة مدينة"), Text = Lang.T("المنطقة والمدينة معًا لا تتكرّران."), Tone = "ok", Icon = Php.Truthy(a.Exists) ? "bi-pencil" : "bi-plus-lg", Width = "640px", Open = open, Slot = __slot1 })

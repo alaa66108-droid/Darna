@@ -1,0 +1,39 @@
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic i = ViewData["i"];
+    dynamic phone = ViewData["phone"];
+}
+
+@{ ViewData["title"] = Lang.T("البيانات المهنية"); }
+@{ ViewData["photo"] = "provider"; }
+
+@{
+    dynamic years = Php.List();
+    for (dynamic i_ = 0; i_ <= 30; i_++) {
+        Php.Set(years, i, Php.Str(i));
+    }
+    Php.Set(years, 31, "+30");
+    dynamic rejected = Portfolio.Rejected(errors);
+    dynamic parts = Php.List();
+    if (Php.Truthy(errors.Has("whatsappNumber"))) {
+        Php.Append(parts, Lang.T("رقم الواتساب"));
+    }
+    if (Php.Truthy(errors.Has("yearsOfExperince"))) {
+        Php.Append(parts, Lang.T("سنوات الخبرة"));
+    }
+    if (Php.Truthy(errors.Has("socialMediaLink"))) {
+        Php.Append(parts, Lang.T("رابط وسائل التواصل"));
+    }
+    dynamic summary = Php.Truthy(parts) ? Lang.T("صحّح ") + Php.Implode(Lang.T(" و"), parts) : "";
+    if (Php.Truthy(rejected)) {
+        summary += (Php.Truthy(summary) ? Lang.T("، و") : "") + Lang.T("استبدل الملف المرفوض");
+    } else if (Php.Truthy(errors.Has("portfolio"))) {
+        summary += (Php.Truthy(summary) ? Lang.T("، و") : "") + Lang.T("ارفع ملفًا من أعمالك");
+    }
+}
+@await Html.PartialAsync("~/Views/auth/_Stepper.cshtml", new ViewDataDictionary(ViewData) { { "years", years }, { "rejected", rejected }, { "parts", parts }, { "summary", summary }, { "step", 2 }, { "type", "provider" } })<h1 style="font-size:32px">@(Lang.T("البيانات المهنية"))</h1><p class="sub" style="margin-bottom:24px">@(Lang.T("تساعد هذه البيانات الإدارة على اعتماد حسابك، وتظهر للملّاك في ملفك."))</p>
+<form method="post" action="@(Php.Route(Url, "register.provider.professional.store"))" enctype="multipart/form-data">@Html.AntiForgeryToken()
+@if (Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("بعض الحقول تحتاج تصحيحًا"))</b>@((Php.Truthy(summary) ? summary : Lang.T("صحّح الحقول المحدّدة بالأحمر"))).</div></div><div style="height:22px"></div></text>}
+<div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Phone.cshtml", new PhoneProps { Name = "whatsappNumber", Label = Lang.T("رقم واتساب"), Whatsapp = true, Value = OldInput.Old(ViewContext, "whatsappNumber", phone), Hint = Lang.T("يستخدمه الملّاك للتواصل المباشر معك عبر واتساب.") })@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "yearsOfExperince", Label = Lang.T("سنوات الخبرة"), Icon = "bi-calendar-check", Options = years, Placeholder = Lang.T("مثال: 8") })@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "socialMediaLink", Label = Lang.T("رابط وسائل التواصل"), Icon = "bi-link-45deg", Type = "text", Placeholder = "https://instagram.com/…", Required = false, Ltr = true, Hint = Lang.T("اختياري · حساب انستغرام أو موقع يعرض أعمالك."), Attributes = Php.Map("maxlength", "255", "inputmode", "url") })</div><div class="fld" style="margin-bottom:0"><label for="portfolio">@(Lang.T("معرض الأعمال"))<em>*</em></label>
+  <label class="dz@(Php.Truthy((Php.Truthy(rejected) || Php.Truthy(errors.Has("portfolio")))) ? " err" : "")" data-da-drop data-max-mb="10" data-max-files="5"><div class="ic"><i class="bi bi-cloud-arrow-up"></i></div><b>@(Lang.T("اسحب الملفات هنا أو")) <u>@(Lang.T("اخترها من جهازك"))</u></b><span>@(Lang.T("PDF أو JPG أو PNG · حتى")) <bdi>10</bdi> @(Lang.T("ميغابايت للملف ·")) <bdi>5</bdi> @(Lang.T("ملفات كحد أقصى"))</span><input type="file" id="portfolio" class="da-hide" name="portfolio[]" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></label><div data-da-files class="da-files">@foreach (dynamic r_ in Php.Iter((object?)(rejected))) {<text><div class="fl err"><span class="fi"><i class="bi @(Php.Idx(r_, "icon"))"></i></span><div class="bd"><b>@(Php.Idx(r_, "name"))</b><small>@(Php.Idx(r_, "msg"))</small></div></div></text>}</div>@if (errors.Has("portfolio")) { dynamic message = errors.First("portfolio"); <text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(message)</div></text>}</div><div style="height:26px"></div><div style="display:flex;gap:12px" data-da-stack><a class="btn btn-g btn-lg" href="@(Php.Route(Url, "register.provider"))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a><button type="submit" class="btn btn-p btn-lg" style="flex:1" data-da-busy="@(Lang.T("جارٍ إرسال الطلب…"))"><i class="bi bi-send-check"></i> @(Lang.T("إرسال طلب الاعتماد"))</button></div></form>

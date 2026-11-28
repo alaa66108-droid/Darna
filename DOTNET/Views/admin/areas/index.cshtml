@@ -1,0 +1,18 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic areas = ViewData["areas"];
+}
+
+@{ ViewData["title"] = Lang.T("المناطق"); }
+@{ ViewData["nav"] = "areas"; }
+
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "crumbs", Php.List(Php.List(Lang.T("المناطق"))) }, { "title", Lang.T("مناطق الخدمة") }, { "aside", "<button type=\"button\" class=\"btn btn-p btn-lg\" data-da-open=\"#area-add\"><i class=\"bi bi-plus-lg\"></i>" + Php.E(Lang.T("إضافة مدينة")) + "</button>" } })
+<div class="wrap">@await Html.PartialAsync("~/Views/admin/_Filters.cshtml", new ViewDataDictionary(ViewData) { { "placeholder", Lang.T("المدينة أو المنطقة") } })
+<div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("المدينة"))</th><th>@(Lang.T("المنطقة"))</th><th>@(Lang.T("العروض"))</th><th>@(Lang.T("الحالة"))</th><th></th></tr></thead><tbody>
+@{ var __l1 = Php.Iter((object?)(areas)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic a_ in __l1) {<text>
+<tr><td><b><i class="bi bi-geo-alt-fill" style="color:var(--brown);margin-inline-end:8px"></i>@(Lang.T(a_.City))</b></td><td>@(Lang.T(a_.Region))</td><td><bdi>@(a_.OfferingsCount)</bdi></td><td>@if (Php.Truthy(a_.IsActive)) {<text><span class="badge ok">@(Lang.T("فعّالة"))</span></text>} else {<text><span class="badge mu">@(Lang.T("موقوفة"))</span></text>}</td>
+<td style="white-space:nowrap"><button type="button" class="btn btn-o btn-sm" data-da-open="#area-edit-@(a_.ServiceAreaID)"><i class="bi bi-pencil"></i>@(Lang.T("تعديل"))</button>@{ PushWriter(new StringWriter()); }@await Html.PartialAsync("~/Views/admin/areas/dialog.cshtml", new ViewDataDictionary(ViewData) { { "a", a_ }, { "a", a_ } })@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); } @if (!Php.Truthy(a_.OfferingsCount)) {<text> <form method="post" action="@(Php.Route(Url, "admin.areas.destroy", a_))" class="inline" data-da-confirm="@(Lang.T("حذف")) @(Lang.T(a_.City))@(Lang.T("؟"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="DELETE" /><button type="submit" class="btn btn-g btn-sm"><i class="bi bi-trash3"></i>@(Lang.T("حذف"))</button></form></text>} else if (Php.Truthy(a_.IsActive)) {<text> <form method="post" action="@(Php.Route(Url, "admin.areas.status", a_))" class="inline" data-da-confirm="@(Lang.T("إيقاف")) @(Lang.T(a_.City))@(Lang.T("؟ تختفي من البحث وقوائم الاختيار، ولا تُقبل فيها طلبات أو حجوزات جديدة."))">@Html.AntiForgeryToken()<button type="submit" class="btn btn-g btn-sm"><i class="bi bi-pause-circle"></i>@(Lang.T("إيقاف"))</button></form></text>} else {<text> <form method="post" action="@(Php.Route(Url, "admin.areas.status", a_))" class="inline" data-da-confirm="@(Lang.T("إعادة تفعيل")) @(Lang.T(a_.City))@(Lang.T("؟"))" data-da-confirm-tone="ok">@Html.AntiForgeryToken()<button type="submit" class="btn btn-o btn-sm"><i class="bi bi-play-circle"></i>@(Lang.T("إعادة تفعيل"))</button></form></text>}</td></tr>
+</text>}} else {<text><tr><td colspan="5" style="color:var(--ink-2)">@(Lang.T("لا توجد نتائج."))</td></tr></text>}
+</tbody></table></div>@await Html.PartialAsync("~/Views/Shared/_Pager.cshtml", new ViewDataDictionary(ViewData) { { "p", areas } })<div style="height:80px"></div></div>
+@{ PushWriter(new StringWriter()); }@await Html.PartialAsync("~/Views/admin/areas/dialog.cshtml", new ViewDataDictionary(ViewData) { { "a", new ServiceArea() } })@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }

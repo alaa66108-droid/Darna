@@ -1,0 +1,104 @@
+/* Darana display settings (generated, see App\Support\Ui). Attributes on <html>: data-theme, data-accent, data-size,
+   data-font, data-density, data-radius, data-contrast, data-motion, data-links. Defaults keep the original design. */
+
+html[data-accent=green]{--brown:#3F6F5A;--brown-dk:#2F5444;--brown-t:rgba(63,111,90,.10)}
+html[data-accent=blue]{--brown:#2F5D8A;--brown-dk:#22466A;--brown-t:rgba(47,93,138,.10)}
+html[data-accent=plum]{--brown:#6B3F69;--brown-dk:#52304F;--brown-t:rgba(107,63,105,.10)}
+html[data-accent=terracotta]{--brown:#A2532F;--brown-dk:#823F22;--brown-t:rgba(162,83,47,.10)}
+html[data-accent=charcoal]{--brown:#3D4247;--brown-dk:#2A2E32;--brown-t:rgba(61,66,71,.10)}
+
+/* ---- dark ---- */
+html[data-theme=dark]{--off:#151311;--white:#1F1C1A;--sand-lt:#2A2522;--sand:#5B4D43;--ink:#EEE8E3;--ink-2:#A89F98;--line:#38322E;--green-t:rgba(127,181,155,.16);--amber-t:rgba(214,166,96,.18);--red-t:rgba(214,120,112,.16);--sh1:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);--sh2:0 24px 60px -18px rgba(0,0,0,.7);color-scheme:dark}
+html[data-theme=dark]:not([data-accent]),html[data-theme=dark][data-accent=brown]{--brown:#B07A52;--brown-dk:#946140;--brown-t:rgba(192,138,99,.16)}
+html[data-theme=dark][data-accent=green]{--brown:#4E8A6F;--brown-dk:#3F725B;--brown-t:rgba(127,181,155,.16)}
+html[data-theme=dark][data-accent=blue]{--brown:#4A7FB5;--brown-dk:#3A6798;--brown-t:rgba(126,169,214,.16)}
+html[data-theme=dark][data-accent=plum]{--brown:#9A6A97;--brown-dk:#7F567C;--brown-t:rgba(192,141,189,.16)}
+html[data-theme=dark][data-accent=terracotta]{--brown:#B8653F;--brown-dk:#9C5232;--brown-t:rgba(224,145,107,.16)}
+html[data-theme=dark][data-accent=charcoal]{--brown:#6E7780;--brown-dk:#58616A;--brown-t:rgba(185,192,199,.16)}
+html[data-theme=dark] body,html[data-theme=dark] .frame{background:var(--off);color:var(--ink)}
+html[data-theme=dark] .hdr,html[data-theme=dark] .hdr.island{background:rgba(31,28,26,.96)!important;border-color:var(--line)}
+html[data-theme=dark] .hdr.scrolled{background:rgba(31,28,26,.97)!important;border-color:var(--line)}
+html[data-theme=dark] .app-bg{background:linear-gradient(180deg,#221E1B 0%,var(--off) 100%)!important}
+html[data-theme=dark] .act,html[data-theme=dark] .dd-s,html[data-theme=dark] .dt .act,html[data-theme=dark] .dz,html[data-theme=dark] .fcard,html[data-theme=dark] .own,html[data-theme=dark] .sl-t,html[data-theme=dark] .sumb,html[data-theme=dark] .tile .ti,html[data-theme=dark] .tile .go,html[data-theme=dark] .choose-card,html[data-theme=dark] .kpi-card .kc-go,html[data-theme=dark] .hero-cta .play,html[data-theme=dark] .how-video .vplay{background:var(--white)}
+html[data-theme=dark] .da-in,html[data-theme=dark] .inp,html[data-theme=dark] select,html[data-theme=dark] textarea,html[data-theme=dark] input{color:var(--ink)}
+html[data-theme=dark] .inp,html[data-theme=dark] .opts,html[data-theme=dark] .cal,html[data-theme=dark] .dd,html[data-theme=dark] .umenu,html[data-theme=dark] .sortm,html[data-theme=dark] .dlg{background:var(--white);border-color:var(--line)}
+html[data-theme=dark] .scrim{background:rgba(0,0,0,.66)}
+html[data-theme=dark] .da-table th{background:var(--sand-lt)}
+html[data-theme=dark] .btn-g{background:var(--white);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] .btn-o{background:transparent}
+html[data-theme=dark] .badge.mu{background:#2F2A27;color:var(--ink-2)}
+html[data-theme=dark] .lang-sw{background:var(--white)}
+html[data-theme=dark] .logo,html[data-theme=dark] .choose-logo{filter:brightness(1.75) saturate(.8)}
+html[data-theme=dark] img.logo[src*="logo-light"]{filter:none}
+html[data-theme=dark] .choose h1,html[data-theme=dark] .cta h2,html[data-theme=dark] .dark h2,html[data-theme=dark] .ftr h5,html[data-theme=dark] .hero h1,html[data-theme=dark] .hero-trust b{color:#fff}
+html[data-theme=dark] .alert{background:var(--white)}
+html[data-theme=dark][data-contrast=high]{--ink:#fff;--ink-2:#DDD6D0;--line:#7A6F67;--sand:#7A6F67}
+
+/* ---- follow the device ---- */
+@media (prefers-color-scheme:dark){
+  html[data-theme=auto]{--off:#151311;--white:#1F1C1A;--sand-lt:#2A2522;--sand:#5B4D43;--ink:#EEE8E3;--ink-2:#A89F98;--line:#38322E;--green-t:rgba(127,181,155,.16);--amber-t:rgba(214,166,96,.18);--red-t:rgba(214,120,112,.16);--sh1:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);--sh2:0 24px 60px -18px rgba(0,0,0,.7);color-scheme:dark}
+  html[data-theme=auto]:not([data-accent]),html[data-theme=auto][data-accent=brown]{--brown:#B07A52;--brown-dk:#946140;--brown-t:rgba(192,138,99,.16)}
+  html[data-theme=auto][data-accent=green]{--brown:#4E8A6F;--brown-dk:#3F725B;--brown-t:rgba(127,181,155,.16)}
+  html[data-theme=auto][data-accent=blue]{--brown:#4A7FB5;--brown-dk:#3A6798;--brown-t:rgba(126,169,214,.16)}
+  html[data-theme=auto][data-accent=plum]{--brown:#9A6A97;--brown-dk:#7F567C;--brown-t:rgba(192,141,189,.16)}
+  html[data-theme=auto][data-accent=terracotta]{--brown:#B8653F;--brown-dk:#9C5232;--brown-t:rgba(224,145,107,.16)}
+  html[data-theme=auto][data-accent=charcoal]{--brown:#6E7780;--brown-dk:#58616A;--brown-t:rgba(185,192,199,.16)}
+  html[data-theme=auto] body,html[data-theme=auto] .frame{background:var(--off);color:var(--ink)}
+  html[data-theme=auto] .hdr,html[data-theme=auto] .hdr.island{background:rgba(31,28,26,.96)!important;border-color:var(--line)}
+  html[data-theme=auto] .hdr.scrolled{background:rgba(31,28,26,.97)!important;border-color:var(--line)}
+  html[data-theme=auto] .app-bg{background:linear-gradient(180deg,#221E1B 0%,var(--off) 100%)!important}
+  html[data-theme=auto] .act,html[data-theme=auto] .dd-s,html[data-theme=auto] .dt .act,html[data-theme=auto] .dz,html[data-theme=auto] .fcard,html[data-theme=auto] .own,html[data-theme=auto] .sl-t,html[data-theme=auto] .sumb,html[data-theme=auto] .tile .ti,html[data-theme=auto] .tile .go,html[data-theme=auto] .choose-card,html[data-theme=auto] .kpi-card .kc-go,html[data-theme=auto] .hero-cta .play,html[data-theme=auto] .how-video .vplay{background:var(--white)}
+  html[data-theme=auto] .da-in,html[data-theme=auto] .inp,html[data-theme=auto] select,html[data-theme=auto] textarea,html[data-theme=auto] input{color:var(--ink)}
+  html[data-theme=auto] .inp,html[data-theme=auto] .opts,html[data-theme=auto] .cal,html[data-theme=auto] .dd,html[data-theme=auto] .umenu,html[data-theme=auto] .sortm,html[data-theme=auto] .dlg{background:var(--white);border-color:var(--line)}
+  html[data-theme=auto] .scrim{background:rgba(0,0,0,.66)}
+  html[data-theme=auto] .da-table th{background:var(--sand-lt)}
+  html[data-theme=auto] .btn-g{background:var(--white);color:var(--ink);border-color:var(--line)}
+  html[data-theme=auto] .btn-o{background:transparent}
+  html[data-theme=auto] .badge.mu{background:#2F2A27;color:var(--ink-2)}
+  html[data-theme=auto] .lang-sw{background:var(--white)}
+  html[data-theme=auto] .logo,html[data-theme=auto] .choose-logo{filter:brightness(1.75) saturate(.8)}
+  html[data-theme=auto] img.logo[src*="logo-light"]{filter:none}
+  html[data-theme=auto] .choose h1,html[data-theme=auto] .cta h2,html[data-theme=auto] .dark h2,html[data-theme=auto] .ftr h5,html[data-theme=auto] .hero h1,html[data-theme=auto] .hero-trust b{color:#fff}
+  html[data-theme=auto] .alert{background:var(--white)}
+  html[data-theme=auto][data-contrast=high]{--ink:#fff;--ink-2:#DDD6D0;--line:#7A6F67;--sand:#7A6F67}
+}
+
+/* ---- high contrast (light) ---- */
+html[data-contrast=high]:not([data-theme=dark]){--ink:#000;--ink-2:#2E2926;--line:#8F837A;--sand:#8F837A}
+html[data-contrast=high] :focus-visible{outline:3px solid var(--brown)!important;outline-offset:2px}
+html[data-contrast=high] .badge,html[data-contrast=high] .btn{font-weight:600}
+
+/* ---- text size (the design is in px, so the page is scaled) ---- */
+html[data-size=sm] body{zoom:.92}
+html[data-size=lg] body{zoom:1.08}
+html[data-size=xl] body{zoom:1.16}
+
+/* ---- font ---- */
+html[data-font=tajawal]{--f:'Tajawal','Readex Pro',Tahoma,sans-serif}
+html[data-font=cairo]{--f:'Cairo','Readex Pro',Tahoma,sans-serif}
+html[data-font=plex]{--f:'IBM Plex Sans Arabic','Readex Pro',Tahoma,sans-serif}
+
+/* ---- compact density ---- */
+html[data-density=compact] .inp{height:48px}
+html[data-density=compact] .btn{height:44px;padding:0 20px}
+html[data-density=compact] .btn-lg{height:50px}
+html[data-density=compact] .btn-sm{height:36px}
+html[data-density=compact] .da-table td,html[data-density=compact] .da-table th{padding:9px 14px}
+html[data-density=compact] .wz{padding:26px 26px 22px}
+html[data-density=compact] .rq{padding:12px 18px}
+html[data-density=compact] .lst-h{padding:16px 18px 10px}
+html[data-density=compact] .kpi-card{padding:16px 18px 14px}
+html[data-density=compact] .ptitle{padding:28px 0 22px}
+html[data-density=compact] .fld{margin-bottom:16px}
+
+/* ---- corners ---- */
+html[data-radius=soft]{--r:10px;--r-sm:8px;--r-xs:6px}
+html[data-radius=sharp]{--r:4px;--r-sm:3px;--r-xs:2px}
+html[data-radius=sharp] .btn{border-radius:4px}
+html[data-radius=soft] .btn{border-radius:9px}
+
+/* ---- reduce motion ---- */
+html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=reduce] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+
+/* ---- underline links ---- */
+html[data-links=underline] .frame a:not(.btn):not(.lang-sw):not(.ui-btn):not(.mi):not(.nav a):not(.choose-card):not(.kpi-card):not(.fl):not(.tile){text-decoration:underline;text-underline-offset:3px}

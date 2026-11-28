@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="@(Lang.Locale)" dir="@(Lang.Locale == "ar" ? "rtl" : "ltr")" @Html.Raw(Ui.Attrs(Context))>
+<head>
+@await Html.PartialAsync("~/Views/Shared/_Head.cshtml", new ViewDataDictionary(ViewData) { { "shell", "da-auth" } })
+</head>
+<body class="da-auth">
+<div class="frame"><div class="au"><main class="au-main"><div class="au-top"><a href="@(Php.Route(Url, "home"))" aria-label="@(Lang.T("دارنا"))"><img class="logo" src="@(Asset.V(Url, "img/logo-word.png"))" alt="@(Lang.T("دارنا - سكن يليق بك"))"></a>
+  <div class="tl">@await Html.PartialAsync("~/Views/Shared/_LangSwitch.cshtml")@if (IsSectionDefined("back")) {<text>@await RenderSectionAsync("back", required: false)</text>} else {<text><a class="back" href="@(Php.Route(Url, "home"))">@(Lang.T("العودة إلى الصفحة الرئيسية"))<i class="bi bi-arrow-left"></i></a></text>}</div></div><div class="au-form">@RenderBody()</div></main>@await Html.PartialAsync("~/Views/Shared/_AuthPhoto.cshtml", new ViewDataDictionary(ViewData) { { "photo", Php.Trim(Php.YieldContent(ViewData, "photo", "login")) } })</div>@await Html.PartialAsync("~/Views/Shared/_Toasts.cshtml")</div>
+@Php.Stack(Context, "scripts")
+</body>
+</html>

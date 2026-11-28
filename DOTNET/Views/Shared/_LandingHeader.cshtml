@@ -1,0 +1,31 @@
+@{
+    dynamic @for = ViewData["for"];
+}
+
+@{
+    dynamic g = Actor.Guard(Context);
+    dynamic isProvider = (@for ?? "owner") == "provider";
+    dynamic links = Php.Truthy(isProvider) ? Php.List(Php.List("#top", Lang.T("لمزوّدي الخدمة")), Php.List("#join", Lang.T("كيف تنضم")), Php.List("#plans", Lang.T("الباقات"))) : Php.List(Php.List("#top", Lang.T("الرئيسية")), Php.List("#services", Lang.T("الخدمات")), Php.List("#providers", Lang.T("مزوّدو الخدمة")), Php.List("#how", Lang.T("كيف تعمل دارنا")));
+}
+<header class="hdr island">
+  <div class="hdr-in">
+    <div class="hdr-r">
+      <a href="@(Php.Route(Url, "home"))" aria-label="@(Lang.T("دارنا"))"><img class="logo" src="@(Asset.V(Url, "img/logo-word.png"))" alt="@(Lang.T("دارنا - سكن يليق بك"))"></a>
+      <nav class="nav" aria-label="@(Lang.T("التنقل الرئيسي"))">@foreach (var (i_, __v1) in Php.Each((object?)(links))) { dynamic href_ = Php.At(__v1, 0); dynamic label_ = Php.At(__v1, 1);<text><a href="@(href_)"@Html.Raw(i_ == 0 ? $" class=\"on\"" : "")>@(label_)</a></text>}</nav>
+    </div>
+    <div class="hdr-l">
+      @await Html.PartialAsync("~/Views/Shared/_LangSwitch.cshtml", new ViewDataDictionary(ViewData) { { "g", g }, { "isProvider", isProvider }, { "links", links } })
+      <a class="switch-link" href="@(Php.Truthy(isProvider) ? Php.Route(Url, "landing.owner") : Php.Route(Url, "landing.provider"))">@(Php.Truthy(isProvider) ? Lang.T("هل أنت مالك منزل؟") : Lang.T("هل أنت مزوّد خدمة؟"))</a>
+@if (Php.Truthy(g)) {<text>
+      <a class="btn btn-p btn-sm" href="@(Actor.Home(Url, Context, g))"><i class="bi bi-speedometer2"></i>@(Lang.T("الصفحة الرئيسية"))</a>
+</text>} else if (Php.Truthy(isProvider)) {<text>
+      <a class="btn btn-g btn-sm" href="@(Php.Route(Url, "login"))"><i class="bi bi-box-arrow-in-left"></i>@(Lang.T("تسجيل الدخول"))</a>
+      <a class="btn btn-p btn-sm" href="@(Php.Route(Url, "register.provider"))"><i class="bi bi-person-plus"></i>@(Lang.T("انضم كمزوّد"))</a>
+</text>} else {<text>
+      <a class="btn btn-g btn-sm" href="@(Php.Route(Url, "login"))"><i class="bi bi-box-arrow-in-left"></i>@(Lang.T("تسجيل الدخول"))</a>
+      <a class="btn btn-p btn-sm" href="@(Php.Route(Url, "register.owner"))"><i class="bi bi-person-plus"></i>@(Lang.T("إنشاء حساب"))</a>
+</text>}
+      <button type="button" class="da-burger" data-da-nav-toggle aria-label="@(Lang.T("القائمة"))" aria-expanded="false"><i class="bi bi-list"></i></button>
+    </div>
+  </div><span class="hdr-prog" hidden></span>
+</header><div class="da-backdrop" data-da-nav-close></div>

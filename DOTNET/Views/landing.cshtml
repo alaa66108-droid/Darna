@@ -1,0 +1,80 @@
+@{
+    Layout = "~/Views/Shared/_LandingLayout.cshtml";
+    dynamic groups = ViewData["groups"];
+    dynamic maintenance = ViewData["maintenance"];
+    dynamic stats = ViewData["stats"];
+    dynamic top = ViewData["top"];
+}
+
+@{ ViewData["title"] = Lang.T("سكن يليق بك"); }
+
+@{
+    dynamic g = Actor.Guard(Context);
+    dynamic startUrl = g == "owner" ? Php.Route(Url, "owner.projects.create") : (Php.Truthy(g) ? Actor.Home(Url, Context, g) : Php.Route(Url, "register.owner"));
+    Func<dynamic, dynamic> svcUrl = (s_) => Php.Route(Url, "providers.index", Php.Map("service", s_.ServiceID));
+}
+<section class="hero hero-short" id="top">
+  <div class="hero-photo ph im-hero"></div><div class="hero-ov"></div>
+  @await Html.PartialAsync("~/Views/Shared/_LandingHeader.cshtml", new ViewDataDictionary(ViewData) { { "g", g }, { "startUrl", startUrl }, { "svcUrl", svcUrl }, { "for", "owner" } })
+  <div class="wrap hero-in"><div class="hero-text">
+    <span class="pill glass"><span class="dot"></span>@(Lang.T("سكن يليق بك · منصّة بناء المنازل"))</span>
+    <h1>@(Lang.T("بيتك يستحق"))<br><em>@(Lang.T("أمهر الأيادي"))<svg viewBox="0 0 400 18" preserveAspectRatio="none" fill="none"><path d="M3 12 C70 3 150 3 230 8 S350 14 397 5" stroke="#D9C7B8" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/></svg></em></h1>
+    <p class="lead">@(Lang.T("من الأساسات حتى تسليم المفتاح، تجمع دارنا لك نخبة مزوّدي البناء والتشطيب المعتمدين في مكان واحد. قارن، اختر، وتابع كل مرحلة بثقة."))</p>
+    <div class="hero-cta"><a class="btn btn-w btn-lg" href="@(startUrl)">@(Php.Truthy(g) ? Lang.T("ابدأ بناء بيتك") : Lang.T("إنشاء حساب")) <i class="bi bi-arrow-left"></i></a></div>
+  </div></div>
+</section><div class="wrap"><div class="stats"><div class="stat"><span class="si"><i class="bi bi-patch-check-fill"></i></span><div><div class="n"><bdi dir="ltr">+@(Php.Idx(stats, "providers"))</bdi></div><div class="l">@(Lang.T("مزوّد خدمة معتمد"))</div></div></div><div class="stat"><span class="si"><i class="bi bi-tools"></i></span><div><div class="n"><bdi dir="ltr">+@(Php.Idx(stats, "services"))</bdi></div><div class="l">@(Lang.T("خدمات بناء وتشطيب"))</div></div></div><div class="stat"><span class="si"><i class="bi bi-geo-alt-fill"></i></span><div><div class="n"><bdi dir="ltr">+@(Php.Idx(stats, "areas"))</bdi></div><div class="l">@(Lang.T("مدن يخدمها المزوّدون"))</div></div></div><div class="stat"><span class="si"><i class="bi bi-star-fill"></i></span><div><div class="n"><bdi dir="ltr">@(Php.NumberFormat(Php.Idx(stats, "rating"), 1))<small> / 5</small></bdi></div><div class="l">@(Lang.T("متوسط تقييم المزوّدين"))</div></div></div></div></div><section class="sec" id="services"><div class="wrap">
+  <div class="sh"><div><span class="eyebrow">@(Lang.T("الخدمات"))</span><h2>@(Lang.T("كل مرحلة من بيتك،"))<br>@(Lang.T("لها مختصّوها"))</h2></div>
+    <div style="max-width:430px" data-da-full><p class="sub">@(Lang.T("سبع خدمات تغطي بيتك من الأساسات حتى اللمسات الأخيرة، وكل مزوّد فيها معتمد من إدارة المنصّة."))</p></div></div>
+  <div class="svc-groups">@foreach (var (key_, grp_) in Php.Each((object?)(groups))) {<text>
+    <article class="svc-box">
+      <div class="svc-head"><div class="bg ph @(Php.Idx(grp_, "image"))"></div><div class="ov"></div><span class="svc-count">@(Fmt.Count(Php.Coll((object?)(Php.Idx(grp_, "services"))).Count(), "service"))</span>
+        <div class="svc-title"><h3>@(Php.Idx(grp_, "label"))</h3><p>@(Php.Idx(grp_, "desc"))</p></div></div>
+      <ul class="svc-list">@foreach (dynamic s_ in Php.Iter((object?)(Php.Idx(grp_, "services")))) {<text><li><a href="@(svcUrl(s_))"><span class="si"><i class="bi @(s_.IconClass)"></i></span><span class="sx"><b>@(Lang.T(s_.ServiceName))</b><small>@(Lang.T(s_.Description))</small></span><span class="go"><i class="bi bi-arrow-left"></i></span></a></li></text>}</ul>
+    </article></text>}
+  </div>
+@if (Php.Truthy(Php.Coll((object?)(maintenance)).IsNotEmpty())) {<text>
+  <div class="svc-maint"><div class="bg ph im-arch"></div><div class="ov"></div>
+    <div class="mt-in"><h3><i class="bi bi-wrench-adjustable"></i>@(Lang.T("خدمة الصيانة متوفرة على خدمات"))</h3>
+      <p>@(Lang.T("بعد ما تسكن، تقدر تطلب صيانة لبيتك من نفس المزوّدين المعتمدين في هذه الخدمات."))</p>
+      <div class="mt-chips">@foreach (dynamic s_ in Php.Iter((object?)(maintenance))) {<text><a href="@(svcUrl(s_))"><i class="bi @(s_.IconClass)"></i>@(Lang.T(s_.ServiceName))</a></text>}</div></div>
+  </div>
+</text>}
+</div></section><section class="band" id="how"><div class="wrap"><div class="row g-5 align-items-center">
+  <div class="col-6"><span class="eyebrow">@(Lang.T("كيف تعمل دارنا"))</span>
+    <h2 style="font:600 44px/1.5 var(--f);margin-top:18px">@(Lang.T("من فكرة البيت إلى استلام المفتاح، في أربع خطوات"))</h2>
+    <div class="steps"><div class="stp"><span class="no">1</span><span class=ln></span><div><h4>@(Lang.T("أنشئ مشروعك"))</h4><p>@(Lang.T("أضف اسم المشروع وعنوانه وتاريخ البدء، ليصبح لبيتك ملف واحد منظّم."))</p></div></div><div class="stp"><span class="no">2</span><span class=ln></span><div><h4>@(Lang.T("ابحث وقارن"))</h4><p>@(Lang.T("صفِّ المزوّدين حسب المرحلة والخبرة والتقييم ومنطقة الخدمة، وقارن بينهم."))</p></div></div><div class="stp"><span class="no">3</span><span class=ln></span><div><h4>@(Lang.T("تواصل واحجز موعدًا"))</h4><p>@(Lang.T("تحدّث مع المزوّد عبر واتساب أو الهاتف، واحجز موعد معاينة لمشروعك."))</p></div></div><div class="stp"><span class="no">4</span><div><h4>@(Lang.T("أرسل الطلب وتابع"))</h4><p>@(Lang.T("أرسل طلب الخدمة وتابع حالته ونسبة إنجازه، ثم قيّم المزوّد عند اكتمال العمل."))</p></div></div></div></div>
+  <div class="col-6"><div class="how-photo how-video" data-da-video>
+    <video preload="metadata" playsinline controls poster="@(Php.Asset(Url, "img/arch.jpg"))"><source src="@(Php.Asset(Url, "video/how-it-works.mp4"))" type="video/mp4"></video>
+    <button type="button" class="vplay" aria-label="@(Lang.T("تشغيل الفيديو"))"><i class="bi bi-play-fill"></i></button>
+  </div></div>
+</div></div></section><section class="sec" id="providers"><div class="wrap">
+  <div class="sh"><div><span class="eyebrow">@(Lang.T("مزوّدون معتمدون"))</span><h2>@(Lang.T("اختر من يعمل في مدينتك"))<br>@(Lang.T("بخبرة موثّقة"))</h2></div>
+    <a class="btn btn-o" href="@(Php.Route(Url, "providers.index"))">@(Lang.T("عرض كل المزوّدين")) <i class="bi bi-arrow-left"></i></a></div>
+  <div class="row g-4">@foreach (dynamic c_ in Php.Iter((object?)(top))) {<text><div class="col-4">@await Html.PartialAsync("~/Views/Shared/_ProviderCard.cshtml", new ViewDataDictionary(ViewData) { { "g", g }, { "startUrl", startUrl }, { "svcUrl", svcUrl }, { "c", c_ }, { "c", c_ } })</div></text>}</div></div></section><section class="dark"><img class="deco" src="@(Php.Asset(Url, "img/mark-deco.png"))" alt=""><img class="deco2" src="@(Php.Asset(Url, "img/facet.png"))" alt="">
+<div class="wrap"><div class="row g-5 align-items-center">
+  <div class="col-5"><span class="eyebrow lt">@(Lang.T("لوحة المشروع"))</span>
+    <h2 style="margin-top:18px">@(Lang.T("تابع مشروعك كله من لوحة واحدة"))</h2>
+    <p class="sub" style="margin-top:14px">@(Lang.T("لا رسائل متفرّقة ولا اتصالات متكرّرة. كل خدمة لها حالة ونسبة إنجاز يحدّثها المزوّد، وتراها أنت فورًا."))</p>
+    <ul class="dk-list">
+      <li><span class="ck"><i class="bi bi-graph-up-arrow"></i></span>@(Lang.T("نسبة إنجاز كل خدمة وحالتها لحظة بلحظة"))</li>
+      <li><span class="ck"><i class="bi bi-calendar2-check"></i></span>@(Lang.T("مواعيدك القادمة والخدمات المتأخرة في مكان واحد"))</li>
+      <li><span class="ck"><i class="bi bi-people"></i></span>@(Lang.T("المزوّدون المختارون لكل مرحلة وطرق التواصل معهم"))</li>
+    </ul>
+    <a class="btn btn-s btn-lg" href="@(startUrl)">@(Lang.T("أنشئ مشروعك الأول")) <i class="bi bi-arrow-left"></i></a></div>
+  <div class="col-7"><div class="dash">
+    <div class="dash-h"><div><h4>@(Lang.T("فيلا الفناتير"))</h4><small>@(Lang.T("الفناتير، الجبيل · تاريخ البدء")) <bdi>1</bdi> @(Lang.T("سبتمبر 2026"))</small></div><span class="swatch lt">DR-2026-0147</span></div>
+    <div class="dash-b">
+      <div class="d-top"><div class="ring"><svg width="148" height="148" viewBox="0 0 148 148" fill="none"><circle cx="74" cy="74" r="60" stroke="#F3ECE7" stroke-width="14"/><circle cx="74" cy="74" r="60" stroke="#724428" stroke-width="14" stroke-linecap="round" stroke-dasharray="233.7 377" transform="rotate(-90 74 74)"/></svg><div class="c"><b><bdi>62%</bdi></b><span>@(Lang.T("إنجاز المشروع"))</span></div></div>
+        <div class="kpis"><div class="kpi"><i class="bi bi-tools"></i><b>5</b><span>@(Lang.T("خدمات في المشروع"))</span></div><div class="kpi"><i class="bi bi-calendar-event"></i><b>2</b><span>@(Lang.T("مواعيد قادمة"))</span></div><div class="kpi late"><i class="bi bi-exclamation-triangle-fill"></i><b>1</b><span>@(Lang.T("خدمة متأخرة"))</span></div></div></div>
+      <div class="phases"><div class="f"><i></i>@(Lang.T("الأساسات"))</div><div class="f"><i></i>@(Lang.T("التمديدات"))</div><div class="h"><i></i>@(Lang.T("التشطيب"))</div><div><i></i>@(Lang.T("اللمسات النهائية"))</div></div>
+      <div class="svc-rows"><div class="sr"><span class="av ">@(Lang.T("بح"))</span><div><b>@(Lang.T("الدهانات الداخلية"))</b><span class="s">@(Lang.T("بدور الحربي"))</span></div><div class="mb "><i style="width:70%"></i></div><span class="st"><span class="badge br">@(Lang.T("جارية"))</span></span></div><div class="sr"><span class="av av-s">@(Lang.T("فد"))</span><div><b>@(Lang.T("البلاط والسيراميك"))</b><span class="s">@(Lang.T("فهد الدوسري"))</span></div><div class="mb g"><i style="width:100%"></i></div><span class="st"><span class="badge ok">@(Lang.T("مكتملة"))</span></span></div><div class="sr"><span class="av av-a">@(Lang.T("سع"))</span><div><b>@(Lang.T("الأعمال الكهربائية"))</b><span class="s">@(Lang.T("سلطان العتيبي"))</span></div><div class="mb r"><i style="width:45%"></i></div><span class="st"><span class="badge err">@(Lang.T("متأخرة"))</span></span></div><div class="sr"><span class="av av-g">@(Lang.T("غش"))</span><div><b>@(Lang.T("المطبخ والخزائن"))</b><span class="s">@(Lang.T("غلا الشمراني"))</span></div><div class="mb "><i style="width:0%"></i></div><span class="st"><span class="badge warn">@(Lang.T("تبدأ 20 أكتوبر"))</span></span></div></div>
+    </div></div></div>
+</div></div></section><section class="sec"><div class="wrap">
+  <div class="sh"><div><span class="eyebrow">@(Lang.T("قالوا عن دارنا"))</span><h2>@(Lang.T("ثقة تبدأ من تجربة حقيقية"))</h2></div></div>
+  <div class="row g-4"><div class="col-4"><div class="tc"><div class="tq"><span class="q"><i class="bi bi-quote"></i></span><span class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></span></div><p>@(Lang.T("جمعت كل المزوّدين في مكان واحد، وعرفت أين وصلت كل مرحلة من فيلتي دون أن أطارد أحدًا."))</p><div class="who"><span class="av ">@(Lang.T("شر"))</span><div><b>@(Lang.T("شوق الرشيد"))</b><span class="s">@(Lang.T("مالكة مشروع فيلا الفناتير · الجبيل"))</span></div></div></div></div><div class="col-4"><div class="tc"><div class="tq"><span class="q"><i class="bi bi-quote"></i></span><span class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></span></div><p>@(Lang.T("وصلتني طلبات مشاريع حقيقية خلال أسبوع من اشتراكي، وأحدّث تقدّم العمل للعميلة من الجوّال مباشرة."))</p><div class="who"><span class="av av-s">@(Lang.T("بح"))</span><div><b>@(Lang.T("بدور الحربي"))</b><span class="s">@(Lang.T("مزوّدة دهانات وتشطيبات · الجبيل"))</span></div></div></div></div><div class="col-4"><div class="tc"><div class="tq"><span class="q"><i class="bi bi-quote"></i></span><span class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></span></div><p>@(Lang.T("ملفّي المهني ومعرض أعمالي جعلا العملاء يصلون إليّ بثقة قبل أول اتصال."))</p><div class="who"><span class="av av-g">@(Lang.T("مف"))</span><div><b>@(Lang.T("منال فهّاد"))</b><span class="s">@(Lang.T("مزوّدة حدائق وواجهات · الخبر"))</span></div></div></div></div></div></div></section><section class="sec" style="padding-top:128px;position:relative;z-index:2"><div class="wrap">
+  <div class="cta"><div class="bg ph im-int"></div><div class="ov"></div>
+    <div class="in"><span class="eyebrow lt">@(Lang.T("ابدأ الآن"))</span><h2>@(Lang.T("ابدأ مشروعك اليوم، وابنِ بيتك بثقة"))</h2>
+      <p>@(Lang.T("أنشئ حسابك خلال دقيقة، وأضف مشروعك الأول، وقارن المزوّدين المناسبين لكل مرحلة."))</p>
+      <div class="btns" data-da-stack><a class="btn btn-w btn-lg" href="@(Php.Route(Url, "register", Php.Map("type", "owner")))"><i class="bi bi-person-plus"></i>@(Lang.T("إنشاء حساب مالك"))</a><a class="btn btn-gl btn-lg" href="@(Php.Route(Url, "landing.provider"))">@(Lang.T("هل تقدّم خدمات بناء أو صيانة؟ انضم كمزوّد"))</a></div></div>
+  </div></div></section>
+@await Html.PartialAsync("~/Views/Shared/_LandingFooter.cshtml", new ViewDataDictionary(ViewData) { { "g", g }, { "startUrl", startUrl }, { "svcUrl", svcUrl } })

@@ -1,0 +1,8 @@
+@model Darana.ViewModels.Components.SelectInlineProps
+@{
+    dynamic name = Model.Name;
+    dynamic options = Model.Options;
+    dynamic value = Model.Value;
+}
+
+<div class="inpw" data-da-select><div class="inp"><i class="bi bi-house-door lead"></i><span class="v"></span><i class="bi bi-chevron-down trail"></i></div><select name="@(name)" class="da-hide" tabindex="-1" aria-label="@(Lang.T("المشروع"))" data-da-autosubmit>@foreach (var (k_, l_) in Php.Each((object?)(options))) {<text><option value="@(k_)" @Html.Raw(Php.Str(k_) == Php.Str(value) ? "selected" : "")>@(l_)</option></text>}</select></div>

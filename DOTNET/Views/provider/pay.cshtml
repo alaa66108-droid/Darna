@@ -1,0 +1,36 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic plan = ViewData["plan"];
+    dynamic retryOf = ViewData["retryOf"];
+    dynamic start = ViewData["start"];
+}
+
+@{ ViewData["title"] = Lang.T("الدفع"); }
+@{ ViewData["nav"] = "account"; }
+
+@{
+    dynamic end = start.Copy().AddMonthsNoOverflow(plan.Duration);
+    dynamic vat = Php.Config(Context, "darana.vat_rate");
+    dynamic net = Php.Round(plan.Price / (1 + vat), 2);
+    dynamic method = OldInput.Old(ViewContext, "paymentMethod", retryOf.PaymentMethod ?? "Mada");
+    dynamic methods = Php.Map("Mada", Php.List(Lang.T("مدى"), "bi-credit-card-2-front", Lang.T("بطاقات مدى الصادرة من البنوك السعودية.")), "Visa", Php.List("Visa", "bi-credit-card", Lang.T("بطاقات Visa الائتمانية ومسبقة الدفع.")), "Mastercard", Php.List("Mastercard", "bi-credit-card-fill", Lang.T("بطاقات Mastercard الائتمانية.")), "Apple Pay", Php.List("Apple Pay", "bi-apple", Lang.T("ادفع من جهازك بلمسة واحدة.")));
+    dynamic action = Php.Truthy(retryOf) ? Php.Route(Url, "provider.subscription.retry.charge", retryOf) : Php.Route(Url, "provider.subscription.charge", plan.SubscriptionPlanID);
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "end", end }, { "vat", vat }, { "net", net }, { "method", method }, { "methods", methods }, { "action", action }, { "crumbs", Php.List(Php.List(Lang.T("الاشتراك"), Php.Route(Url, "provider.subscription")), Php.List(Php.Truthy(retryOf) ? Lang.T("إعادة محاولة الدفع") : Lang.T("الدفع"))) }, { "title", Php.Truthy(retryOf) ? Lang.T("إعادة محاولة الدفع") : Lang.T("الاشتراك في ") + Lang.T(plan.PlanName) }, { "sub", Lang.T("يتم الدفع إلكترونيًا عبر بوابة دفع خارجية، وتصلك فاتورة الاشتراك فور نجاح العملية.") } })
+<div class="wrap"><form method="post" action="@(action)">@Html.AntiForgeryToken()<div class="row g-4 align-items-start"><div class="col-7"><div class="wz">
+@if (Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر إتمام الدفع"))</b>@(Lang.T("صحّح الحقول المحدّدة بالأحمر ثم حاول مرة أخرى."))</div></div><div style="height:22px"></div></text>}
+@if (Php.Truthy(retryOf)) {<text><div class="alert warn" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><div><b>@(Lang.T("لم تكتمل العملية السابقة"))</b>@(Lang.T("رُفضت العملية بتاريخ")) @(DaDate.Human(retryOf.PaymentDate))@(Lang.T(". يمكنك المحاولة ببطاقة أخرى، وتُحدَّث العملية نفسها."))</div></div><div style="height:22px"></div></text>}
+<h3>@(Lang.T("طريقة الدفع"))</h3><p class="s2">@(Lang.T("اختر طريقة الدفع المناسبة لك."))</p>
+<div class="ty" role="radiogroup" aria-label="@(Lang.T("طريقة الدفع"))">@foreach (var (k_, __v1) in Php.Each((object?)(methods))) { dynamic label_ = Php.At(__v1, 0); dynamic icon_ = Php.At(__v1, 1); dynamic desc_ = Php.At(__v1, 2);<text><label class="opt"><input type="radio" class="da-hide" name="paymentMethod" value="@(k_)" @Html.Raw(method == k_ ? "checked" : "") required><i class="bi bi-check-circle-fill tk"></i><span class="rd"></span><span class="oi"><i class="bi @(icon_)"></i></span><div><h3>@(label_)</h3><p>@(desc_)</p></div></label></text>}</div>@if (errors.Has("paymentMethod")) { dynamic message = errors.First("paymentMethod"); <text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(message)</div></text>}
+<div data-da-card-fields><h3>@(Lang.T("بيانات البطاقة"))</h3><p class="s2">@(Lang.T("لا تُحفظ بيانات البطاقة لدينا، وتُرسل مباشرة إلى بوابة الدفع."))@if (Php.Truthy(Php.App().Environment("local"))) {<text> @(Lang.T("(بيئة تجريبية: البطاقة المنتهية بـ")) <bdi>0002</bdi> @(Lang.T("تُرفض.)"))</text>}</p>
+<div class="g2"><div class="full">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "card_number", Label = Lang.T("رقم البطاقة"), Icon = "bi-credit-card", Placeholder = "0000 0000 0000 0000", Ltr = true, Attributes = Php.Map("inputmode", "numeric", "maxlength", "19", "autocomplete", "cc-number", "data-da-card", true, "pattern", "[0-9 ]{19}") })</div>@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "card_expiry", Label = Lang.T("تاريخ الانتهاء"), Icon = "bi-calendar-event", Placeholder = "MM / YY", Ltr = true, Attributes = Php.Map("inputmode", "numeric", "maxlength", "7", "autocomplete", "cc-exp", "data-da-expiry", true) })@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "card_cvv", Label = Lang.T("رمز التحقق"), Icon = "bi-shield-lock", Type = "password", Placeholder = "•••", Ltr = true, Attributes = Php.Map("inputmode", "numeric", "maxlength", "3", "minlength", "3", "autocomplete", "cc-csc", "pattern", "[0-9]{3}") })<div class="full">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "card_name", Label = Lang.T("اسم حامل البطاقة"), Icon = "bi-person", Placeholder = Lang.T("كما هو على البطاقة"), Attributes = Php.Map("maxlength", "60", "autocomplete", "cc-name") })</div></div></div>
+<div class="note" data-da-apple hidden><i class="bi bi-apple"></i><span>@(Lang.T("ستؤكّد الدفع عبر Apple Pay في الخطوة التالية، دون إدخال بيانات البطاقة."))</span></div>
+</div></div><div class="col-5"><div class="pvl"><i class="bi bi-receipt"></i>@(Lang.T("ملخّص الطلب"))</div>
+<div class="rv"><div class="rv-h"><b>@(Lang.T(plan.PlanName))</b><span class="badge br">@(Fmt.Count(plan.Duration, "month"))</span></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-calendar-check"></i>@(Lang.T("يبدأ"))</span><span class="v">@(DaDate.Human(start))<small>@(Php.Truthy(start.IsToday()) ? Lang.T("اليوم") : Lang.T("بعد انتهاء اشتراكك الحالي"))</small></span><span></span></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-calendar-x"></i>@(Lang.T("ينتهي"))</span><span class="v">@(DaDate.Human(end))</span><span></span></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-cash"></i>@(Lang.T("المبلغ قبل الضريبة"))</span><span class="v"><bdi>@(Fmt.Money(net))</bdi> @(Lang.T("ر.س"))</span><span></span></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-percent"></i>@(Lang.T("ضريبة القيمة المضافة 15%"))</span><span class="v"><bdi>@(Fmt.Money(Php.Round(plan.Price - net, 2)))</bdi> @(Lang.T("ر.س"))</span><span></span></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-wallet2"></i>@(Lang.T("الإجمالي"))</span><span class="v" style="font-size:20px"><bdi>@(Fmt.Money(plan.Price))</bdi> @(Lang.T("ر.س"))</span><span></span></div>
+</div><div class="wz-f" style="border-top:0;padding-top:20px"><a class="btn btn-g" href="@(Php.Route(Url, "provider.subscription"))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ تنفيذ الدفع…"))"><i class="bi bi-lock"></i> @(Lang.T("ادفع")) <bdi>@(Fmt.Money(plan.Price))</bdi> @(Lang.T("ر.س"))</button></div></div></div></form><div style="height:80px"></div></div>

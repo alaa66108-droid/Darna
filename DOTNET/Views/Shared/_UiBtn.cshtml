@@ -1,0 +1,5 @@
+@{
+    dynamic on = ViewData["on"];
+}
+
+<a class="ui-btn@(!Php.Truthy(Php.Empty(on)) ? " on" : "")" href="@(Php.Route(Url, "display"))" title="@(Lang.T("إعدادات العرض"))" aria-label="@(Lang.T("إعدادات العرض"))"><i class="bi bi-palette2"></i></a>

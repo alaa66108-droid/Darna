@@ -1,0 +1,33 @@
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic pendingUrl = ViewData["pendingUrl"];
+}
+
+@{ ViewData["title"] = Lang.T("تسجيل الدخول"); }
+@{ ViewData["photo"] = "login"; }
+
+@{
+    dynamic le = Php.Session(ViewContext, "login_error");
+}
+<h1>@(Lang.T("تسجيل الدخول"))</h1><p class="sub">@(Lang.T("أهلًا بعودتك إلى دارنا. سجّل دخولك لمتابعة مشاريعك وطلباتك."))</p>
+<form method="post" action="@(Php.Route(Url, "login.store"))">
+@Html.AntiForgeryToken()
+@if (le == "invalid") {<text>
+<div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("بيانات الدخول غير صحيحة"))</b>@(Lang.T("تحقّق من البريد الإلكتروني وكلمة المرور ثم حاول مرة أخرى."))</div></div><div style="height:24px"></div>
+</text>} else if (le == "lockout") {<text>
+<div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر تسجيل الدخول"))</b>@(Lang.T("محاولات كثيرة. حاول مجددًا بعد")) @(Php.Session(ViewContext, "lockout_minutes")) @(Lang.T("دقيقة."))</div></div><div style="height:24px"></div>
+</text>} else if (le == "suspended") {<text>
+<div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر تسجيل الدخول"))</b>@(Lang.T("تم إيقاف حسابك. تواصل مع إدارة المنصّة."))</div></div><div style="height:24px"></div>
+</text>} else if (le == "pending") {<text>
+<div class="alert warn" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><div><b>@(Lang.T("حسابك بانتظار اعتماد الإدارة"))</b>@(Lang.T("لا يمكنك الدخول قبل اعتماد حسابك كمزوّد خدمة. سنراسلك على بريدك فور اكتمال المراجعة.")) @if (Php.Truthy(pendingUrl)) {<text><a href="@(pendingUrl)" style="color:#6E4710;font-weight:600;border-bottom:1.5px solid #6E4710">@(Lang.T("عرض حالة الحساب"))</a></text>}</div></div><div style="height:24px"></div>
+</text>} else if (le == "rejected") {<text>
+<div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("لم يُعتمد حسابك"))</b>@(Lang.T("لم تُعتمد بياناتك. تواصل معنا لمعرفة السبب.")) @if (Php.Truthy(pendingUrl)) {<text><a href="@(pendingUrl)" style="color:var(--red);font-weight:600;border-bottom:1.5px solid var(--red)">@(Lang.T("عرض حالة الحساب"))</a></text>}</div></div><div style="height:24px"></div>
+</text>} else if (Php.Truthy(errors.Any())) {<text>
+<div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر تسجيل الدخول"))</b>@(Lang.T("أكمل الحقلين المحدّدين بالأحمر ثم حاول مرة أخرى."))</div></div><div style="height:24px"></div>
+</text>}
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "email", Label = Lang.T("البريد الإلكتروني"), Icon = "bi-envelope", Type = "email", Placeholder = "name@example.com", Ltr = true, Attributes = Php.Map("maxlength", "150", "autocomplete", "email", "autofocus", !Php.Truthy(OldInput.Old(ViewContext, "email"))) })
+<div class="fld"><label for="password">@(Lang.T("كلمة المرور"))<em>*</em></label><div class="inpw"><div class="inp@(Php.Truthy(errors.Has("password")) ? " err" : "")"><i class="bi bi-lock lead"></i><input id="password" name="password" type="password" class="da-in" placeholder="••••••••" autocomplete="current-password" required maxlength="64" @Html.Raw(Php.Truthy(OldInput.Old(ViewContext, "email")) ? $" autofocus " : "")>@if (Php.Truthy(errors.Has("password"))) {<text><i class="bi bi-exclamation-circle-fill trail err-i"></i></text>} else {<text><button type="button" class="da-eye" data-da-eye aria-label="@(Lang.T("إظهار كلمة المرور"))"><i class="bi bi-eye-slash trail"></i></button></text>}</div></div>@if (errors.Has("password")) { dynamic message = errors.First("password"); <text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(message)</div></text>}</div><div style="height:6px"></div><button type="submit" class="btn btn-p btn-lg btn-full" data-da-busy="@(Lang.T("جارٍ تسجيل الدخول…"))">@(Lang.T("تسجيل الدخول")) <i class="bi bi-arrow-left"></i></button>
+</form>
+<div class="roles"><i class="bi bi-people"></i><span>@(Lang.T("يسجّل الدخول من هنا ملّاك المنازل ومزوّدو الخدمة ومدراء المنصّة."))</span></div>
+<p class="alt">@(Lang.T("ليس لديك حساب؟")) <a href="@(Php.Route(Url, "register"))">@(Lang.T("إنشاء حساب جديد"))</a> · <a href="@(Php.Route(Url, "password.forgot"))">@(Lang.T("نسيت كلمة المرور؟"))</a></p>

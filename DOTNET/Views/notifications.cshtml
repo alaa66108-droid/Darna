@@ -1,0 +1,42 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic attention = ViewData["attention"];
+    dynamic groups = ViewData["groups"];
+    dynamic items = ViewData["items"];
+    dynamic newCount = ViewData["newCount"];
+}
+
+@{ ViewData["title"] = Lang.T("الإشعارات"); }
+
+@{
+    dynamic tones = Php.Map("ok", Php.List("bi-check2-circle", Lang.T("تمّت بنجاح")), "warn", Php.List("bi-hourglass-split", Lang.T("بانتظار إجراء")), "err", Php.List("bi-x-circle", Lang.T("مرفوضة أو ملغاة")), "br", Php.List("bi-graph-up-arrow", Lang.T("تحديثات التقدّم")));
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "tones", tones }, { "crumbs", Php.List(Php.List(Lang.T("الإشعارات"))) }, { "title", Lang.T("الإشعارات") }, { "sub", Lang.T("آخر ما حدث في طلباتك ومواعيدك وحسابك.") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-8">
+@if (Php.Truthy(Php.Coll((object?)(items)).IsEmpty())) {<text>
+<div class="nt-empty"><span class="ne-ic"><i class="bi bi-bell-slash"></i></span><h3>@(Lang.T("لا توجد إشعارات بعد."))</h3><p>@(Lang.T("ستصلك هنا تحديثات طلباتك ومواعيدك أولًا بأول."))</p><a class="btn btn-p" href="@(Actor.Home(Url, Context, Actor.Guard(Context)))"><i class="bi bi-house"></i> @(Lang.T("الصفحة الرئيسية"))</a></div>
+</text>} else {<text>
+<div class="nt-bar" role="tablist" aria-label="@(Lang.T("تصفية الإشعارات"))">
+  <button type="button" class="nt-chip on" data-nt-filter="all" role="tab" aria-selected="true">@(Lang.T("الكل"))<b>@(Php.Coll((object?)(items)).Count())</b></button>
+  <button type="button" class="nt-chip" data-nt-filter="new" role="tab" aria-selected="false"@Html.Raw(!Php.Truthy(newCount) ? $" disabled " : "")>@(Lang.T("الجديدة"))<b>@(newCount)</b></button>
+  <button type="button" class="nt-chip" data-nt-filter="attention" role="tab" aria-selected="false"@Html.Raw(!Php.Truthy(attention) ? $" disabled " : "")>@(Lang.T("تحتاج انتباهك"))<b>@(attention)</b></button>
+</div>
+@foreach (dynamic g_ in Php.Iter((object?)(groups))) {<text>
+<section class="nt-group"><h4 class="nt-gh">@(Php.Idx(g_, "name"))</h4><div class="nt-list">
+@foreach (dynamic i_ in Php.Iter((object?)(Php.Idx(g_, "items")))) {<text>
+<a class="nt-item t-@(Php.Idx(i_, "tone"))@(Php.Truthy(Php.Idx(i_, "new")) ? " is-new" : "")" href="@(Php.Idx(i_, "url"))" data-new="@(Php.Truthy(Php.Idx(i_, "new")) ? 1 : 0)" data-attention="@(Php.Truthy(Php.Idx(i_, "attention")) ? 1 : 0)">
+  <span class="nt-ic"><i class="bi @(Php.Idx(i_, "icon"))"></i></span>
+  <span class="nt-bd"><span class="nt-t">@(Php.Idx(i_, "title"))@if (Php.Truthy(Php.Idx(i_, "new"))) {<text><span class="nt-new">@(Lang.T("جديد"))</span></text>}</span><span class="nt-s">@(Php.Idx(i_, "sub"))</span>
+    @if (Php.Truthy(Php.Idx(i_, "at"))) {<text><span class="nt-time"><i class="bi bi-clock"></i><bdi>@(DaDate.Relative(Php.Idx(i_, "at")))</bdi> · <bdi>@(DaDate.Human(Php.Idx(i_, "at")))</bdi></span></text>}</span>
+  <i class="bi bi-chevron-left nt-go"></i>
+</a>
+</text>}
+</div></section>
+</text>}
+<div class="nt-none" hidden><i class="bi bi-inboxes"></i>@(Lang.T("لا توجد إشعارات في هذا التصنيف."))</div>
+</text>}
+</div><div class="col-4"><div class="nt-side">
+  <div class="nt-sum"><span class="ns-ic"><i class="bi bi-bell"></i>@if (Php.Truthy(newCount)) {<text><i class="ns-dot"></i></text>}</span><div><b>@(Php.Truthy(newCount) ? newCount + " " + Lang.T("إشعارات جديدة") : Lang.T("لا جديد منذ زيارتك الأخيرة"))</b><small>@(Lang.T("المجموع")): <bdi>@(Php.Coll((object?)(items)).Count())</bdi></small></div></div>
+  <ul class="nt-tones">@foreach (var (tk_, __v1) in Php.Each((object?)(tones))) { dynamic ticon_ = Php.At(__v1, 0); dynamic tlabel_ = Php.At(__v1, 1);<text><li class="t-@(tk_)"><span class="nt-ic sm"><i class="bi @(ticon_)"></i></span><span>@(tlabel_)</span><b>@(Php.Coll((object?)(Php.Coll((object?)(items)).Where("tone", tk_))).Count())</b></li></text>}</ul>
+  <p class="nt-tip"><i class="bi bi-lightbulb"></i>@(Lang.T("تُبنى الإشعارات تلقائيًا من طلباتك ومواعيدك، وتُعلَّم كمقروءة عند فتح هذه الصفحة."))</p>
+</div></div></div><div style="height:80px"></div></div>

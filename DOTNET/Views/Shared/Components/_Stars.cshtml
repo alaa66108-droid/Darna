@@ -1,0 +1,9 @@
+@model Darana.ViewModels.Components.StarsProps
+@{
+    dynamic value = Model.Value;
+}
+
+@{
+    dynamic v = Php.Float(value);
+}
+<span class="stars">@for (dynamic i_ = 1; i_ <= 5; i_++) {<text><i class="bi @(v >= i_ - 0.25 ? "bi-star-fill" : (v >= i_ - 0.75 ? "bi-star-half" : "bi-star"))"></i></text>}</span>

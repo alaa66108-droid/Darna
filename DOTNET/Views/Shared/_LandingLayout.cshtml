@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="@(Lang.Locale)" dir="@(Lang.Locale == "ar" ? "rtl" : "ltr")" @Html.Raw(Ui.Attrs(Context))>
+<head>
+@await Html.PartialAsync("~/Views/Shared/_Head.cshtml", new ViewDataDictionary(ViewData) { { "shell", "da-landing" } })
+</head>
+<body class="da-landing">
+<div class="frame">@RenderBody()</div>
+@await Html.PartialAsync("~/Views/Shared/_Toasts.cshtml")
+@Php.Stack(Context, "scripts")
+</body>
+</html>

@@ -1,0 +1,8 @@
+@{
+    dynamic t = ViewData["t"];
+    dynamic toastNow = ViewData["toastNow"];
+}
+
+@if (t = Php.Session(ViewContext, "toast") ?? (toastNow ?? null)) {<text>
+<div class="tst" data-da-toast role="status"><span class="ck"@Html.Raw(!Php.Truthy(Php.Empty(Php.Idx(t, "err"))) ? $" style=\"background:var(--red-t);color:var(--red)\"" : "")><i class="bi @(!Php.Truthy(Php.Empty(Php.Idx(t, "err"))) ? "bi-x-lg" : "bi-check-lg")"></i></span><div><b>@(Php.Idx(t, "t"))</b>@if (!Php.Truthy(Php.Empty(Php.Idx(t, "s")))) {<text><span class="s">@Html.Raw(Php.Idx(t, "s"))</span></text>}</div><button type="button" class="x" aria-label="@(Lang.T("إغلاق"))"><i class="bi bi-x-lg"></i></button></div>
+</text>}

@@ -1,0 +1,17 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic owners = ViewData["owners"];
+}
+
+@{ ViewData["title"] = Lang.T("الملّاك"); }
+@{ ViewData["nav"] = "owners"; }
+
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "crumbs", Php.List(Php.List(Lang.T("الملّاك"))) }, { "title", Lang.T("ملّاك المنازل") }, { "sub", Fmt.Count(owners.Total(), "owner") + Lang.T(" · إنشاء الحسابات وتعديلها وإيقافها.") }, { "aside", "<a class=\"btn btn-p btn-lg\" href=\"" + Php.Route(Url, "admin.owners.create") + Lang.T("\"><i class=\"bi bi-person-plus\"></i>إضافة مالك</a>") } })
+<div class="wrap">@await Html.PartialAsync("~/Views/admin/_Filters.cshtml", new ViewDataDictionary(ViewData) { { "statuses", Php.Map("Active", Lang.T("الحساب نشط"), "Suspended", Lang.T("موقوف")) } })
+<div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("المالك"))</th><th>@(Lang.T("البريد الإلكتروني"))</th><th>@(Lang.T("الجوال"))</th><th>@(Lang.T("المدينة"))</th><th>@(Lang.T("المشاريع"))</th><th>@(Lang.T("التسجيل"))</th><th>@(Lang.T("الحالة"))</th><th></th></tr></thead><tbody>
+@{ var __l1 = Php.Iter((object?)(owners)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic o_ in __l1) {<text>
+<tr><td><b>@(o_.FullName)</b>@if (Php.Truthy(o_.AdminID)) {<text><br><small style="color:var(--ink-2)">@(Lang.T("أنشأته الإدارة"))</small></text>}</td><td><bdi>@(o_.Email)</bdi></td><td><bdi>@(Fmt.Phone(o_.PhoneNumber))</bdi></td><td>@(Lang.T(Php.Optional(Php.Coll((object?)(o_.Addresses)).First()).City ?? "-"))</td><td><bdi>@(o_.ProjectsCount)</bdi></td><td><bdi>@(DaDate.Human(o_.RegistrationDate))</bdi></td><td>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Account(o_.AccountStatus) })</td>
+<td style="white-space:nowrap"><a class="btn btn-o btn-sm" href="@(Php.Route(Url, "admin.owners.edit", o_))"><i class="bi bi-pencil"></i>@(Lang.T("تعديل"))</a> @if (!Php.Truthy(Php.StrEndsWith(o_.Email, "@darana.invalid"))) {<text><form method="post" action="@(Php.Route(Url, "admin.owners.status", o_))" class="inline" data-da-confirm="@(o_.AccountStatus == "Active" ? Lang.T("إيقاف حساب ") + o_.FullName + Lang.T("؟") : Lang.T("تفعيل حساب ") + o_.FullName + Lang.T("؟"))">@Html.AntiForgeryToken()<button type="submit" class="btn btn-g btn-sm">@(o_.AccountStatus == "Active" ? Lang.T("إيقاف") : Lang.T("تفعيل"))</button></form></text>}</td></tr>
+</text>}} else {<text><tr><td colspan="8" style="color:var(--ink-2)">@(Lang.T("لا توجد نتائج."))</td></tr></text>}
+</tbody></table></div>@await Html.PartialAsync("~/Views/Shared/_Pager.cshtml", new ViewDataDictionary(ViewData) { { "p", owners } })<div style="height:80px"></div></div>

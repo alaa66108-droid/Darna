@@ -1,0 +1,78 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic ui = ViewData["ui"];
+}
+
+@{ ViewData["title"] = Lang.T("إعدادات العرض"); }
+@{ ViewData["nav"] = "display"; }
+@{ PushWriter(new StringWriter()); }
+@foreach (var (fk_, fam_) in Php.Each((object?)(Ui.FONTS))) {<text>@if (fk_ != Php.Idx(ui, "font")) {<text><link href="@(Ui.FontHref(Context, fk_))" rel="stylesheet"></text>} </text>}
+@{ Php.PushHtml(Context, "head", PopWriter().ToString()); }
+
+@{
+    dynamic themes = Php.Map("light", Php.List(Lang.T("فاتح"), "bi-sun"), "dark", Php.List(Lang.T("داكن"), "bi-moon-stars"), "auto", Php.List(Lang.T("حسب الجهاز"), "bi-circle-half"));
+    dynamic accents = Php.Map("brown", Lang.T("بنّي دارنا"), "green", Lang.T("أخضر زيتوني"), "blue", Lang.T("أزرق"), "plum", Lang.T("برقوقي"), "terracotta", Lang.T("طيني"), "charcoal", Lang.T("فحمي"));
+    dynamic sizes = Php.Map("sm", Lang.T("صغير"), "md", Lang.T("عادي"), "lg", Lang.T("كبير"), "xl", Lang.T("كبير جدًا"));
+    dynamic fonts = Php.Map("readex", "Readex Pro", "tajawal", "Tajawal", "cairo", "Cairo", "plex", "IBM Plex Sans Arabic");
+    dynamic fontCss = Php.Map("readex", "'Readex Pro'", "tajawal", "'Tajawal'", "cairo", "'Cairo'", "plex", "'IBM Plex Sans Arabic'");
+    dynamic densities = Php.Map("comfortable", Php.List(Lang.T("مريح"), Lang.T("مسافات واسعة كما في التصميم")), "compact", Php.List(Lang.T("مضغوط"), Lang.T("محتوى أكثر في الشاشة")));
+    dynamic radii = Php.Map("rounded", Lang.T("دائرية"), "soft", Lang.T("ناعمة"), "sharp", Lang.T("حادّة"));
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "themes", themes }, { "accents", accents }, { "sizes", sizes }, { "fonts", fonts }, { "fontCss", fontCss }, { "densities", densities }, { "radii", radii }, { "crumbs", Php.List(Php.List(Lang.T("إعدادات العرض"))) }, { "title", Lang.T("إعدادات العرض") }, { "sub", Lang.T("اختر شكل دارنا المريح لك. تُحفظ الإعدادات على هذا المتصفح وتظهر المعاينة فورًا.") } })
+<div class="wrap"><form method="post" action="@(Php.Route(Url, "display.update"))" data-ui-form data-ui-defaults="@(Php.JsonEncode(Ui.Defaults()))">@Html.AntiForgeryToken()
+<div class="row g-4 align-items-start"><div class="col-8">
+
+<section class="ui-sec"><div class="ui-h"><span class="ui-ic"><i class="bi bi-circle-half"></i></span><div><h3>@(Lang.T("المظهر"))</h3><p>@(Lang.T("الوضع الداكن مريح للعين في الإضاءة الخافتة."))</p></div></div>
+  <div class="ui-grid g3">@foreach (var (k_, __v1) in Php.Each((object?)(themes))) { dynamic label_ = Php.At(__v1, 0); dynamic icon_ = Php.At(__v1, 1);<text>
+    <label class="ui-opt"><input type="radio" name="theme" value="@(k_)" @Html.Raw(Php.Idx(ui, "theme") == k_ ? "checked" : "")><span class="ui-tile"><span class="ui-mock mk-@(k_)"><i></i><b></b><b></b><em></em></span><span class="ui-l"><i class="bi @(icon_)"></i>@(label_)</span><i class="bi bi-check-circle-fill ui-ck"></i></span></label>
+  </text>}</div>
+</section>
+
+<section class="ui-sec"><div class="ui-h"><span class="ui-ic"><i class="bi bi-palette2"></i></span><div><h3>@(Lang.T("اللون الأساسي"))</h3><p>@(Lang.T("لون الأزرار والروابط والعناصر النشطة."))</p></div></div>
+  <div class="ui-swatches">@foreach (var (k_, label_) in Php.Each((object?)(accents))) {<text>
+    <label class="ui-sw"><input type="radio" name="accent" value="@(k_)" @Html.Raw(Php.Idx(ui, "accent") == k_ ? "checked" : "")><span class="dot" style="--c:@(Php.Idx(Ui.ACCENTS, k_))"><i class="bi bi-check-lg"></i></span><span class="nm">@(label_)</span></label>
+  </text>}</div>
+</section>
+
+<section class="ui-sec"><div class="ui-h"><span class="ui-ic"><i class="bi bi-fonts"></i></span><div><h3>@(Lang.T("النص"))</h3><p>@(Lang.T("حجم الخط ونوعه في كل الصفحات."))</p></div></div>
+  <div class="ui-sub">@(Lang.T("حجم النص"))</div>
+  <div class="ui-grid g4">@foreach (var (k_, label_) in Php.Each((object?)(sizes))) {<text>
+    <label class="ui-opt"><input type="radio" name="size" value="@(k_)" @Html.Raw(Php.Idx(ui, "size") == k_ ? "checked" : "")><span class="ui-tile ui-size"><span class="aa s-@(k_)">@(Lang.T("أ"))</span><span class="ui-l">@(label_)</span><i class="bi bi-check-circle-fill ui-ck"></i></span></label>
+  </text>}</div>
+  <div class="ui-sub">@(Lang.T("نوع الخط"))</div>
+  <div class="ui-grid g2f">@foreach (var (k_, label_) in Php.Each((object?)(fonts))) {<text>
+    <label class="ui-opt"><input type="radio" name="font" value="@(k_)" @Html.Raw(Php.Idx(ui, "font") == k_ ? "checked" : "")><span class="ui-tile ui-font" style="font-family:@(Php.Idx(fontCss, k_)),sans-serif"><span class="smp">@(Lang.T("سكن يليق بك"))</span><span class="ui-l">@(label_)</span><i class="bi bi-check-circle-fill ui-ck"></i></span></label>
+  </text>}</div>
+</section>
+
+<section class="ui-sec"><div class="ui-h"><span class="ui-ic"><i class="bi bi-layout-text-window"></i></span><div><h3>@(Lang.T("التخطيط"))</h3><p>@(Lang.T("كثافة المحتوى وشكل زوايا البطاقات والأزرار."))</p></div></div>
+  <div class="ui-sub">@(Lang.T("الكثافة"))</div>
+  <div class="ui-grid g2">@foreach (var (k_, __v2) in Php.Each((object?)(densities))) { dynamic label_ = Php.At(__v2, 0); dynamic desc_ = Php.At(__v2, 1);<text>
+    <label class="ui-opt"><input type="radio" name="density" value="@(k_)" @Html.Raw(Php.Idx(ui, "density") == k_ ? "checked" : "")><span class="ui-tile ui-row"><span class="ui-lines d-@(k_)"><i></i><i></i><i></i></span><span><span class="ui-l">@(label_)</span><small>@(desc_)</small></span><i class="bi bi-check-circle-fill ui-ck"></i></span></label>
+  </text>}</div>
+  <div class="ui-sub">@(Lang.T("الزوايا"))</div>
+  <div class="ui-grid g3">@foreach (var (k_, label_) in Php.Each((object?)(radii))) {<text>
+    <label class="ui-opt"><input type="radio" name="radius" value="@(k_)" @Html.Raw(Php.Idx(ui, "radius") == k_ ? "checked" : "")><span class="ui-tile ui-row"><span class="ui-corner r-@(k_)"></span><span class="ui-l">@(label_)</span><i class="bi bi-check-circle-fill ui-ck"></i></span></label>
+  </text>}</div>
+</section>
+
+<section class="ui-sec"><div class="ui-h"><span class="ui-ic"><i class="bi bi-universal-access"></i></span><div><h3>@(Lang.T("سهولة الوصول"))</h3><p>@(Lang.T("خيارات تجعل القراءة والتنقل أسهل."))</p></div></div>
+  <label class="ui-tg"><input type="checkbox" name="contrast" value="high" @Html.Raw(Php.Idx(ui, "contrast") == "high" ? "checked" : "")><span class="sw"></span><span><b>@(Lang.T("تباين عالٍ"))</b><small>@(Lang.T("نصوص أغمق وحدود أوضح."))</small></span></label>
+  <label class="ui-tg"><input type="checkbox" name="motion" value="reduce" @Html.Raw(Php.Idx(ui, "motion") == "reduce" ? "checked" : "")><span class="sw"></span><span><b>@(Lang.T("تقليل الحركة"))</b><small>@(Lang.T("إيقاف المؤثرات والانتقالات المتحركة."))</small></span></label>
+  <label class="ui-tg"><input type="checkbox" name="links" value="underline" @Html.Raw(Php.Idx(ui, "links") == "underline" ? "checked" : "")><span class="sw"></span><span><b>@(Lang.T("تسطير الروابط"))</b><small>@(Lang.T("تمييز الروابط داخل النصوص بخط تحتها."))</small></span></label>
+  <div class="ui-tg ui-lang"><span class="ui-ic sm"><i class="bi bi-translate"></i></span><span><b>@(Lang.T("اللغة"))</b><small>@(Lang.T("العربية أو الإنجليزية."))</small></span>@await Html.PartialAsync("~/Views/Shared/_LangSwitch.cshtml", new ViewDataDictionary(ViewData) { { "themes", themes }, { "accents", accents }, { "sizes", sizes }, { "fonts", fonts }, { "fontCss", fontCss }, { "densities", densities }, { "radii", radii } })</div>
+</section>
+
+</div><div class="col-4"><div class="ui-side">
+  <div class="ui-prev"><div class="ui-sub" style="margin-top:0">@(Lang.T("معاينة مباشرة"))</div>
+    <div class="pv-card"><div class="pv-top"><span class="pv-av">@(Lang.T("دا"))</span><div><b>@(Lang.T("فيلا الفناتير"))</b><small>@(Lang.T("الجبيل")) · <bdi>DR-2026-0147</bdi></small></div><span class="badge ok">@(Lang.T("نشط"))</span></div>
+      <div class="pv-prg"><span>@(Lang.T("إنجاز المشروع"))</span><bdi>62%</bdi></div><div class="prg"><i style="width:62%"></i></div>
+      <p>@(Lang.T("تابع نسبة إنجاز كل خدمة من لوحة المشروع.")) <a href="#" onclick="return false">@(Lang.T("فتح المشروع"))</a></p>
+      <div class="pv-btns"><span class="btn btn-p btn-sm"><i class="bi bi-search"></i>@(Lang.T("ابحث عن مزوّد"))</span><span class="btn btn-g btn-sm">@(Lang.T("رجوع"))</span></div>
+    </div>
+  </div>
+  <div class="ui-acts"><button type="submit" class="btn btn-p btn-full" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("حفظ الإعدادات"))</button>
+    <button type="submit" name="reset" value="1" class="btn btn-g btn-full" data-da-confirm="@(Lang.T("استعادة الإعدادات الافتراضية؟ يعود الموقع لشكله الأصلي."))"><i class="bi bi-arrow-counterclockwise"></i> @(Lang.T("استعادة الافتراضي"))</button></div>
+  <p class="ui-note"><i class="bi bi-info-circle"></i>@(Lang.T("تُحفظ الإعدادات على هذا المتصفح فقط، ويمكنك تغييرها في أي وقت."))</p>
+</div></div></div>
+</form><div style="height:80px"></div></div>

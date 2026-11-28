@@ -1,0 +1,16 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic pl = ViewData["pl"];
+    dynamic subs = ViewData["subs"];
+}
+
+@{ ViewData["title"] = Lang.T("مشتركو ") + Lang.T(pl.PlanName); }
+@{ ViewData["nav"] = "plans"; }
+
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "crumbs", Php.List(Php.List(Lang.T("الباقات"), Php.Route(Url, "admin.plans.index")), Php.List(Lang.T(pl.PlanName))) }, { "title", Lang.T("مشتركو ") + Lang.T(pl.PlanName) }, { "badge", Php.Truthy(pl.IsActive) ? "" : Lang.T("<span class=\"badge mu ttl-badge\">موقوفة عن الاشتراكات الجديدة</span>") } })
+<div class="wrap"><div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("اسم المزوّد"))</th><th>@(Lang.T("تاريخ بداية الاشتراك"))</th><th>@(Lang.T("تاريخ الانتهاء"))</th><th>@(Lang.T("حالة الاشتراك"))</th></tr></thead><tbody>
+@{ var __l1 = Php.Iter((object?)(subs)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic s_ in __l1) {<text>
+<tr><td><a href="@(Php.Route(Url, "admin.providers.show", s_.Provider))"><b>@(s_.Provider.FullName)</b></a><br><small style="color:var(--ink-2)"><bdi>@(s_.Provider.Ref)</bdi></small></td><td><bdi>@(DaDate.Human(s_.StartDate))</bdi></td><td><bdi>@(DaDate.Human(s_.EndDate))</bdi></td><td>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Subscription(s_.SubscriptionStatus) })</td></tr>
+</text>}} else {<text><tr><td colspan="4" style="color:var(--ink-2)">@(Lang.T("لا يوجد مشتركون في هذه الباقة."))</td></tr></text>}
+</tbody></table></div><div style="height:80px"></div></div>

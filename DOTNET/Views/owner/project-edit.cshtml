@@ -1,0 +1,30 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic addresses = ViewData["addresses"];
+    dynamic p = ViewData["p"];
+}
+
+@{ ViewData["title"] = Lang.T("تعديل المشروع"); }
+@{ ViewData["nav"] = "projects"; }
+
+@{
+    dynamic addr = p.Address;
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "addr", addr }, { "crumbs", Php.List(Php.List(Lang.T("مشاريعي"), Php.Route(Url, "owner.projects")), Php.List(p.ProjectName, Php.Route(Url, "owner.projects.show", p)), Php.List(Lang.T("تعديل المشروع"))) }, { "title", Lang.T("تعديل المشروع") }, { "sub", Lang.T("عدّل اسم المشروع أو تاريخ بدئه أو عنوانه.") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-7"><div class="wz">
+<form method="post" action="@(Php.Route(Url, "owner.projects.update", p))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="PUT" />
+@if (Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("لا يمكن المتابعة بعد"))</b>@(Lang.T("صحّح الحقول المحدّدة بالأحمر ثم احفظ التعديلات."))</div></div><div style="height:26px"></div></text>}
+<h3>@(Lang.T("تفاصيل المشروع"))</h3><p class="s2">@(Lang.T("رقم المرجع")) <bdi>@(p.Ref)</bdi> @(Lang.T("لا يتغيّر بتعديل البيانات."))</p>
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "projectName", Label = Lang.T("اسم المشروع"), Icon = "bi-house-door", Value = p.ProjectName, Placeholder = Lang.T("مثال: فيلا الفناتير"), Hint = Lang.T("اختر اسمًا يميّز مشروعك عن غيره."), Attributes = Php.Map("minlength", "3", "maxlength", "80", "data-da-preview", "name") })
+@await Html.PartialAsync("~/Views/Shared/Components/_Date.cshtml", new DateProps { Name = "startDate", Label = Lang.T("تاريخ البدء"), Value = p.StartDate, Min = Php.Min(DateTime.Now.ToDateString(), p.StartDate.ToDateString()), Placeholder = Lang.T("اختر تاريخ البدء"), Weekday = true, Preview = "date", Hint = Lang.T("التاريخ المتوقع لبدء أول مرحلة في البناء.") })
+<h3 style="margin-top:8px">@(Lang.T("عنوان المشروع"))</h3><p class="s2">@(Lang.T("اختر الموقع الذي سيُنفَّذ فيه المشروع من عناوينك المحفوظة. تضيف عناوين جديدة من")) <a href="@(Php.Route(Url, "owner.account"))#addresses" style="color:var(--brown);font-weight:600">@(Lang.T("حسابي"))</a>.</p>
+<div role="radiogroup" aria-label="@(Lang.T("عنوان المشروع"))">@foreach (dynamic a_ in Php.Iter((object?)(addresses))) {<text><label class="addr"><input type="radio" class="da-hide" name="addressID" value="@(a_.AddressID)" data-preview-key="addr" data-line1="@(a_.Line1)" data-line2="@(a_.Line2)" @Html.Raw(Php.Int(OldInput.Old(ViewContext, "addressID", p.AddressID)) == a_.AddressID ? "checked" : "") required><span class="rd"><i class="bi bi-check-lg"></i></span><span class="ic"><i class="bi bi-geo-alt-fill"></i></span><div><b>@(a_.Line1)</b><span class="l">@(a_.Line2)</span></div></label></text>}</div>
+@if (errors.Has("addressID")) { dynamic message = errors.First("addressID"); <text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(message)</div></text>}
+<div class="wz-f"><a class="btn btn-g" href="@(Php.Route(Url, "owner.projects.show", p))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("حفظ التعديلات"))</button></div>
+</form></div></div><div class="col-5"><div class="pvl"><i class="bi bi-eye"></i>@(Lang.T("معاينة بطاقة المشروع"))</div>
+<div class="pcard"><div class="cv im-hero"><div class="ov"></div><span class="swatch lt">@(p.Ref)</span></div>
+  <div class="bd"><h3 data-da-show="name" data-empty="@(Lang.T("اسم مشروعك"))">@(OldInput.Old(ViewContext, "projectName", p.ProjectName))</h3>
+    <div class="meta"><div class="mr" data-da-swap="addr"><i class="bi bi-geo-alt-fill"></i><div data-filled><span data-da-show="addr-1">@(addr.Line1)</span><small data-da-show="addr-2">@(addr.Line2)</small></div></div><div class="mr" data-da-swap="date"><i class="bi bi-calendar-check"></i><span class="pht" hidden>@(Lang.T("تاريخ البدء لم يُحدّد بعد"))</span><div data-filled>@(Lang.T("تاريخ البدء"))<small data-da-show="date">@(DaDate.Human(p.StartDate))</small></div></div><div class="mr"><i class="bi bi-person-fill"></i><div>@(Lang.T("مالك المشروع"))<small>@(p.Owner.FullName)</small></div></div></div>
+    <div class="pg"><div class="t"><span>@(Lang.T("التقدّم"))</span><b><bdi>@(p.Progress())%</bdi></b></div>@await Html.PartialAsync("~/Views/Shared/Components/_Course.cshtml", new CourseProps { Pct = p.Progress() })</div>
+  </div></div></div></div><div style="height:80px"></div></div>

@@ -1,0 +1,10 @@
+@{
+    dynamic day = ViewData["day"];
+    dynamic days = ViewData["days"];
+    dynamic from = ViewData["from"];
+    dynamic i = ViewData["i"];
+    dynamic times = ViewData["times"];
+    dynamic to = ViewData["to"];
+}
+
+<div class="av-row"><select name="rows[@(i)][day]" class="av-in" required>@foreach (var (k_, l_) in Php.Each((object?)(days))) {<text><option value="@(k_)" @Html.Raw(Php.Str(k_) == Php.Str(day) ? "selected" : "")>@(l_)</option></text>}</select><select name="rows[@(i)][from]" class="av-in" required>@foreach (var (k_, l_) in Php.Each((object?)(times))) {<text><option value="@(k_)" @Html.Raw(Php.Str(k_) == Php.Str(from) ? "selected" : "")>@(l_)</option></text>}</select><select name="rows[@(i)][to]" class="av-in" required>@foreach (var (k_, l_) in Php.Each((object?)(times))) {<text><option value="@(k_)" @Html.Raw(Php.Str(k_) == Php.Str(to) ? "selected" : "")>@(l_)</option></text>}</select><button type="button" class="btn btn-g btn-sm btn-ic" data-da-remove aria-label="@(Lang.T("حذف الفترة"))"><i class="bi bi-trash3"></i></button></div>

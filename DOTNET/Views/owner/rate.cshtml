@@ -1,0 +1,26 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic r = ViewData["r"];
+}
+
+@{ ViewData["title"] = Lang.T("تقييم المزوّد"); }
+@{ ViewData["nav"] = "requests"; }
+
+@{
+    dynamic pv = r.Offering.Provider;
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "pv", pv }, { "crumbs", Php.List(Php.List(Lang.T("طلباتي"), Php.Route(Url, "owner.requests")), Php.List(Lang.T("تقييم المزوّد"))) }, { "title", Lang.T("تقييم المزوّد") }, { "sub", Lang.T("قيّم خدمة ") + Lang.T(r.Offering.Service.ServiceName) + Lang.T(" في مشروع «") + r.Project.ProjectName + "»." } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-7"><div class="wz">
+<form method="post" action="@(Php.Route(Url, "owner.requests.rate.store", r))">@Html.AntiForgeryToken()
+@if (Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("لا يمكن إرسال التقييم بعد"))</b>@(Lang.T("اختر تقييمًا لكل معيار من المعايير الثلاثة."))</div></div><div style="height:26px"></div></text>}
+<h3>@(Lang.T("كيف كانت تجربتك مع")) @(pv.FullName)@(Lang.T("؟"))</h3><p class="s2">@(Lang.T("اختر من 1 إلى 5 نجوم لكل معيار. يظهر متوسط تقييمك في ملف المزوّد."))</p>
+@await Html.PartialAsync("~/Views/Shared/Components/_Rate.cshtml", new RateProps { Name = "qualityRating", Label = Lang.T("الجودة") })@await Html.PartialAsync("~/Views/Shared/Components/_Rate.cshtml", new RateProps { Name = "timeRating", Label = Lang.T("الالتزام بالوقت") })@await Html.PartialAsync("~/Views/Shared/Components/_Rate.cshtml", new RateProps { Name = "costRating", Label = Lang.T("التكلفة") })
+<div class="wz-f"><a class="btn btn-g" href="@(Php.Route(Url, "owner.requests", Php.Map("request", r.ServiceRequestID)))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ إرسال التقييم…"))"><i class="bi bi-star"></i> @(Lang.T("إرسال التقييم"))</button></div>
+</form></div></div><div class="col-5"><div class="pvl"><i class="bi bi-eye"></i>@(Lang.T("الخدمة المكتملة"))</div>
+<div class="rv"><div class="rv-h"><b>@(Lang.T(r.Offering.Service.ServiceName))</b><span class="badge ok">@(Lang.T("مكتملة"))</span></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-person-fill"></i>@(Lang.T("المزوّد"))</span><span class="v">@(pv.FullName)<small>@(pv.Ref)</small></span><span></span></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-house-door"></i>@(Lang.T("المشروع"))</span><span class="v">@(r.Project.ProjectName)<small>@(r.Project.Ref)</small></span><span></span></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-hash"></i>@(Lang.T("رقم الطلب"))</span><span class="v"><bdi>@(r.Ref)</bdi></span><span></span></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-calendar-check"></i>@(Lang.T("اكتملت في"))</span><span class="v">@(DaDate.Human(r.StatusUpdatedAt))</span><span></span></div>
+</div></div></div><div style="height:80px"></div></div>

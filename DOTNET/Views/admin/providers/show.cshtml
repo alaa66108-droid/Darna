@@ -1,0 +1,61 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic p = ViewData["p"];
+    dynamic rating = ViewData["rating"];
+    dynamic subs = ViewData["subs"];
+    dynamic visible = ViewData["visible"];
+}
+
+@{ ViewData["title"] = p.FullName; }
+@{ ViewData["nav"] = "providers"; }
+
+@{
+    dynamic st = p.ApprovalStatus;
+    dynamic anon = Php.StrEndsWith(p.Email, "@darana.invalid");
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "st", st }, { "anon", anon }, { "crumbs", Php.List(Php.List(Lang.T("المزوّدون"), Php.Route(Url, "admin.providers.index")), Php.List(p.FullName)) }, { "title", p.FullName }, { "keep", true }, { "sub", p.Ref + Lang.T(" · سجّل ") + DaDate.Human(p.RegistrationDate) }, { "aside", Php.Truthy(anon) ? null : "<a class=\"btn btn-o btn-lg\" href=\"" + Php.Route(Url, "admin.providers.edit", p) + Lang.T("\"><i class=\"bi bi-pencil\"></i>تعديل البيانات</a>") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-8"><div class="dt"><div class="dt-h"><div><div class="r1"><span class="swatch">@(p.Ref)</span>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Approval(st), Icon = true })@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Account(p.AccountStatus) })</div>
+  <h2>@(p.FullName)</h2><p>@(Fmt.Count(p.YearsOfExperince, "year")) @(Lang.T("خبرة ·")) @(Php.Truthy(visible) ? Lang.T("ظاهر في البحث") : Lang.T("غير ظاهر في البحث"))</p></div><div class="dtile"><span class="d"><bdi>@(Php.Coll((object?)(p.Portfolio)).Count())</bdi></span><div><span class="lb">@(Lang.T("ملفات المعرض"))</span><span class="m">@(Php.Truthy(Php.Idx(rating, "count")) ? Lang.T("تقييم ") + Php.NumberFormat(Php.Idx(rating, "avg"), 1) : Lang.T("بدون تقييم"))</span><small>@(Fmt.Count(Php.Idx(rating, "count"), "rating"))</small></div></div></div><div class="dt-b"><div class="g2c"><section class="ib"><h4><i class="bi bi-person-vcard"></i>@(Lang.T("البيانات الشخصية"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("البريد الإلكتروني"))</div><div class="v"><bdi>@(p.Email)</bdi></div></div>
+  <div class="ir"><div class="k">@(Lang.T("الجوال"))</div><div class="v"><bdi>@(Fmt.Phone(p.PhoneNumber))</bdi></div></div>
+  <div class="ir"><div class="k">@(Lang.T("واتساب"))</div><div class="v"><bdi>@(Fmt.Phone(p.WhatsappNumber))</bdi></div></div>
+  <div class="ir"><div class="k">@(Lang.T("تاريخ الميلاد"))</div><div class="v">@(DaDate.Human(p.DOB))</div></div></section><section class="ib"><h4><i class="bi bi-briefcase"></i>@(Lang.T("البيانات المهنية"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("سنوات الخبرة"))</div><div class="v">@(Fmt.Count(p.YearsOfExperince, "year"))</div></div>
+  <div class="ir"><div class="k">@(Lang.T("وسائل التواصل"))</div><div class="v">@if (Php.Truthy(p.SocialMediaLink)) {<text><a href="@(p.SocialMediaLink)" target="_blank" rel="noopener" style="color:var(--brown)"><bdi>@(Php.PregReplace("#^https?://(www\\.)?#", "", p.SocialMediaLink))</bdi></a></text>} else {<text> - </text>}</div></div>
+  <div class="ir"><div class="k">@(Lang.T("قرار الاعتماد"))</div><div class="v">@(Php.Truthy(p.Admin) ? p.Admin.FullName : "-")</div></div></section></div>
+<section class="ib" style="margin-top:22px"><h4><i class="bi bi-images"></i>@(Lang.T("معرض الأعمال"))</h4><div class="da-files">@{ var __l1 = Php.Iter((object?)(p.Portfolio)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic f_ in __l1) {<text><a class="fl" href="@(f_.Url)" target="_blank" rel="noopener"><span class="fi"><i class="bi @(f_.Icon)"></i></span><div class="bd"><b>@(f_.FileName)</b><small><bdi>@(f_.SizeMb)</bdi> @(Lang.T("ميغابايت ·")) @(f_.FileType) · @(DaDate.Human(f_.LastUpdatedDate))</small></div><i class="bi bi-box-arrow-up-left" style="color:var(--brown)"></i></a></text>}} else {<text><p style="color:var(--ink-2)">@(Lang.T("لا توجد ملفات."))</p></text>}</div></section>
+<section class="ib" style="margin-top:22px"><h4><i class="bi bi-tools"></i>@(Lang.T("العروض"))</h4>@{ var __l2 = Php.Iter((object?)(p.Offerings)).ToList(); }
+@if (__l2.Count > 0) {foreach (dynamic o_ in __l2) {<text><div class="ir"><div class="k">@(Lang.T(o_.Service.ServiceName))</div><div class="v">@(Lang.T(o_.Area.City))<small>@(Lang.T(o_.Area.Region))</small></div></div></text>}} else {<text><p style="color:var(--ink-2)">@(Lang.T("لم يضف عروضًا بعد."))</p></text>}</section></div>
+@if (st == "Pending") {<text>
+<div class="act"><span class="hint2"><i class="bi bi-bell"></i><span>@(Lang.T("سيصل بريد إلى المزوّد بقرارك فورًا."))</span></span>
+  <div class="bt"><button type="button" class="btn rj btn-lg" data-da-open="#reject-dialog"><i class="bi bi-x-circle"></i>@(Lang.T("رفض الحساب"))</button><button type="button" class="btn ac btn-lg" data-da-open="#approve-dialog"><i class="bi bi-check2-circle"></i>@(Lang.T("اعتماد الحساب"))</button></div></div>
+</text>} else if (!Php.Truthy(anon)) {<text>
+<div class="act"><span class="hint2"><i class="bi bi-info-circle"></i><span>@(st == "Approved" ? Lang.T("الحساب معتمد. يظهر في البحث ما دام اشتراكه فعّالًا وحسابه نشطًا.") : Lang.T("الحساب مرفوض. يمكنك اعتماده لاحقًا إذا اكتملت بياناته."))</span></span>
+  <div class="bt"><form method="post" action="@(Php.Route(Url, "admin.providers.status", p))" class="inline" data-da-confirm="@(p.AccountStatus == "Active" ? Lang.T("إيقاف حساب ") + p.FullName + Lang.T("؟") : Lang.T("تفعيل حساب ") + p.FullName + Lang.T("؟"))">@Html.AntiForgeryToken()<button type="submit" class="btn btn-g btn-lg">@(p.AccountStatus == "Active" ? Lang.T("إيقاف الحساب") : Lang.T("تفعيل الحساب"))</button></form>@if (st == "Rejected") {<text><button type="button" class="btn ac btn-lg" data-da-open="#approve-dialog"><i class="bi bi-check2-circle"></i>@(Lang.T("اعتماد الحساب"))</button></text>} else {<text><button type="button" class="btn rj btn-lg" data-da-open="#delete-provider"><i class="bi bi-trash3"></i>@(Lang.T("حذف الحساب"))</button></text>}</div></div>
+</text>}
+</div></div>
+<div class="col-4"><div class="dt"><div class="dt-b"><div class="tl3">
+  <div class="it done"><span class="d"><i class="bi bi-check-lg"></i></span><span class="ln"></span><div><b>@(Lang.T("تم استلام الطلب"))</b><span class="s">@(DaDate.Human(p.RegistrationDate)) · @(Fmt.Count(Php.Coll((object?)(p.Portfolio)).Count(), "file"))</span></div></div>
+  <div class="it @(st == "Pending" ? "cur" : "done")"><span class="d">@if (st == "Pending") {<text> 2 </text>} else {<text><i class="bi bi-check-lg"></i></text>}</span><span class="ln"></span><div><b>@(Lang.T("مراجعة الإدارة"))</b><span class="s">@(st == "Pending" ? Lang.T("بانتظار مراجعتك الآن.") : Lang.T("روجعت البيانات والأعمال."))</span></div></div>
+  <div class="it @(st == "Approved" ? "done" : "")"><span class="d">@if (st == "Approved") {<text><i class="bi bi-check-lg"></i></text>} else {<text> 3 </text>}</span><div><b>@(st == "Rejected" ? Lang.T("لم يُعتمد الحساب") : Lang.T("اعتماد الحساب"))</b><span class="s">@(st == "Approved" ? Lang.T("يشترك في باقة ليظهر للملّاك.") : (st == "Rejected" ? Lang.T("أُبلغ المزوّد بالرفض.") : Lang.T("بعد الاعتماد يشترك في باقة.")))</span></div></div></div></div></div>
+<div class="lst" style="margin-top:24px"><div class="lst-h"><h3>@(Lang.T("الاشتراكات"))<small>(<bdi>@(Php.Coll((object?)(subs)).Count())</bdi>)</small></h3></div>
+@{ var __l3 = Php.Iter((object?)(subs)).ToList(); }
+@if (__l3.Count > 0) {foreach (dynamic s_ in __l3) {<text><div class="rq"><span class="av av-s"><i class="bi bi-patch-check"></i></span><div class="bd"><div class="t1"><b class="nm">@(Lang.T(s_.Plan.PlanName))</b>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Subscription(s_.SubscriptionStatus) })</div><div class="t2"><bdi>@(DaDate.Human(s_.StartDate))</bdi> – <bdi>@(DaDate.Human(s_.EndDate))</bdi></div>@if (Php.Truthy(s_.Payment)) {<text><div class="t3"><span><bdi>@(Fmt.Money(s_.Payment.Amount))</bdi> @(Lang.T("ر.س"))</span>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Payment(s_.Payment.PaymentStatus) })</div></text>}</div></div></text>}} else {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لا توجد اشتراكات."))</span></div></text>}
+</div></div></div><div style="height:80px"></div></div>
+@{ PushWriter(new StringWriter()); }
+@{ PushWriter(new StringWriter()); }
+  <div class="sumb"><div><span>@(Lang.T("رقم المزوّد"))</span><b><bdi>@(p.Ref)</bdi></b></div><div><span>@(Lang.T("ملفات المعرض"))</span><b>@(Fmt.Count(Php.Coll((object?)(p.Portfolio)).Count(), "file"))</b></div></div>
+  <form class="df" method="post" action="@(Php.Route(Url, "admin.providers.approve", p))">@Html.AntiForgeryToken()<button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn ac" data-da-busy="@(Lang.T("جارٍ حفظ قرارك…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("تأكيد الاعتماد"))</button></form>
+@{ var __slot4 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "approve-dialog", Title = $"{Html.Encode(Lang.T("اعتماد"))} {Html.Encode(p.FullName)}{Html.Encode(Lang.T("؟"))}", Text = Lang.T("سيتمكّن المزوّد من تسجيل الدخول والاشتراك في باقة ليظهر عرضه للملّاك."), Tone = "ok", Icon = "bi-check2-circle", Width = "600px", Slot = __slot4 })
+@{ PushWriter(new StringWriter()); }
+  <div class="sumb"><div><span>@(Lang.T("رقم المزوّد"))</span><b><bdi>@(p.Ref)</bdi></b></div><div><span>@(Lang.T("البريد الإلكتروني"))</span><b><bdi>@(p.Email)</bdi></b></div></div>
+  <form class="df" method="post" action="@(Php.Route(Url, "admin.providers.reject", p))">@Html.AntiForgeryToken()<button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn rj" data-da-busy="@(Lang.T("جارٍ حفظ قرارك…"))"><i class="bi bi-x-circle"></i> @(Lang.T("تأكيد الرفض"))</button></form>
+@{ var __slot5 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "reject-dialog", Title = $"{Html.Encode(Lang.T("رفض"))} {Html.Encode(p.FullName)}{Html.Encode(Lang.T("؟"))}", Text = Lang.T("سيُبلَّغ المزوّد بأن بياناته لم تُعتمد، ولن يتمكّن من الدخول."), Tone = "err", Icon = "bi-x-octagon-fill", Width = "600px", Slot = __slot5 })
+@{ PushWriter(new StringWriter()); }
+  <form class="df" method="post" action="@(Php.Route(Url, "admin.providers.destroy", p))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="DELETE" /><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn rj"><i class="bi bi-trash3"></i> @(Lang.T("حذف الحساب"))</button></form>
+@{ var __slot6 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "delete-provider", Title = $"{Html.Encode(Lang.T("حذف حساب"))} {Html.Encode(p.FullName)}{Html.Encode(Lang.T("؟"))}", Text = Lang.T("لا يمكن التراجع. تُخفى بياناته وعروضه، وتُعتذر طلباته المعلّقة، ويُرفض الحذف إذا كانت لديه خدمات جارية."), Tone = "err", Icon = "bi-trash3", Slot = __slot6 })
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }

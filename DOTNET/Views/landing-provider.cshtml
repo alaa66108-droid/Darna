@@ -1,0 +1,62 @@
+@{
+    Layout = "~/Views/Shared/_LandingLayout.cshtml";
+    dynamic payUrl = null;
+    dynamic pl = null;
+    dynamic plans = ViewData["plans"];
+}
+
+@{ ViewData["title"] = Lang.T("لمزوّدي الخدمة"); }
+
+@{
+    dynamic g = Actor.Guard(Context);
+    dynamic joinUrl = g == "provider" ? Php.Route(Url, "provider.dashboard") : Php.Route(Url, "register.provider");
+}
+<div id="top"></div>
+@await Html.PartialAsync("~/Views/Shared/_LandingHeader.cshtml", new ViewDataDictionary(ViewData) { { "g", g }, { "joinUrl", joinUrl }, { "for", "provider" } })
+<section class="pv-hero"><div class="wrap"><div class="pv-hero-in">
+  <div class="pv-text">
+    <span class="pill glass"><span class="dot"></span>@(Lang.T("لمزوّدي خدمات البناء والتشطيب والصيانة"))</span>
+    <h1>@(Lang.T("اعرض خدماتك أمام"))<br>@(Lang.T("ملّاك المنازل"))</h1>
+    <p class="lead">@(Lang.T("انضم لدارنا ووصل لأصحاب المنازل في مدينتك. استقبل طلبات المشاريع وحجوزات المعاينة، وابنِ سمعتك من تقييمات عملائك."))</p>
+    <div class="hero-cta"><a class="btn btn-w btn-lg" href="@(joinUrl)">@(Lang.T("انضم كمزوّد خدمة"))</a><a class="btn btn-gl btn-lg" href="#plans">@(Lang.T("شاهد الباقات"))</a></div>
+  </div>
+  <div class="pv-photo ph im-arch"></div>
+</div></div></section>
+
+<section class="sec pv-sec" id="why"><div class="wrap">
+  <div class="sh"><div><h2>@(Lang.T("ليش تنضم لدارنا؟"))</h2><p class="sub">@(Lang.T("كل اللي تحتاجه لتكبير عملك في مكان واحد."))</p></div></div>
+  <div class="row g-4">
+    <div class="col-4"><div class="why-card"><span class="wi"><i class="bi bi-eye"></i></span><h3>@(Lang.T("ظهور أمام العملاء"))</h3><p>@(Lang.T("تظهر في نتائج البحث لأصحاب المنازل حسب خدمتك ومدينتك."))</p></div></div>
+    <div class="col-4"><div class="why-card"><span class="wi"><i class="bi bi-inbox"></i></span><h3>@(Lang.T("طلبات ومواعيد منظّمة"))</h3><p>@(Lang.T("استقبل طلبات الخدمة، وحدّد أوقاتك المتاحة لحجوزات المعاينة."))</p></div></div>
+    <div class="col-4"><div class="why-card"><span class="wi"><i class="bi bi-star"></i></span><h3>@(Lang.T("تقييمات تبني سمعتك"))</h3><p>@(Lang.T("كل مشروع تنجزه يضيف لتقييمك، والأعلى تقييمًا يتقدّم في الظهور."))</p></div></div>
+  </div>
+</div></section>
+
+<section class="sec pv-sec" id="join"><div class="wrap">
+  <div class="sh"><div><h2>@(Lang.T("كيف تنضم؟"))</h2><p class="sub">@(Lang.T("أربع خطوات وتبدأ تستقبل الطلبات."))</p></div></div>
+  <div class="join-steps">
+    <div class="js"><span class="no">1</span><h4>@(Lang.T("أنشئ حسابك"))</h4><p>@(Lang.T("سجّل بياناتك الأساسية ووسائل التواصل."))</p></div>
+    <div class="js"><span class="no">2</span><h4>@(Lang.T("أكمل ملفك"))</h4><p>@(Lang.T("أضف خدماتك والمدن التي تغطيها ومعرض أعمالك."))</p></div>
+    <div class="js"><span class="no">3</span><h4>@(Lang.T("اعتماد الإدارة"))</h4><p>@(Lang.T("تراجع إدارة المنصّة ملفك وتعتمده."))</p></div>
+    <div class="js"><span class="no">4</span><h4>@(Lang.T("اشترك في باقة"))</h4><p>@(Lang.T("اختر الباقة المناسبة وابدأ الظهور."))</p></div>
+  </div>
+</div></section>
+
+<section class="sec pv-sec" id="plans"><div class="wrap">
+  <div class="sh"><div><h2>@(Lang.T("باقات الاشتراك"))</h2><p class="sub">@(Lang.T("الأسعار شاملة ضريبة القيمة المضافة."))</p></div></div>
+  <div class="row g-4">@foreach (dynamic pc_ in Php.Iter((object?)(plans))) {<text>@{
+    pl = Php.Idx(pc_, "plan");
+    payUrl = g == "provider" ? Php.Route(Url, "provider.subscription.pay", pl.SubscriptionPlanID) : Php.Route(Url, "register.provider");
+}<div class="col-4"><div class="plan@(Php.Truthy(Php.Idx(pc_, "hot")) ? " hot" : "")">
+  <div class="tp"><h3>@(Lang.T(pl.PlanName))</h3>@if (Php.Truthy(Php.Idx(pc_, "hot"))) {<text><span class="badge br">@(Lang.T("الأكثر اختيارًا"))</span></text>} else if (Php.Truthy(Php.Idx(pc_, "best"))) {<text><span class="badge ok">@(Lang.T("أفضل قيمة"))</span></text>}</div><p class="d">@(Lang.T(pl.Description))</p>
+  <div class="pr"><b>@(Php.Idx(pc_, "price"))</b><span>@(Lang.T("ر.س"))</span></div><div class="du">@(Lang.T("مدّة الاشتراك:")) @(Php.Idx(pc_, "duration"))@if (Php.Idx(pc_, "save") > 0) {<text> @(Lang.T("· وفّر")) <bdi>@(Php.Idx(pc_, "save"))%</bdi></text>}</div>
+  <ul><li><i class="bi bi-check-circle-fill"></i><span>@(Lang.T("ظهور في نتائج البحث والتصفية"))</span></li><li><i class="bi bi-check-circle-fill"></i><span>@(Lang.T("استقبال طلبات المشاريع والمواعيد"))</span></li><li><i class="bi bi-check-circle-fill"></i><span>@(Lang.T("ملف مهني ومعرض أعمال"))</span></li><li><i class="bi bi-check-circle-fill"></i><span>@(Lang.T("فاتورة اشتراك إلكترونية"))</span></li></ul><a class="btn @(Php.Truthy(Php.Idx(pc_, "hot")) ? "btn-s" : "btn-o") btn-lg" href="@(payUrl)">@(Lang.T("اشترك الآن"))</a></div></div></text>}</div>
+</div></section>
+
+<section class="sec" style="padding-top:112px;position:relative;z-index:2"><div class="wrap">
+  <div class="cta"><div class="bg ph im-int"></div><div class="ov"></div>
+    <div class="in"><h2>@(Lang.T("جاهز تستقبل أول طلب؟"))</h2>
+      <p>@(Lang.T("أنشئ حسابك كمزوّد خدمة، وأكمل ملفك، وابدأ الظهور أمام ملّاك المنازل بعد اعتماد الإدارة."))</p>
+      <div class="btns" data-da-stack><a class="btn btn-w btn-lg" href="@(joinUrl)"><i class="bi bi-person-plus"></i>@(Lang.T("انضم كمزوّد خدمة"))</a></div></div>
+  </div></div></section>
+@await Html.PartialAsync("~/Views/Shared/_LandingFooter.cshtml", new ViewDataDictionary(ViewData) { { "g", g }, { "joinUrl", joinUrl }, { "pl", pl }, { "payUrl", payUrl } })

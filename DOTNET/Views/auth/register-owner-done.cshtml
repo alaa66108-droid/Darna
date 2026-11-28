@@ -1,0 +1,16 @@
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    dynamic address = ViewData["address"];
+    dynamic owner = ViewData["owner"];
+}
+
+@{ ViewData["title"] = Lang.T("أهلًا بك في دارنا"); }
+@{ ViewData["photo"] = "owner"; }
+@section back {<a class="back" href="@(Php.Route(Url, "owner.projects"))">@(Lang.T("الانتقال إلى مشاريعي"))<i class="bi bi-arrow-left"></i></a>}
+
+<div class="okic"><span><i class="bi bi-check-lg"></i></span></div><h1>@(Lang.T("أهلًا بك في دارنا،")) @(owner.FirstName)!</h1>
+<p class="sub">@(Lang.T("تم إنشاء حسابك بنجاح، وأصبح بإمكانك إنشاء مشروعك الأول والبحث عن المزوّدين."))</p>
+<div class="acct"><div class="h"><span>@(Lang.T("ملخّص الحساب"))</span><span class="badge ok"><i class="bi bi-check-circle-fill"></i>@(Lang.T("الحساب نشط"))</span></div>
+  <div class="r"><span>@(Lang.T("الاسم"))</span><b>@(owner.FullName)</b></div><div class="r"><span>@(Lang.T("البريد الإلكتروني"))</span><b><bdi>@(owner.Email)</bdi></b></div>
+  <div class="r"><span>@(Lang.T("نوع الحساب"))</span><b>@(Lang.T("مالك منزل"))</b></div><div class="r"><span>@(Lang.T("العنوان المحفوظ"))</span><b>@(Php.Truthy(address) ? address.District + Lang.T("، ") + Lang.T(address.City) : "-")</b></div></div>
+<a class="btn btn-p btn-lg btn-full" href="@(Php.Route(Url, "owner.projects.create"))">@(Lang.T("إنشاء مشروعك الأول")) <i class="bi bi-plus-lg"></i></a><p class="alt"><a href="@(Php.Route(Url, "providers.index"))">@(Lang.T("تصفّح المزوّدين أولًا"))</a></p>

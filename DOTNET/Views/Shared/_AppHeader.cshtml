@@ -1,0 +1,73 @@
+@{
+    var __layout = AppLayoutData.Compose(ViewContext, Context.RequestServices.GetRequiredService<Darana.Data.AppDbContext>(), Url);
+    dynamic daGuard = __layout.DaGuard, daUser = __layout.DaUser, daShell = __layout.DaShell, daBody = __layout.DaBody, daRoleLabel = __layout.DaRoleLabel, daAccountUrl = __layout.DaAccountUrl, daUnread = __layout.DaUnread;
+    dynamic ac = null;
+    dynamic al = null;
+    dynamic navs = ViewData["navs"];
+}
+
+@{
+     /  / Php.List(key, label, url, icon, description) - thefirst3stayintheheader, allofthemareinthe«المزيد»panelnavs = Php.Map("owner", Php.List(Php.List("dashboard", Lang.T("الصفحة الرئيسية"), Php.Route(Url, "owner.dashboard"), "bi-house", Lang.T("ملخّص مشروعك ومواعيدك")), Php.List("projects", Lang.T("مشاريعي"), Php.Route(Url, "owner.projects"), "bi-folder2-open", Lang.T("كل مشاريع البناء الخاصة بك")), Php.List("providers", Lang.T("المزوّدون"), Php.Route(Url, "providers.index"), "bi-people", Lang.T("ابحث وقارن المزوّدين المعتمدين")), Php.List("appointments", Lang.T("المواعيد"), Php.Route(Url, "owner.appointments"), "bi-calendar-event", Lang.T("زيارات المعاينة المحجوزة")), Php.List("requests", Lang.T("طلباتي"), Php.Route(Url, "owner.requests"), "bi-envelope-paper", Lang.T("طلبات الخدمة وحالتها"))), "provider", Php.List(Php.List("dashboard", Lang.T("الصفحة الرئيسية"), Php.Route(Url, "provider.dashboard"), "bi-house", Lang.T("ملخّص طلباتك واشتراكك")), Php.List("requests", Lang.T("الطلبات الواردة"), Php.Route(Url, "provider.requests"), "bi-inbox", Lang.T("طلبات الملّاك على عروضك")), Php.List("appointments", Lang.T("المواعيد"), Php.Route(Url, "provider.appointments"), "bi-calendar-event", Lang.T("زيارات المعاينة القادمة")), Php.List("services", Lang.T("خدماتي"), Php.Route(Url, "provider.services"), "bi-tools", Lang.T("الخدمات الجارية ونسب الإنجاز"))), "admin", Php.List(Php.List("dashboard", Lang.T("الصفحة الرئيسية"), Php.Route(Url, "admin.dashboard"), "bi-house", Lang.T("مؤشرات المنصّة والرسوم البيانية")), Php.List("owners", Lang.T("الملّاك"), Php.Route(Url, "admin.owners.index"), "bi-house-heart", Lang.T("حسابات ملّاك المنازل")), Php.List("providers", Lang.T("المزوّدون"), Php.Route(Url, "admin.providers.index"), "bi-person-badge", Lang.T("الاعتماد والحسابات والاشتراكات")), Php.List("services", Lang.T("الخدمات"), Php.Route(Url, "admin.services.index"), "bi-tools", Lang.T("الخدمات وعروض المزوّدين")), Php.List("areas", Lang.T("المناطق"), Php.Route(Url, "admin.areas.index"), "bi-geo-alt", Lang.T("المدن والمناطق المخدومة")), Php.List("plans", Lang.T("الباقات"), Php.Route(Url, "admin.plans.index"), "bi-patch-check", Lang.T("باقات الاشتراك وأسعارها")), Php.List("reports", Lang.T("التقارير"), Php.Route(Url, "admin.reports"), "bi-bar-chart-line", Lang.T("التقرير المالي والطلب مقابل العرض"))), "guest", Php.List(Php.List("home", Lang.T("الرئيسية"), Php.Route(Url, "landing.owner")), Php.List("services", Lang.T("الخدمات"), Php.Route(Url, "landing.owner") + "#services"), Php.List("providers", Lang.T("مزوّدو الخدمة"), Php.Route(Url, "providers.index")), Php.List("how", Lang.T("كيف تعمل دارنا"), Php.Route(Url, "landing.owner") + "#how")));
+    dynamic extras = Php.Map("owner", Php.List(), "provider", Php.List(Php.List("offerings", Lang.T("إدارة خدماتي"), Php.Route(Url, "provider.offerings"), "bi-gear", Lang.T("الخدمات والمدن التي تقدّمها")), Php.List("availability", Lang.T("أوقاتي المتاحة"), Php.Route(Url, "provider.availability"), "bi-clock", Lang.T("أيام وساعات المعاينة")), Php.List("ratings", Lang.T("التقييمات"), Php.Route(Url, "provider.ratings"), "bi-star", Lang.T("آراء الملّاك في عملك"))), "admin", Php.List());
+    dynamic nav = Php.Idx(navs, daGuard ?? "guest");
+    dynamic current = Php.Trim(Php.YieldContent(ViewData, "nav"));
+    dynamic shown = Php.Truthy(daGuard) ? Php.ArraySlice(nav, 0, 3) : nav;
+    dynamic more = Php.Truthy(daGuard) ? Php.ArrayMerge(Php.ArraySlice(nav, 3), Php.Idx(extras, daGuard)) : Php.List();
+    dynamic moreOn = Php.Coll((object?)(Php.Collect(more))).Contains((l_) => Php.Idx(l_, 0) == current);
+}
+<header class="hdr island">
+  <div class="hdr-in">
+    <div class="hdr-r">
+      <a href="@(Php.Truthy(daGuard) ? Actor.Home(Url, Context, daGuard) : Php.Route(Url, "landing.owner"))" aria-label="@(Lang.T("دارنا"))"><img class="logo" src="@(Asset.V(Url, "img/logo-word.png"))" alt="@(Lang.T("دارنا - سكن يليق بك"))"></a>
+      <nav class="nav" aria-label="@(Lang.T("التنقل الرئيسي"))">@foreach (dynamic l_ in Php.Iter((object?)(shown))) {<text><a href="@(Php.Idx(l_, 2))"@Html.Raw(Php.Idx(l_, 0) == current ? $" class=\"on\"" : "")>@(Php.Idx(l_, 1))</a></text>} @if (Php.Truthy(daGuard)) {<text><button type="button" class="nav-more@(Php.Truthy(moreOn) ? " on" : "")" data-mdr-open aria-controls="da-more" aria-expanded="false"><i class="bi bi-grid"></i>@(Lang.T("المزيد"))</button></text>}</nav>
+    </div>
+    <div class="hdr-l">
+@if (Php.Truthy(daUser)) {<text>
+      @await Html.PartialAsync("~/Views/Shared/_UiBtn.cshtml", new ViewDataDictionary(ViewData) { { "extras", extras }, { "nav", nav }, { "current", current }, { "shown", shown }, { "more", more }, { "moreOn", moreOn }, { "on", current == "display" } })
+</text>}
+      @await Html.PartialAsync("~/Views/Shared/_LangSwitch.cshtml", new ViewDataDictionary(ViewData) { { "extras", extras }, { "nav", nav }, { "current", current }, { "shown", shown }, { "more", more }, { "moreOn", moreOn } })
+@if (Php.Truthy(daUser)) {<text>
+      <a class="bell" href="@(Php.Route(Url, "notifications"))" aria-label="@(Lang.T("الإشعارات"))"><i class="bi bi-bell"></i>@if (Php.Truthy(daUnread)) {<text><i class="bdot"></i></text>}</a>
+      <span class="uchip" role="button" tabindex="0" aria-haspopup="menu" data-da-menu="#umenu"><span class="uav">@(daUser.Initials)</span><span class="un"><b>@(daUser.FullName)</b><small>@(daRoleLabel)</small></span><i class="bi bi-chevron-down"></i></span>
+      <div class="umenu" role="menu" id="umenu" hidden><div class="uh"><span class="ua">@(daUser.Initials)</span><div><b>@(daUser.FullName)</b><span class="s"><bdi>@(daUser.Email)</bdi></span></div></div>
+  @{
+    var __t1 = Status.Account(daUser.AccountStatus ?? "Active"); ac = Php.At(__t1, 0); al = Php.At(__t1, 1);
+}
+  <div class="st2"><span>@(Lang.T("حالة الحساب"))</span><span class="badge @(ac)">@if (ac == "ok") {<text><i class="bi bi-check-circle-fill"></i></text>}@(al)</span></div>
+  <a class="mi@(current == "account" ? " on" : "")" role="menuitem" href="@(daAccountUrl)"><i class="bi bi-person-circle"></i>@(Lang.T("حسابي"))</a><a class="mi@(current == "display" ? " on" : "")" role="menuitem" href="@(Php.Route(Url, "display"))"><i class="bi bi-palette2"></i>@(Lang.T("إعدادات العرض"))</a>@if (daGuard == "owner") {<text><a class="mi" role="menuitem" href="@(Php.Route(Url, "owner.projects"))"><i class="bi bi-folder2-open"></i>@(Lang.T("مشاريعي"))</a></text>} else if (daGuard == "provider") {<text><a class="mi@(current == "offerings" ? " on" : "")" role="menuitem" href="@(Php.Route(Url, "provider.offerings"))"><i class="bi bi-tools"></i>@(Lang.T("إدارة خدماتي"))</a><a class="mi@(current == "availability" ? " on" : "")" role="menuitem" href="@(Php.Route(Url, "provider.availability"))"><i class="bi bi-calendar-week"></i>@(Lang.T("أوقاتي المتاحة"))</a></text>}<a class="mi" role="menuitem" href="mailto:@(Php.Config(Context, "darana.support_email"))"><i class="bi bi-question-circle"></i>@(Lang.T("المساعدة"))</a>
+  <button type="button" class="mi lo" role="menuitem" data-da-open="#logout-dialog"><i class="bi bi-box-arrow-right"></i>@(Lang.T("تسجيل الخروج"))</button></div>
+</text>} else {<text>
+      <a class="btn btn-g btn-sm" href="@(Php.Route(Url, "login"))"><i class="bi bi-box-arrow-in-left"></i>@(Lang.T("تسجيل الدخول"))</a>
+      <a class="btn btn-p btn-sm" href="@(Php.Route(Url, "register"))"><i class="bi bi-person-plus"></i>@(Lang.T("إنشاء حساب"))</a>
+</text>}
+      <button type="button" class="da-burger" @Html.Raw(Php.Truthy(daGuard) ? $" data-mdr-open aria-controls=\"da-more\" " : $" data-da-nav-toggle ") aria-label="@(Lang.T("القائمة"))" aria-expanded="false"><i class="bi bi-list"></i></button>
+    </div>
+  </div>
+</header><div class="da-backdrop" data-da-nav-close></div>
+@if (Php.Truthy(daUser)) {<text>
+<div class="mdr" id="da-more" hidden><div class="mdr-scrim" data-mdr-close></div>
+<aside class="mdr-panel" role="dialog" aria-modal="true" aria-label="@(Lang.T("كل الصفحات"))">
+  <div class="mdr-h"><img class="logo" src="@(Asset.V(Url, "img/logo-word.png"))" alt="@(Lang.T("دارنا"))"><button type="button" class="mdr-x" data-mdr-close aria-label="@(Lang.T("إغلاق"))"><i class="bi bi-x-lg"></i></button></div>
+  <div class="mdr-user"><span class="ua">@(daUser.Initials)</span><div><b>@(daUser.FullName)</b><small>@(daRoleLabel)</small></div></div>
+  <div class="mdr-body">
+    <div class="mdr-sec"><h4>@(Lang.T("القائمة الرئيسية"))</h4>
+@foreach (dynamic l_ in Php.Iter((object?)(nav))) {<text>      <a class="mdr-l@(Php.Idx(l_, 0) == current ? " on" : "")" href="@(Php.Idx(l_, 2))"><span class="ml-ic"><i class="bi @(Php.Idx(l_, 3))"></i></span><span class="ml-t"><b>@(Php.Idx(l_, 1))</b><small>@(Php.Idx(l_, 4))</small></span><i class="bi bi-chevron-left ml-go"></i></a>
+</text>}
+    </div>
+@if (Php.Truthy(Php.Count(Php.Idx(extras, daGuard)))) {<text>
+    <div class="mdr-sec"><h4>@(Lang.T("صفحات أخرى"))</h4>
+@foreach (dynamic l_ in Php.Iter((object?)(Php.Idx(extras, daGuard)))) {<text>      <a class="mdr-l@(Php.Idx(l_, 0) == current ? " on" : "")" href="@(Php.Idx(l_, 2))"><span class="ml-ic"><i class="bi @(Php.Idx(l_, 3))"></i></span><span class="ml-t"><b>@(Php.Idx(l_, 1))</b><small>@(Php.Idx(l_, 4))</small></span><i class="bi bi-chevron-left ml-go"></i></a>
+</text>}
+    </div>
+</text>}
+    <div class="mdr-sec"><h4>@(Lang.T("حسابي"))</h4>
+      <div class="mdr-quick">
+        <a class="mq@(current == "account" ? " on" : "")" href="@(daAccountUrl)"><i class="bi bi-person-circle"></i>@(Lang.T("حسابي"))</a>
+        <a class="mq" href="@(Php.Route(Url, "notifications"))"><i class="bi bi-bell"></i>@(Lang.T("الإشعارات"))@if (Php.Truthy(daUnread)) {<text><i class="mq-dot"></i></text>}</a>
+        <a class="mq@(current == "display" ? " on" : "")" href="@(Php.Route(Url, "display"))"><i class="bi bi-palette2"></i>@(Lang.T("إعدادات العرض"))</a>
+      </div>
+    </div>
+  </div>
+  <div class="mdr-f">@await Html.PartialAsync("~/Views/Shared/_LangSwitch.cshtml", new ViewDataDictionary(ViewData) { { "extras", extras }, { "nav", nav }, { "current", current }, { "shown", shown }, { "more", more }, { "moreOn", moreOn }, { "ac", ac }, { "al", al } })<button type="button" class="btn btn-g btn-sm mdr-out" data-mdr-close data-da-open="#logout-dialog"><i class="bi bi-box-arrow-right"></i>@(Lang.T("تسجيل الخروج"))</button></div>
+</aside></div>
+</text>}

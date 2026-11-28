@@ -1,0 +1,31 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic o = ViewData["o"];
+}
+
+@{ ViewData["title"] = Php.Truthy(o.Exists) ? Lang.T("تعديل مالك") : Lang.T("إضافة مالك"); }
+@{ ViewData["nav"] = "owners"; }
+
+@{
+    dynamic @new = !Php.Truthy(o.Exists);
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "new", @new }, { "crumbs", Php.List(Php.List(Lang.T("الملّاك"), Php.Route(Url, "admin.owners.index")), Php.List(Php.Truthy(@new) ? Lang.T("إضافة مالك") : o.FullName)) }, { "title", Php.Truthy(@new) ? Lang.T("إضافة مالك منزل") : Lang.T("تعديل ") + o.FullName }, { "sub", Php.Truthy(@new) ? Lang.T("يُنشأ الحساب نشطًا ومعه عنوانه الأول، ويُسجَّل أنه أُنشئ من الإدارة.") : Lang.T("عدّل بيانات الحساب أو حالته. اترك كلمة المرور فارغة لإبقائها.") } })
+<div class="wrap"><form method="post" action="@(Php.Truthy(@new) ? Php.Route(Url, "admin.owners.store") : Php.Route(Url, "admin.owners.update", o))">@Html.AntiForgeryToken() @if (!(Php.Truthy(@new))) {<text> <input type="hidden" name="_method" value="PUT" /> </text>}
+<div class="row g-4 align-items-start"><div class="col-7"><div class="wz">
+@if (Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("يرجى تصحيح الحقول المحدّدة"))</b>@(Fmt.FieldsToReview(Php.Count(errors.Keys())))</div></div><div style="height:22px"></div></text>}
+<h3>@(Lang.T("بيانات الحساب"))</h3><p class="s2">@(Lang.T("نوع الحساب: مالك منزل."))</p>
+<div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "firstName", Label = Lang.T("الاسم الأول"), Icon = "bi-person", Value = o.FirstName, Attributes = Php.Map("minlength", "2", "maxlength", "50") })@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "lastName", Label = Lang.T("الاسم الأخير"), Icon = "bi-person", Value = o.LastName, Attributes = Php.Map("minlength", "2", "maxlength", "50") })<div class="full">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "email", Label = Lang.T("البريد الإلكتروني"), Icon = "bi-envelope", Type = "email", Value = o.Email, Ltr = true, Attributes = Php.Map("maxlength", "150") })</div><div>@await Html.PartialAsync("~/Views/Shared/Components/_Phone.cshtml", new PhoneProps { Value = o.PhoneNumber })</div><div>@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "DOB", Label = Lang.T("تاريخ الميلاد"), Icon = "bi-calendar-event", Type = "date", Value = Php.Optional(o.DOB).ToDateString(), Attributes = Php.Map("max", $"{Html.Encode(DateTime.Now.SubYears(18).ToDateString())}", "min", "1940-01-02") })</div>
+<div class="full">@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "accountStatus", Label = Lang.T("حالة الحساب"), Icon = "bi-toggle-on", Options = Php.Map("Active", Lang.T("الحساب نشط"), "Suspended", Lang.T("موقوف")), Value = o.AccountStatus ?? "Active" })</div>
+<div class="full" style="margin-bottom:0">@if (Php.Truthy(@new)) {<text>@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Meter = true })</text>} else {<text>@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Label = Lang.T("كلمة مرور جديدة (اختياري)"), Meter = true, Required = false })</text>}</div><div class="full" style="margin-top:22px">@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Name = "password_confirmation", Label = Lang.T("تأكيد كلمة المرور"), Minlength = null, Required = @new })</div></div>
+</div></div><div class="col-5">@if (Php.Truthy(@new)) {<text><div class="wz"><h3>@(Lang.T("العنوان الأول"))</h3><p class="s2">@(Lang.T("كل مالك منزل له عنوان واحد على الأقل."))</p>@await Html.PartialAsync("~/Views/Shared/_AddressFields.cshtml", new ViewDataDictionary(ViewData) { { "new", @new }, { "a", Php.List() }, { "p", "ad-" } })</div></text>} else {<text><div class="lst"><div class="lst-h"><h3>@(Lang.T("العناوين"))<small>(<bdi>@(Php.Coll((object?)(o.Addresses)).Count())</bdi>)</small></h3></div>@foreach (dynamic a_ in Php.Iter((object?)(o.Addresses))) {<text><div class="rq"><span class="av av-s"><i class="bi bi-geo-alt-fill"></i></span><div class="bd"><div class="t1"><b class="nm">@(a_.Line1)</b></div><div class="t2">@(a_.Line2)</div></div></div></text>}</div>
+<div class="dec no" style="margin-top:24px;border-radius:var(--r)"><span class="ic"><i class="bi bi-trash3"></i></span><div><b>@(Lang.T("حذف الحساب"))</b><span class="s">@(Lang.T("تُخفى بيانات المالك وتبقى طلباته وتقييماته (القاعدة 16)."))</span></div><div class="bt"><button type="button" class="btn rj" data-da-open="#delete-owner"><i class="bi bi-trash3"></i>@(Lang.T("حذف"))</button></div></div></text>}
+<div class="wz-f" style="border-top:0"><a class="btn btn-g" href="@(Php.Route(Url, "admin.owners.index"))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Php.Truthy(@new) ? Lang.T("إنشاء الحساب") : Lang.T("حفظ التعديلات"))</button></div></div></div></form><div style="height:80px"></div></div>
+@if (!(Php.Truthy(@new))) {<text>
+@{ PushWriter(new StringWriter()); }
+@{ PushWriter(new StringWriter()); }
+  <form class="df" method="post" action="@(Php.Route(Url, "admin.owners.destroy", o))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="DELETE" /><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn rj"><i class="bi bi-trash3"></i> @(Lang.T("حذف الحساب"))</button></form>
+@{ var __slot1 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "delete-owner", Title = $"{Html.Encode(Lang.T("حذف حساب"))} {Html.Encode(o.FullName)}{Html.Encode(Lang.T("؟"))}", Text = Lang.T("لا يمكن التراجع. تُحذف مشاريعه من القوائم وتُلغى مواعيده القادمة، ويُرفض الحذف إذا كانت لديه خدمات جارية."), Tone = "err", Icon = "bi-trash3", Slot = __slot1 })
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }
+</text>}

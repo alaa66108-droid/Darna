@@ -1,0 +1,26 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic owner = ViewData["owner"];
+    dynamic p = ViewData["p"];
+}
+
+@{ ViewData["title"] = Lang.T("تم إنشاء مشروعك"); }
+@{ ViewData["nav"] = "projects"; }
+
+<div class="wrap" style="padding-top:44px"><div class="okw">
+  <div class="okic"><span><i class="bi bi-check-lg"></i></span></div>
+  <h1>@(Lang.T("تم إنشاء مشروعك بنجاح!"))</h1>
+  <p>«@(p.ProjectName)@(Lang.T("» جاهز الآن. ابدأ بالبحث عن مزوّد للمرحلة الأولى، أو افتح لوحة المشروع لتنظيم مراحله."))</p>
+  <div class="okc"><div class="im im-hero"></div><div class="bd">
+  <div class="top"><span class="badge ok"><i class="bi bi-check-circle-fill"></i>@(Lang.T("تم الإنشاء"))</span><span class="swatch">@(p.Ref)</span></div>
+  <h3>@(p.ProjectName)</h3>
+  <div class="meta">
+    <div><i class="bi bi-geo-alt-fill"></i><div>@(p.Address.Line1)<small>@(p.Address.Line2)</small></div></div>
+    <div><i class="bi bi-calendar-check"></i><div>@(Lang.T("تاريخ البدء"))<small>@(DaDate.Human(p.StartDate))</small></div></div>
+    <div><i class="bi bi-person-fill"></i><div>@(Lang.T("مالك المشروع"))<small>@(owner.FullName)</small></div></div>
+    <div><i class="bi bi-people"></i><div>@(Lang.T("المزوّدون"))<small>@(Lang.T("لم تُضف مزوّدين بعد"))</small></div></div>
+  </div></div></div><div class="nx">
+  <a class="n pri" href="@(Php.Route(Url, "providers.index", Php.Map("city", p.Address.City, "phase", 1)))"><i class="bi bi-search"></i><b>@(Lang.T("ابحث عن مزوّد للمرحلة الأولى"))</b><span>@(Lang.T("ابدأ بالأساسات والهيكل، وقارن المزوّدين المعتمدين في")) @(Lang.T(p.Address.City)).</span></a>
+  <a class="n" href="@(Php.Route(Url, "owner.dashboard", Php.Map("project", p.ProjectID)))"><i class="bi bi-speedometer2"></i><b>@(Lang.T("افتح لوحة المشروع"))</b><span>@(Lang.T("تابع المراحل والخدمات والمواعيد."))</span></a>
+  <a class="n" href="@(Php.Route(Url, "owner.projects", Php.Map("new", p.ProjectID)))"><i class="bi bi-folder2-open"></i><b>@(Lang.T("العودة إلى مشاريعي"))</b><span>@(Lang.T("اعرض كل مشاريعك."))</span></a>
+</div></div><div style="height:80px"></div></div>

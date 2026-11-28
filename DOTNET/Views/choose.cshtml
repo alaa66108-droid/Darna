@@ -1,0 +1,37 @@
+@{
+    Layout = "~/Views/Shared/_LandingLayout.cshtml";
+}
+
+@{ ViewData["title"] = Lang.T("سكن يليق بك"); }
+
+@{
+    dynamic g = Actor.Guard(Context);
+}
+<section class="choose">
+  @await Html.PartialAsync("~/Views/Shared/_LangSwitch.cshtml", new ViewDataDictionary(ViewData) { { "g", g }, { "cls", "on-photo" } })
+  <div class="choose-photo ph im-hero"></div><div class="choose-ov"></div>
+  <div class="choose-in">
+    <img class="choose-logo" src="@(Asset.V(Url, "img/logo-light.png"))" alt="@(Lang.T("دارنا - سكن يليق بك"))">
+    <h1>@(Lang.T("أهلًا بك في دارنا"))</h1>
+    <p class="lead">@(Lang.T("اختر نوع حسابك لنعرض لك ما يناسبك."))</p>
+    <div class="choose-cards">
+      <a class="choose-card" href="@(Php.Route(Url, "landing.owner"))">
+        <span class="ci"><i class="bi bi-house-heart"></i></span>
+        <b>@(Lang.T("مالك منزل"))</b>
+        <span class="cs">@(Lang.T("ابحث عن مزوّدي خدمات البناء والصيانة"))</span>
+        <span class="go"><i class="bi bi-arrow-left"></i></span>
+      </a>
+      <a class="choose-card" href="@(Php.Route(Url, "landing.provider"))">
+        <span class="ci"><i class="bi bi-tools"></i></span>
+        <b>@(Lang.T("مزوّد خدمة"))</b>
+        <span class="cs">@(Lang.T("اعرض خدماتك أمام ملّاك المنازل"))</span>
+        <span class="go"><i class="bi bi-arrow-left"></i></span>
+      </a>
+    </div>
+@if (Php.Truthy(g)) {<text>
+    <a class="choose-link" href="@(Actor.Home(Url, Context, g))"><i class="bi bi-speedometer2"></i>@(Lang.T("الذهاب إلى الصفحة الرئيسية"))</a>
+</text>} else {<text>
+    <a class="choose-link" href="@(Php.Route(Url, "login"))"><i class="bi bi-box-arrow-in-left"></i>@(Lang.T("لديك حساب؟ سجّل دخولك"))</a>
+</text>}
+  </div>
+</section>

@@ -1,0 +1,18 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic services = ViewData["services"];
+}
+
+@{ ViewData["title"] = Lang.T("الخدمات"); }
+@{ ViewData["nav"] = "services"; }
+
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "crumbs", Php.List(Php.List(Lang.T("الخدمات"))) }, { "title", Lang.T("الخدمات") }, { "aside", "<button type=\"button\" class=\"btn btn-p btn-lg\" data-da-open=\"#svc-add\"><i class=\"bi bi-plus-lg\"></i>" + Php.E(Lang.T("إضافة خدمة")) + "</button>" } })
+<div class="wrap">@await Html.PartialAsync("~/Views/admin/_Filters.cshtml", new ViewDataDictionary(ViewData) { { "statuses", Php.Map("active", Lang.T("فعّالة"), "stopped", Lang.T("موقوفة")) }, { "placeholder", Lang.T("اسم الخدمة أو وصفها") } })
+<div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("الخدمة"))</th><th>@(Lang.T("الوصف"))</th><th>@(Lang.T("العروض"))</th><th>@(Lang.T("الحالة"))</th><th></th></tr></thead><tbody>
+@{ var __l1 = Php.Iter((object?)(services)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic s_ in __l1) {<text>
+<tr><td><b><i class="bi @(s_.IconClass)" style="color:var(--brown);margin-inline-end:8px"></i>@(Lang.T(s_.ServiceName))</b></td><td style="color:var(--ink-2);max-width:380px">@(Lang.T(s_.Description))</td><td><bdi>@(s_.OfferingsCount)</bdi></td><td>@if (Php.Truthy(s_.IsActive)) {<text><span class="badge ok">@(Lang.T("فعّالة"))</span></text>} else {<text><span class="badge mu">@(Lang.T("موقوفة"))</span></text>}</td>
+<td style="white-space:nowrap"><button type="button" class="btn btn-o btn-sm" data-da-open="#svc-edit-@(s_.ServiceID)"><i class="bi bi-pencil"></i>@(Lang.T("تعديل"))</button>@{ PushWriter(new StringWriter()); }@await Html.PartialAsync("~/Views/admin/services/dialog.cshtml", new ViewDataDictionary(ViewData) { { "s", s_ }, { "s", s_ } })@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); } @if (!Php.Truthy(s_.OfferingsCount)) {<text> <form method="post" action="@(Php.Route(Url, "admin.services.destroy", s_))" class="inline" data-da-confirm="@(Lang.T("حذف خدمة")) @(Lang.T(s_.ServiceName))@(Lang.T("؟"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="DELETE" /><button type="submit" class="btn btn-g btn-sm"><i class="bi bi-trash3"></i>@(Lang.T("حذف"))</button></form></text>} else if (Php.Truthy(s_.IsActive)) {<text> <form method="post" action="@(Php.Route(Url, "admin.services.status", s_))" class="inline" data-da-confirm="@(Lang.T("إيقاف خدمة")) @(Lang.T(s_.ServiceName))@(Lang.T("؟ تختفي من البحث ولا يمكن طلبها أو حجزها من جديد."))">@Html.AntiForgeryToken()<button type="submit" class="btn btn-g btn-sm"><i class="bi bi-pause-circle"></i>@(Lang.T("إيقاف"))</button></form></text>} else {<text> <form method="post" action="@(Php.Route(Url, "admin.services.status", s_))" class="inline" data-da-confirm="@(Lang.T("إعادة تفعيل")) @(Lang.T(s_.ServiceName))@(Lang.T("؟"))" data-da-confirm-tone="ok">@Html.AntiForgeryToken()<button type="submit" class="btn btn-o btn-sm"><i class="bi bi-play-circle"></i>@(Lang.T("إعادة تفعيل"))</button></form></text>}</td></tr>
+</text>}} else {<text><tr><td colspan="5" style="color:var(--ink-2)">@(Lang.T("لا توجد نتائج."))</td></tr></text>}
+</tbody></table></div>@await Html.PartialAsync("~/Views/Shared/_Pager.cshtml", new ViewDataDictionary(ViewData) { { "p", services } })<div style="height:80px"></div></div>
+@{ PushWriter(new StringWriter()); }@await Html.PartialAsync("~/Views/admin/services/dialog.cshtml", new ViewDataDictionary(ViewData) { { "s", new Service(Php.Map("iconClass", "bi-tools")) } })@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }

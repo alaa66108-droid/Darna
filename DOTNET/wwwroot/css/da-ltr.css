@@ -1,0 +1,69 @@
+/* Darana - English (LTR) overrides. Loaded only when the site language is English (layouts/partials/head.blade.php).
+   The base stylesheets are written for Arabic (RTL); this file mirrors the parts that use physical left/right. */
+
+.frame{direction:ltr;text-align:left}
+body{direction:ltr}
+
+/* directional icons point the other way in LTR (forward = right, back = left) */
+.bi-arrow-left::before,.bi-arrow-right::before,.bi-chevron-left::before,.bi-chevron-right::before,
+.bi-box-arrow-in-left::before,.bi-box-arrow-right::before,.bi-arrow-left-short::before,.bi-arrow-right-short::before,
+.bi-caret-left-fill::before,.bi-caret-right-fill::before{display:inline-block;transform:scaleX(-1)}
+
+/* header */
+.hdr-prog{right:auto;left:0}
+.hdr-l .umenu{left:auto;right:0}
+
+/* dropdowns, calendars and menus open from the start edge */
+.dd,.cal{right:auto;left:0}
+.sortm{left:auto;right:0}
+.s-err{right:auto;left:12px}
+
+/* inputs written LTR inside an RTL page were right-aligned; in English they follow the page */
+.inp .da-in[dir=ltr]{text-align:left}
+.pwm span{text-align:right}
+.okc,.nx .n{text-align:left}
+
+/* timelines and steppers: the line sits under the icon at the start side */
+.tl3 .it .ln{right:auto;left:21px}
+.stp .ln{right:auto;left:27px}
+.join-steps .js+.js::before{right:auto;left:calc(100% - 30px);transform:translateX(-50%)}
+
+/* cards over photos: badges at the end side, avatar at the start side */
+.pcard .cv .swatch,.pc-top .swatch,.pcard .cv .badge,.pc-top .badge,.svc-count{left:auto;right:16px}
+.svc-count{right:18px}
+.pc-av{right:auto;left:22px}
+.opt .tk,.opt .rad{left:auto;right:20px}
+.opt .tick{left:auto;right:18px}
+.opt .rd{left:auto;right:22px}
+
+/* landing */
+.hero-ov{background:linear-gradient(90deg,rgba(90,52,32,.94) 0%,rgba(90,52,32,.86) 34%,rgba(90,52,32,.42) 62%,rgba(90,52,32,.08) 100%)}
+.hero-photo{background-position:70% 38%}
+.svc-maint .bg{left:auto;right:0}
+.svc-maint .ov{background:linear-gradient(90deg,var(--brown) 62%,rgba(114,68,40,.0) 100%)}
+.hc1{left:auto;right:28px}
+.hc2{right:auto;left:28px}
+.totop{left:auto;right:48px}
+.dark>.deco{left:auto;right:-90px}
+.dark>.deco2{right:auto;left:-120px}
+.tile>.deco{left:auto;right:-40px}
+
+/* Latin text reads better with a little less line height and normal letter spacing */
+.frame{letter-spacing:0}
+
+/* English words are longer: keep nav labels on one line and size the hero title down a little */
+.nav a{white-space:nowrap}
+.hdr.island .nav a{padding:0 12px}
+@media (min-width:1101px){.hero h1{font-size:68px;line-height:1.22}}
+.hero h1 em svg{right:auto;left:0}
+.hdr-r>a{flex:none}
+.hdr-r .logo{flex:none;width:auto}
+
+/* dialogs: da-forms.css centres them with an RTL-only translate(50%); LTR needs -50% */
+.dlg{transform:translate(-50%,-50%)}
+
+/* "back" links: the arrow points back (left) and comes first in English */
+.back{flex-direction:row-reverse}
+.back .bi-arrow-left::before{transform:none}
+/* crowded landing header in English: the small "are you a …?" link gives way to the nav */
+@media (max-width:1500px){.hdr-l .switch-link{display:none}}

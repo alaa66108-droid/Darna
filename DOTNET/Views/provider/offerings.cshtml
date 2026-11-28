@@ -1,0 +1,49 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic areaOpts = ViewData["areaOpts"];
+    dynamic offerings = ViewData["offerings"];
+    dynamic open = ViewData["open"];
+    dynamic serviceOpts = ViewData["serviceOpts"];
+}
+
+@{ ViewData["title"] = Lang.T("إدارة خدماتي"); }
+@{ ViewData["nav"] = "offerings"; }
+
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "crumbs", Php.List(Php.List(Lang.T("خدماتي"), Php.Route(Url, "provider.services")), Php.List(Lang.T("إدارة خدماتي"))) }, { "title", Lang.T("إدارة خدماتي") }, { "aside", Lang.T("<button type=\"button\" class=\"btn btn-p btn-lg\" data-da-open=\"#add-offering\"><i class=\"bi bi-plus-lg\"></i>إضافة خدمة</button>") } })
+<div class="wrap">
+@if (Php.Truthy(errors.HasAny(Php.List("serviceID", "serviceAreaID"))) && !Php.Truthy(open)) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر حفظ الخدمة"))</b>@((Php.Truthy(errors.First("serviceAreaID")) ? errors.First("serviceAreaID") : errors.First("serviceID")))</div></div><div style="height:22px"></div></text>}
+<div class="da-table-scroll"><table class="da-table">
+<thead><tr><th>@(Lang.T("الخدمة"))</th><th>@(Lang.T("المدينة"))</th><th>@(Lang.T("الطلبات القائمة"))</th><th>@(Lang.T("الإجراءات"))</th></tr></thead>
+<tbody>
+@{ var __l1 = Php.Iter((object?)(offerings)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic of_ in __l1) {<text>
+<tr><td><b><i class="bi @(of_.Service.IconClass)" style="color:var(--brown);margin-inline-end:8px"></i>@(Lang.T(of_.Service.ServiceName))</b>@if (!(Php.Truthy(of_.Service.IsActive))) {<text><br><small class="badge mu">@(Lang.T("خدمة موقوفة من الإدارة"))</small></text>}</td>
+  <td>@(Lang.T(of_.Area.City))<br><small style="color:var(--ink-2)">@(Lang.T(of_.Area.Region))</small>@if (!(Php.Truthy(of_.Area.IsActive))) {<text><br><small class="badge mu">@(Lang.T("مدينة موقوفة"))</small></text>}</td>
+  <td><bdi>@(of_.LiveCount)</bdi></td>
+  <td style="white-space:nowrap">@if (!Php.Truthy(of_.UsedCount) && !Php.Truthy(of_.ApptCount)) {<text><button type="button" class="btn btn-o btn-sm" data-da-open="#edit-@(of_.ServiceOfferingID)"><i class="bi bi-pencil"></i>@(Lang.T("تعديل"))</button></text>} else {<text><span class="btn dis btn-sm" aria-disabled="true" title="@(Lang.T("عليها طلبات أو مواعيد"))"><i class="bi bi-pencil"></i>@(Lang.T("تعديل"))</span></text>}
+    <button type="button" class="btn btn-g btn-sm" data-da-open="#del-@(of_.ServiceOfferingID)"><i class="bi bi-trash3"></i>@(Lang.T("حذف"))</button></td></tr>
+@{ PushWriter(new StringWriter()); }
+@{ PushWriter(new StringWriter()); }
+  <form method="post" action="@(Php.Route(Url, "provider.offerings.update", of_))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="PUT" /><div class="body" style="padding-top:18px"><div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "serviceID", Id = "sv-" + of_.ServiceOfferingID, Label = Lang.T("الخدمة"), Icon = "bi-tools", Options = serviceOpts, Value = of_.ServiceID, Placeholder = Lang.T("اختر الخدمة") })@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "serviceAreaID", Id = "ar-" + of_.ServiceOfferingID, Label = Lang.T("المدينة"), Icon = "bi-buildings", Options = areaOpts, Value = of_.ServiceAreaID, Placeholder = Lang.T("اختر المدينة") })</div></div>
+  <div class="df"><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn ac" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("حفظ"))</button></div></form>
+@{ var __slot2 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "edit-" + of_.ServiceOfferingID, Title = Lang.T("تعديل الخدمة"), Text = Lang.T(of_.Service.ServiceName) + " · " + Lang.T(of_.Area.City), Tone = "ok", Icon = "bi-pencil", Width = "600px", Open = open == "edit-" + of_.ServiceOfferingID, Slot = __slot2 })
+@{ PushWriter(new StringWriter()); }
+  <div class="sumb"><div><span>@(Lang.T("الخدمة"))</span><b>@(Lang.T(of_.Service.ServiceName))</b></div><div><span>@(Lang.T("المدينة"))</span><b>@(Lang.T(of_.Area.City))</b></div></div>
+  <form class="df" method="post" action="@(Php.Route(Url, "provider.offerings.destroy", of_))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="DELETE" /><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn rj" data-da-busy="@(Lang.T("جارٍ الحذف…"))"><i class="bi bi-trash3"></i> @(Lang.T("حذف الخدمة"))</button></form>
+@{ var __slot3 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "del-" + of_.ServiceOfferingID, Title = Lang.T("حذف الخدمة من عروضك؟"), Text = Lang.T("ستُزال الخدمة من عروضك، وستبقى الطلبات والمواعيد المرتبطة بها متاحة للمتابعة."), Tone = "err", Icon = "bi-trash3", Width = "600px", Slot = __slot3 })
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }
+</text>}} else {<text>
+<tr><td colspan="4"><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لم تضف خدمات بعد. أضف خدمة ومدينة ليصلك الملّاك."))</span></div></td></tr>
+</text>}
+</tbody></table></div>
+<div style="height:80px"></div></div>
+@{ PushWriter(new StringWriter()); }
+@{ PushWriter(new StringWriter()); }
+  <form method="post" action="@(Php.Route(Url, "provider.offerings.store"))">@Html.AntiForgeryToken()<div class="body" style="padding-top:18px"><div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "serviceID", Id = "add-sv", Label = Lang.T("الخدمة"), Icon = "bi-tools", Options = serviceOpts, Placeholder = Lang.T("اختر الخدمة") })@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "serviceAreaID", Id = "add-ar", Label = Lang.T("المدينة"), Icon = "bi-buildings", Options = areaOpts, Placeholder = Lang.T("اختر المدينة") })</div></div>
+  <div class="df"><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn ac" data-da-busy="@(Lang.T("جارٍ الإضافة…"))"><i class="bi bi-plus-lg"></i> @(Lang.T("إضافة الخدمة"))</button></div></form>
+@{ var __slot4 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "add-offering", Title = Lang.T("إضافة خدمة"), Text = Lang.T("اختر الخدمة والمدينة التي تقدّمها فيها. يظهر عرضك للملّاك في تلك المدينة ما دام اشتراكك فعّالًا."), Tone = "ok", Icon = "bi-plus-lg", Width = "600px", Open = Php.Truthy(errors.HasAny(Php.List("serviceID", "serviceAreaID"))) && !Php.Truthy(open), Slot = __slot4 })
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }

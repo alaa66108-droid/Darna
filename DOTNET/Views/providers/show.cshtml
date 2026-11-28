@@ -1,0 +1,75 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic fits = null;
+    dynamic card = ViewData["card"];
+    dynamic projects = ViewData["projects"];
+    dynamic provider = ViewData["provider"];
+    dynamic rating = ViewData["rating"];
+    dynamic reviews = ViewData["reviews"];
+    dynamic visible = ViewData["visible"];
+}
+
+@{ ViewData["title"] = provider.FullName; }
+@{ ViewData["nav"] = "providers"; }
+
+@{
+    dynamic g = Actor.Guard(Context);
+    dynamic cities = Php.Coll((object?)(Php.Coll((object?)(projects)).Pluck("address.city"))).Unique();
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "g", g }, { "cities", cities }, { "crumbs", Php.List(Php.List(Lang.T("مزوّدو الخدمة"), Php.Route(Url, "providers.index")), Php.List(provider.FullName)) }, { "title", provider.FullName }, { "keep", true }, { "sub", Php.Idx(card, "servicesText") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-8"><div class="dt"><div class="dt-h"><div><div class="r1"><span class="swatch">@(provider.Ref)</span>@if (Php.Truthy(visible)) {<text><span class="badge ok"><i class="bi bi-patch-check-fill"></i>@(Lang.T("معتمد"))</span></text>} else {<text><span class="badge mu">@(Lang.T("غير ظاهر في البحث حاليًا"))</span></text>}</div>
+  <h2>@(provider.FullName)</h2><p>@(Fmt.Count(provider.YearsOfExperince, "year")) @(Lang.T("خبرة ·")) @(Php.Coll((object?)(Php.Idx(card, "cities"))).Implode(Lang.T("، ")))</p></div><div class="dtile"><span class="d"><bdi>@(Php.Truthy(Php.Idx(rating, "count")) ? Php.NumberFormat(Php.Idx(rating, "avg"), 1) : "-")</bdi></span><div><span class="lb">@(Lang.T("متوسط التقييم"))</span><span class="m">@(Php.Truthy(Php.Idx(rating, "count")) ? Fmt.Count(Php.Idx(rating, "count"), "rating") : Lang.T("لا تقييمات بعد"))</span><small>@(Lang.T("الجودة والوقت والتكلفة"))</small></div></div></div><div class="dt-b"><div class="g2c"><section class="ib"><h4><i class="bi bi-person-vcard"></i>@(Lang.T("الملف المهني"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("سنوات الخبرة"))</div><div class="v">@(Fmt.Count(provider.YearsOfExperince, "year"))</div></div>
+  <div class="ir"><div class="k">@(Lang.T("مناطق الخدمة"))</div><div class="v">@(Php.Coll((object?)(Php.Idx(card, "cities"))).Implode(Lang.T("، ")))</div></div>
+  <div class="ir"><div class="k">@(Lang.T("وسائل التواصل"))</div><div class="v">@if (!Php.Truthy(Contact.Visible(Context, Db, provider.ServiceProviderID))) {<text><span class="contact-note"><i class="bi bi-shield-lock"></i>@(Lang.T("تظهر وسائل التواصل بعد قبول المزوّد لطلبك"))</span></text>} else if (Php.Truthy(provider.SocialMediaLink)) {<text><a href="@(provider.SocialMediaLink)" target="_blank" rel="noopener" style="color:var(--brown)"><bdi>@(Php.PregReplace("#^https?://(www\\.)?#", "", provider.SocialMediaLink))</bdi></a></text>} else {<text> - </text>}</div></div></section><section class="ib"><h4><i class="bi bi-star"></i>@(Lang.T("التقييم"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("الجودة"))</div><div class="v">@await Html.PartialAsync("~/Views/Shared/Components/_Stars.cshtml", new StarsProps { Value = Php.Idx(rating, "q") }) <bdi>@(Php.NumberFormat(Php.Idx(rating, "q"), 1))</bdi></div></div>
+  <div class="ir"><div class="k">@(Lang.T("الالتزام بالوقت"))</div><div class="v">@await Html.PartialAsync("~/Views/Shared/Components/_Stars.cshtml", new StarsProps { Value = Php.Idx(rating, "t") }) <bdi>@(Php.NumberFormat(Php.Idx(rating, "t"), 1))</bdi></div></div>
+  <div class="ir"><div class="k">@(Lang.T("التكلفة"))</div><div class="v">@await Html.PartialAsync("~/Views/Shared/Components/_Stars.cshtml", new StarsProps { Value = Php.Idx(rating, "c") }) <bdi>@(Php.NumberFormat(Php.Idx(rating, "c"), 1))</bdi></div></div>
+  <div class="ir"><div class="k">@(Lang.T("عدد التقييمات"))</div><div class="v">@(Php.Truthy(Php.Idx(rating, "count")) ? Fmt.Count(Php.Idx(rating, "count"), "rating") : Lang.T("لا تقييمات بعد"))</div></div></section></div>
+<section class="ib" style="margin-top:22px"><h4><i class="bi bi-tools"></i>@(Lang.T("الخدمات ومناطقها"))</h4>
+@if (Php.Truthy(visible) && g == "owner") {<text><p class="act-note"><i class="bi bi-send"></i>@(Lang.T("لحجز وبدء الخدمة مع هذا المزوّد، اضغط هنا."))</p></text>}
+@foreach (dynamic o_ in Php.Iter((object?)(Php.Coll((object?)(provider.Offerings)).SortBy(Php.List("serviceID", "serviceAreaID"))))) {<text>
+  @{
+    fits = Php.Coll((object?)(cities)).Contains(o_.Area.City);
+}
+  <div class="ir"><div class="k">@(Lang.T(o_.Service.ServiceName))<small style="display:block;color:var(--ink-2);font-weight:300">@(Lang.T(o_.Service.CategoryLabel))</small></div><div class="v" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>@(Lang.T(o_.Area.City))<small>@(Lang.T(o_.Area.Region))</small></span>
+    @if (Php.Truthy(visible) && g == "owner") {<text>
+      @if (Php.Truthy(fits)) {<text><a class="btn btn-p btn-sm" href="@(Php.Route(Url, "owner.requests.create", Php.Map("offering", o_.ServiceOfferingID)))"><i class="bi bi-send"></i>@(Lang.T("أرسل طلب خدمة"))</a>
+      </text>} else {<text><span class="badge mu" title="@(Lang.T("لا يوجد لديك مشروع نشط في هذه المدينة"))">@(Lang.T("لا مشروع لك في")) @(Lang.T(o_.Area.City))</span></text>}
+    </text>} else if (Php.Truthy(visible) && !Php.Truthy(g)) {<text>
+      <a class="btn btn-o btn-sm" href="@(Php.Route(Url, "login"))"><i class="bi bi-box-arrow-in-left"></i>@(Lang.T("سجّل الدخول للطلب"))</a>
+    </text>}
+  </div></div>
+</text>}
+</section>
+@if (Php.Truthy(visible) && Php.Truthy(Php.Coll((object?)(provider.Offerings)).IsNotEmpty()) && Php.Truthy((!Php.Truthy(g) || g == "owner"))) {<text>
+<section class="ib visit-box" style="margin-top:22px"><h4><i class="bi bi-calendar-check"></i>@(Lang.T("زيارة معاينة (اختياري)"))</h4>
+  <div class="visit-in"><p>@(Lang.T("لحجز موعد زيارة تحليلية للمكان مع هذا المزوّد، اضغط هنا (اختياري)."))</p>
+  @if (g == "owner") {<text>
+    @if (Php.Truthy(Php.Coll((object?)(Php.Coll((object?)(cities)).Intersect(Php.Coll((object?)(provider.Offerings)).Pluck("area.city")))).IsNotEmpty())) {<text><a class="btn btn-o" href="@(Php.Route(Url, "owner.appointments.create", Php.Map("provider", provider.ServiceProviderID)))"><i class="bi bi-calendar-plus"></i>@(Lang.T("احجز موعد معاينة"))</a>
+    </text>} else {<text><span class="badge mu">@(Lang.T("لا مشروع لك في مدن هذا المزوّد"))</span></text>}
+  </text>} else {<text><a class="btn btn-o" href="@(Php.Route(Url, "login"))"><i class="bi bi-box-arrow-in-left"></i>@(Lang.T("سجّل الدخول للحجز"))</a></text>}
+  </div>
+</section>
+</text>}
+<section class="ib" style="margin-top:22px"><h4><i class="bi bi-images"></i>@(Lang.T("معرض الأعمال"))</h4>
+  <div class="da-files">@{ var __l1 = Php.Iter((object?)(provider.Portfolio)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic file_ in __l1) {<text><a class="fl" href="@(file_.Url)" target="_blank" rel="noopener"><span class="fi"><i class="bi @(file_.Icon)"></i></span><div class="bd"><b>@(file_.FileName)</b><small><bdi>@(file_.SizeMb)</bdi> @(Lang.T("ميغابايت ·")) @(file_.FileType)</small></div><i class="bi bi-box-arrow-up-left" style="color:var(--brown)"></i></a></text>}} else {<text><p style="color:var(--ink-2);font-weight:300">@(Lang.T("لا توجد ملفات بعد."))</p></text>}</div>
+</section>
+</div><div class="own"><span class="av ">@(provider.Initials)</span><div class="who"><b>@(provider.FullName)</b>@{
+    dynamic daContact = Contact.Visible(Context, Db, provider.ServiceProviderID);
+}<span>@(Lang.T("مزوّد خدمة"))@if (Php.Truthy(daContact)) {<text> · <bdi>@(Fmt.Phone(provider.PhoneNumber))</bdi></text>}</span></div>
+  @if (Php.Truthy(daContact)) {<text><div class="apt"><em>@(Lang.T("البريد الإلكتروني"))</em><bdi>@(provider.Email)</bdi></div>
+  <div class="cta"><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Wa(provider.WhatsappNumber))" target="_blank" rel="noopener" aria-label="@(Lang.T("واتساب"))"><i class="bi bi-whatsapp"></i></a><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Tel(provider.PhoneNumber))" aria-label="@(Lang.T("اتصال"))"><i class="bi bi-telephone"></i></a><a class="btn btn-g btn-sm btn-ic" href="mailto:@(provider.Email)" aria-label="@(Lang.T("البريد الإلكتروني"))"><i class="bi bi-envelope"></i></a></div></text>} else {<text><div class="apt contact-note"><i class="bi bi-shield-lock"></i><span>@(Lang.T("للحفاظ على حقوقك، تبقى وسائل التواصل داخل دارنا وتظهر بعد قبول المزوّد لطلب خدمتك."))</span></div></text>}</div></div></div>
+<div class="col-4"><div class="lst"><div class="lst-h"><h3>@(Lang.T("آخر التقييمات"))<small>(<bdi>@(Php.Idx(rating, "count"))</bdi>)</small></h3></div>
+@{ var __l2 = Php.Iter((object?)(reviews)).ToList(); }
+@if (__l2.Count > 0) {foreach (dynamic rv_ in __l2) {<text>
+<div class="rq"><span class="av av-s">@(rv_.Request.Project.Owner.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(rv_.Request.Project.Owner.FullName)</b>@await Html.PartialAsync("~/Views/Shared/Components/_Stars.cshtml", new StarsProps { Value = rv_.Average })</div>
+    <div class="t2">@(Lang.T(rv_.Request.Offering.Service.ServiceName)) · @(rv_.Request.Project.ProjectName)</div>
+    <div class="t3"><span><i class="bi bi-calendar-event"></i><bdi>@(DaDate.Human(rv_.RatingDate))</bdi></span><span><i class="bi bi-star-fill"></i>@(Lang.T("الجودة")) @(rv_.QualityRating) @(Lang.T("· الوقت")) @(rv_.TimeRating) @(Lang.T("· التكلفة")) @(rv_.CostRating)</span></div></div></div>
+</text>}} else {<text>
+<div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لم يُقيَّم هذا المزوّد بعد."))</span></div>
+</text>}
+@if (g == "owner" && Php.Truthy(visible) && Php.Truthy(Php.Coll((object?)(cities)).IsEmpty())) {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("أنشئ مشروعًا نشطًا في إحدى مدن المزوّد لتحجز موعدًا أو ترسل طلب خدمة."))</span></div></text>}
+</div></div></div><div style="height:80px"></div></div>

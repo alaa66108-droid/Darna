@@ -1,0 +1,11 @@
+@model Darana.ViewModels.Components.BadgeProps
+@{
+    dynamic s = Model.S;
+    dynamic icon = Model.Icon;
+}
+
+@{
+    var __t1 = s; dynamic c = Php.At(__t1, 0); dynamic l = Php.At(__t1, 1);
+    dynamic ic = Php.Truthy(icon) ? Status.Icon(c) : null;
+}
+<span @Html.Raw(Model.MergeAttributes(Php.Map("class", "badge " + c)))>@if (Php.Truthy(ic)) {<text><i class="bi @(ic)"></i></text>}@(l)</span>

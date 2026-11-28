@@ -1,0 +1,27 @@
+@{
+    dynamic r = ViewData["r"];
+}
+
+@{
+    dynamic prov = r.Offering.Provider;
+    dynamic st = Status.Request(r.State, "owner", r);
+    dynamic canDate = Php.Truthy(Php.InArray(r.ServiceStatus, Php.List("Pending", "Accepted"), true)) && Php.Truthy(r.Project.IsActive());
+    dynamic canRemove = Php.InArray(r.ServiceStatus, Php.List("Accepted", "In Progress"), true);
+    dynamic canWithdraw = r.ServiceStatus == "Pending" && Php.Truthy(r.Project.IsActive());
+}
+@{ PushWriter(new StringWriter()); }
+@if (Php.Truthy(canDate)) {<text>
+@{ PushWriter(new StringWriter()); }
+  <form method="post" action="@(Php.Route(Url, "owner.requests.start", r))">@Html.AntiForgeryToken()<div class="body" style="padding-top:18px">@await Html.PartialAsync("~/Views/Shared/Components/_Date.cshtml", new DateProps { Name = "startDate", Id = "sd-" + r.ServiceRequestID, Label = Lang.T("تاريخ بدء الخدمة"), Value = r.StartDate.ToDateString(), Min = Php.Max(DateTime.Now.ToDateString(), r.Project.StartDate.ToDateString()), Placeholder = Lang.T("اختر التاريخ") })</div>
+  <div class="df"><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2"></i> @(Lang.T("حفظ التاريخ"))</button></div></form>
+@{ var __slot1 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = $"date-{Html.Encode(r.ServiceRequestID)}", Open = Php.Session(ViewContext, "open_dialog") == "date-" + r.ServiceRequestID, Title = $"{Html.Encode(Lang.T("تغيير تاريخ بدء"))} {Html.Encode(Lang.T(r.Offering.Service.ServiceName))}", Text = Lang.T("اختر تاريخ البدء الجديد للخدمة. لا يسبق تاريخ بدء المشروع ولا تاريخ اليوم."), Tone = "ok", Icon = "bi-calendar-event", Width = "600px", Slot = __slot1 })
+</text>}
+@if (Php.Truthy(canRemove) || Php.Truthy(canWithdraw)) {<text>
+@{ PushWriter(new StringWriter()); }
+  <div class="sumb"><div><span>@(Lang.T("رقم الطلب"))</span><b><bdi>@(r.Ref)</bdi></b></div><div><span>@(Lang.T("المزوّد"))</span><b>@(prov.FullName)</b></div><div><span>@(Lang.T("الحالة"))</span><b>@(Php.Idx(st, 1))</b></div></div>
+  <form class="df" method="post" action="@(Php.Route(Url, "owner.requests.cancel", r))">@Html.AntiForgeryToken()<button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn rj" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-x-circle"></i> @(Php.Truthy(canRemove) ? Lang.T("تأكيد الإزالة") : Lang.T("سحب الطلب"))</button></form>
+@{ var __slot2 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = $"remove-{Html.Encode(r.ServiceRequestID)}", Title = Php.Truthy(canRemove) ? Lang.T("إزالة ") + prov.FullName + Lang.T(" من المشروع؟") : Lang.T("سحب طلب ") + Lang.T(r.Offering.Service.ServiceName) + Lang.T("؟"), Text = Php.Truthy(canRemove) ? Lang.T("ستُلغى خدمة ") + Lang.T(r.Offering.Service.ServiceName) + Lang.T(" في مشروع «") + r.Project.ProjectName + Lang.T("»، وسيُبلَّغ المزوّد بذلك.") : Lang.T("سيُلغى الطلب قبل أن يقرّر المزوّد، ويمكنك إرسال طلب جديد لاحقًا."), Tone = "err", Icon = "bi-person-x", Width = "600px", Slot = __slot2 })
+</text>}
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }

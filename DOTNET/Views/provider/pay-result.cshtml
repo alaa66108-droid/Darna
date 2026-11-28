@@ -1,0 +1,40 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic pay = ViewData["pay"];
+}
+
+@{ ViewData["title"] = pay.PaymentStatus == "Paid" ? Lang.T("تم الدفع") : Lang.T("تعذّر الدفع"); }
+@{ ViewData["nav"] = "account"; }
+
+@{
+    dynamic s = pay.Subscription;
+    dynamic ok = pay.PaymentStatus == "Paid";
+}
+<div class="wrap" style="padding-top:44px"><div class="okw">
+@if (Php.Truthy(ok)) {<text>
+  <div class="okic"><span><i class="bi bi-check-lg"></i></span></div>
+  <h1>@(Lang.T("تمت عملية الدفع بنجاح!"))</h1>
+  <p>@(s.SubscriptionStatus == "Active" ? Lang.T("أصبح اشتراكك فعّالًا ويظهر عرضك الآن في نتائج البحث.") : Lang.T("تم جدولة اشتراكك ليبدأ بعد انتهاء اشتراكك الحالي.")) @(Lang.T("أرسلنا الفاتورة إلى بريدك."))</p>
+</text>} else {<text>
+  <div class="alert err" role="alert" style="text-align:start"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر إتمام الدفع"))</b>@(Lang.T("رفض البنك المُصدر للبطاقة العملية، ولم يُخصم أي مبلغ. جرّب بطاقة أخرى أو طريقة دفع مختلفة."))</div></div><div style="height:26px"></div>
+  <h1>@(Lang.T("لم يكتمل الاشتراك"))</h1>
+</text>}
+  <div class="okc"><div class="im im-paint"></div><div class="bd">
+  <div class="top">@if (Php.Truthy(ok)) {<text><span class="badge ok"><i class="bi bi-check-circle-fill"></i>@(Lang.T("مدفوع"))</span></text>} else {<text><span class="badge err">@(Lang.T("فشل"))</span></text>}<span class="swatch">@(Php.Truthy(ok) ? pay.InvoiceRef : Lang.T(s.Plan.PlanName))</span></div>
+  <h3>@(Lang.T(s.Plan.PlanName))</h3>
+  <div class="meta">
+    <div><i class="bi bi-calendar-check"></i><div>@(Php.Truthy(ok) ? Lang.T("مدّة الاشتراك") : Lang.T("المدّة المطلوبة"))<small>@(DaDate.Human(s.StartDate)) – @(DaDate.Human(s.EndDate))</small></div></div>
+    <div><i class="bi bi-wallet2"></i><div>@(Lang.T("المبلغ"))<small><bdi>@(Fmt.Money(pay.Amount))</bdi> @(Lang.T("ر.س شامل الضريبة"))</small></div></div>
+    <div><i class="bi bi-credit-card"></i><div>@(Lang.T("طريقة الدفع"))<small>@(Php.Idx(Lang.Tr(Payment.METHODS), pay.PaymentMethod) ?? pay.PaymentMethod)</small></div></div>
+    <div><i class="bi bi-hash"></i><div>@(Lang.T("مرجع العملية"))<small><bdi>@((Php.Truthy(pay.TransactionRef) ? pay.TransactionRef : "-"))</bdi></small></div></div>
+  </div></div></div><div class="nx">
+  @if (Php.Truthy(ok)) {<text>
+  <a class="n pri" href="@(Php.Route(Url, "provider.invoice", pay))"><i class="bi bi-receipt"></i><b>@(Lang.T("عرض الفاتورة"))</b><span>@(Lang.T("فاتورة")) <bdi>@(pay.InvoiceRef)</bdi> @(Lang.T("قابلة للطباعة."))</span></a>
+  <a class="n" href="@(Php.Route(Url, "provider.services"))"><i class="bi bi-tools"></i><b>@(Lang.T("خدماتي"))</b><span>@(Lang.T("تأكد من تغطية مدن عملك."))</span></a>
+  <a class="n" href="@(Php.Route(Url, "provider.subscription"))"><i class="bi bi-patch-check"></i><b>@(Lang.T("الاشتراك"))</b><span>@(Lang.T("اعرض اشتراكاتك وفواتيرك."))</span></a>
+  </text>} else {<text>
+  <a class="n pri" href="@(Php.Route(Url, "provider.subscription.retry", pay))"><i class="bi bi-arrow-repeat"></i><b>@(Lang.T("إعادة المحاولة"))</b><span>@(Lang.T("ببطاقة أخرى أو طريقة دفع مختلفة."))</span></a>
+  <a class="n" href="@(Php.Route(Url, "provider.subscription"))"><i class="bi bi-grid"></i><b>@(Lang.T("اختر باقة أخرى"))</b><span>@(Lang.T("العودة إلى الباقات."))</span></a>
+  <a class="n" href="mailto:@(Php.Config(Context, "darana.support_email"))"><i class="bi bi-question-circle"></i><b>@(Lang.T("المساعدة"))</b><span>@(Lang.T("تواصل مع فريق دارنا."))</span></a>
+  </text>}
+</div></div><div style="height:80px"></div></div>

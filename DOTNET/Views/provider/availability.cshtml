@@ -1,0 +1,40 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic periods = null;
+    dynamic rows = ViewData["rows"];
+}
+
+@{ ViewData["title"] = Lang.T("أوقاتي المتاحة"); }
+@{ ViewData["nav"] = "availability"; }
+
+@{
+    dynamic days = Lang.Tr(ProviderAvailability.DAYS);
+    dynamic old = OldInput.Old(ViewContext, "rows");
+    dynamic list = old != null ? Php.Coll((object?)(Php.Collect(old))).Map((r_) => Php.Map("day", Php.Int((Php.Idx(r_, "day") ?? 0)), "from", Php.Idx(r_, "from") ?? "", "to", Php.Idx(r_, "to") ?? "")) : Php.Coll((object?)(rows)).Map((r_) => Php.Map("day", r_.DayOfWeek, "from", r_.StartHm, "to", r_.EndHm));
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "days", days }, { "old", old }, { "list", list }, { "crumbs", Php.List(Php.List(Lang.T("خدماتي"), Php.Route(Url, "provider.services")), Php.List(Lang.T("أوقاتي المتاحة"))) }, { "title", Lang.T("أوقاتي المتاحة") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-8"><div class="wz">
+<form method="post" action="@(Php.Route(Url, "provider.availability.update"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="PUT" />
+@if (errors.Has("rows")) { dynamic message = errors.First("rows"); <text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر حفظ الأوقات"))</b>@(message)</div></div><div style="height:22px"></div></text>}
+<h3>@(Lang.T("الأيام والساعات المتاحة للمعاينة"))</h3><p class="s2">@(Lang.T("يحجز الملّاك زيارات المعاينة من هذه الأوقات فقط، ويُثبَّت الموعد مباشرة. مدة كل زيارة ساعة، والوقت المحجوز يختفي من التقويم لباقي الملّاك."))</p>
+<div class="av-box" data-da-rows>
+  <div class="av-head"><span>@(Lang.T("اليوم"))</span><span>@(Lang.T("من"))</span><span>@(Lang.T("إلى"))</span><span></span></div>
+  <div class="av-rows">
+@foreach (var (i_, r_) in Php.Each((object?)(list))) {<text>
+    @await Html.PartialAsync("~/Views/provider/_AvRow.cshtml", new ViewDataDictionary(ViewData) { { "days", days }, { "old", old }, { "list", list }, { "r", r_ }, { "i", i_ }, { "i", i_ }, { "day", Php.Idx(r_, "day") }, { "from", Php.Idx(r_, "from") }, { "to", Php.Idx(r_, "to") } })
+</text>}
+  </div>
+  <template>@await Html.PartialAsync("~/Views/provider/_AvRow.cshtml", new ViewDataDictionary(ViewData) { { "days", days }, { "old", old }, { "list", list }, { "i", "__i__" }, { "day", 0 }, { "from", "16:00" }, { "to", "20:00" } })</template>
+  <button type="button" class="btn btn-o btn-sm" data-da-add style="margin-top:14px"><i class="bi bi-plus-lg"></i>@(Lang.T("إضافة فترة"))</button>
+</div>
+<div class="wz-f"><a class="btn btn-g" href="@(Php.Route(Url, "provider.appointments"))"><i class="bi bi-arrow-right"></i> @(Lang.T("المواعيد"))</a><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("حفظ الأوقات"))</button></div>
+</form></div></div>
+<div class="col-4"><div class="lst"><div class="lst-h"><h3>@(Lang.T("أسبوعك الحالي"))</h3></div>
+@foreach (var (d_, label_) in Php.Each((object?)(days))) {<text>@{
+    periods = Php.Coll((object?)(rows)).Where("dayOfWeek", d_);
+}
+<div class="rq"><span class="av @(Php.Truthy(Php.Coll((object?)(periods)).IsEmpty()) ? "av-a" : "av-g")"><i class="bi bi-calendar-day"></i></span><div class="bd"><div class="t1"><b class="nm">@(label_)</b>@if (Php.Truthy(Php.Coll((object?)(periods)).IsEmpty())) {<text><span class="badge mu">@(Lang.T("غير متاح"))</span></text>}</div>
+  @if (Php.Truthy(Php.Coll((object?)(periods)).IsNotEmpty())) {<text><div class="t3">@foreach (dynamic pr_ in Php.Iter((object?)(periods))) {<text><span><i class="bi bi-clock"></i><bdi>@(DaDate.Time(pr_.StartHm)) – @(DaDate.Time(pr_.EndHm))</bdi></span></text>}</div></text>}</div></div>
+</text>}
+</div></div></div><div style="height:80px"></div></div>

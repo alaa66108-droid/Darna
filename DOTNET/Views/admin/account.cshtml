@@ -1,0 +1,27 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic a = ViewData["a"];
+}
+
+@{ ViewData["title"] = Lang.T("حسابي"); }
+@{ ViewData["nav"] = "account"; }
+
+@{
+    dynamic infoErr = Php.Count(Php.ArrayIntersect(errors.Keys(), Php.List("firstName", "lastName", "email", "phoneNumber", "DOB", "jobTitle")));
+    dynamic pwErr = errors.HasAny(Php.List("current_password", "password", "password_confirmation"));
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "infoErr", infoErr }, { "pwErr", pwErr }, { "crumbs", Php.List(Php.List(Lang.T("حسابي"))) }, { "title", Lang.T("حسابي") }, { "sub", Lang.T("بياناتك ككادر في إدارة المنصّة.") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-7"><div class="wz">
+<form method="post" action="@(Php.Route(Url, "admin.account.update"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="PUT" />
+@if (Php.Truthy(infoErr)) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("يرجى تصحيح الحقول المحدّدة"))</b>@(Fmt.FieldsToReview(infoErr))</div></div><div style="height:22px"></div></text>}
+<h3>@(Lang.T("بيانات الحساب"))</h3><p class="s2">@(Lang.T("مدير المنصّة منذ")) @(DaDate.Human(a.RegistrationDate)).</p>
+<div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "firstName", Label = Lang.T("الاسم الأول"), Icon = "bi-person", Value = a.FirstName, Attributes = Php.Map("minlength", "2", "maxlength", "50") })@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "lastName", Label = Lang.T("الاسم الأخير"), Icon = "bi-person", Value = a.LastName, Attributes = Php.Map("minlength", "2", "maxlength", "50") })<div class="full">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "email", Label = Lang.T("البريد الإلكتروني"), Icon = "bi-envelope", Type = "email", Value = a.Email, Ltr = true, Attributes = Php.Map("maxlength", "150") })</div><div>@await Html.PartialAsync("~/Views/Shared/Components/_Phone.cshtml", new PhoneProps { Value = a.PhoneNumber })</div><div>@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "DOB", Label = Lang.T("تاريخ الميلاد"), Icon = "bi-calendar-event", Type = "date", Value = a.DOB.ToDateString(), Attributes = Php.Map("max", $"{Html.Encode(DateTime.Now.SubYears(18).ToDateString())}") })</div><div class="full">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "jobTitle", Label = Lang.T("المسمى الوظيفي"), Icon = "bi-briefcase", Value = a.JobTitle, Attributes = Php.Map("minlength", "2", "maxlength", "80") })</div></div>
+<div class="wz-f"><span></span><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("حفظ البيانات"))</button></div>
+</form></div></div>
+<div class="col-5"><div class="wz"><form method="post" action="@(Php.Route(Url, "admin.account.password"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="PUT" />
+@if (Php.Truthy(pwErr)) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر تغيير كلمة المرور"))</b>@(Lang.T("صحّح الحقول المحدّدة بالأحمر ثم حاول مرة أخرى."))</div></div><div style="height:22px"></div></text>}
+<h3>@(Lang.T("تغيير كلمة المرور"))</h3><p class="s2">@(Lang.T("8 أحرف على الأقل وتضم حرفًا ورقمًا."))</p>
+@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Name = "current_password", Label = Lang.T("كلمة المرور الحالية"), Autocomplete = "current-password", Minlength = null })@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Label = Lang.T("كلمة المرور الجديدة"), Meter = true })<div style="height:22px"></div>@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Name = "password_confirmation", Label = Lang.T("تأكيد كلمة المرور"), Minlength = null })
+<div class="wz-f"><span></span><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-shield-lock"></i> @(Lang.T("تغيير كلمة المرور"))</button></div>
+</form></div></div></div><div style="height:80px"></div></div>

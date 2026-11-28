@@ -1,0 +1,84 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic appointmentList = ViewData["appointmentList"];
+    dynamic appointments = ViewData["appointments"];
+    dynamic areas = ViewData["areas"];
+    dynamic chart = ViewData["chart"];
+    dynamic expired = ViewData["expired"];
+    dynamic owners = ViewData["owners"];
+    dynamic payments = ViewData["payments"];
+    dynamic pending = ViewData["pending"];
+    dynamic projectList = ViewData["projectList"];
+    dynamic projects = ViewData["projects"];
+    dynamic providerList = ViewData["providerList"];
+    dynamic providers = ViewData["providers"];
+    dynamic requestList = ViewData["requestList"];
+    dynamic requests = ViewData["requests"];
+    dynamic revenue = ViewData["revenue"];
+    dynamic services = ViewData["services"];
+    dynamic subscribed = ViewData["subscribed"];
+    dynamic visible = ViewData["visible"];
+}
+
+@{ ViewData["title"] = Lang.T("لوحة الإدارة"); }
+@{ ViewData["nav"] = "dashboard"; }
+
+@{
+    Func<dynamic, dynamic> sum = (c_) => Php.Coll((object?)(c_)).Sum();
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "sum", sum }, { "crumbs", Php.List(Php.List(Lang.T("الصفحة الرئيسية"))) }, { "title", Lang.T("لوحة الإدارة") }, { "aside", "<a class=\"btn btn-p btn-lg\" href=\"" + Php.Route(Url, "admin.providers.index", Php.Map("status", "Pending")) + Lang.T("\"><i class=\"bi bi-person-check\"></i>طلبات الاعتماد (") + Php.Coll((object?)(pending)).Count() + ")</a>" } })
+<div class="wrap">
+@{
+    dynamic kpis = Php.List(Php.List(Lang.T("ملّاك المنازل"), "bi-house-heart", "brown", sum(owners), ((Php.Idx(owners, "Active") ?? 0) + Lang.T(" نشط")) + " · " + ((Php.Idx(owners, "Suspended") ?? 0) + Lang.T(" موقوف")), Php.Route(Url, "admin.owners.index")), Php.List(Lang.T("مزوّدو الخدمة"), "bi-person-badge", "green", sum(providers), visible + Lang.T(" ظاهر في البحث · ") + (Php.Idx(providers, "Pending") ?? 0) + Lang.T(" بانتظار الاعتماد"), Php.Route(Url, "admin.providers.index")), Php.List(Lang.T("المزوّدون المشتركون"), "bi-patch-check", "amber", subscribed, Lang.T("اشتراك فعّال من أصل ") + (Php.Idx(providers, "Approved") ?? 0) + Lang.T(" معتمد"), Php.Route(Url, "admin.plans.index")), Php.List(Lang.T("المشاريع"), "bi-folder2-open", "sand", sum(projects) - (Php.Idx(projects, "Deleted") ?? 0), (Php.Idx(projects, "Active") ?? 0) + Lang.T(" نشط · ") + (Php.Idx(projects, "Completed") ?? 0) + Lang.T(" مكتمل"), null), Php.List(Lang.T("الخدمات"), "bi-tools", "brown", services, Lang.T("متاحة في ") + Fmt.Count(areas, "area"), Php.Route(Url, "admin.services.index")));
+}
+<div class="kpi-grid">
+@foreach (dynamic __v1 in Php.Iter((object?)(kpis))) { dynamic label_ = Php.At(__v1, 0); dynamic icon_ = Php.At(__v1, 1); dynamic tone_ = Php.At(__v1, 2); dynamic n_ = Php.At(__v1, 3); dynamic sub_ = Php.At(__v1, 4); dynamic href_ = Php.At(__v1, 5);<text>
+  <a class="kpi-card kc-@(tone_)"@Html.Raw(Php.Truthy(href_) ? $" href=\"{Html.Encode(href_)}\"" : "")>
+    <div class="kc-top"><span class="kc-i"><i class="bi @(icon_)"></i></span><span class="kc-t">@(label_)</span>@if (Php.Truthy(href_)) {<text><i class="bi bi-arrow-left kc-go"></i></text>}</div>
+    <div class="kc-n"><bdi dir="ltr">@(n_)</bdi></div>
+    <div class="kc-s">@(sub_)</div>
+  </a>
+</text>}
+  <a class="kpi-card kc-dark" href="@(Php.Route(Url, "admin.reports"))">
+    <div class="kc-top"><span class="kc-i"><i class="bi bi-cash-coin"></i></span><span class="kc-t">@(Lang.T("إيرادات الاشتراكات")) @(DateTime.Now.Year)</span><i class="bi bi-arrow-left kc-go"></i></div>
+    <div class="kc-n"><bdi dir="ltr">@(Fmt.Money(revenue))</bdi><small>@(Lang.T("ر.س"))</small></div>
+    <div class="kc-s">@(Lang.T("المدفوعات الناجحة منذ بداية العام"))</div>
+  </a>
+</div>
+@await Html.PartialAsync("~/Views/Shared/_Chart.cshtml", new ViewDataDictionary(ViewData) { { "sum", sum }, { "kpis", kpis }, { "chart", chart }, { "title", Lang.T("الإيرادات والطلبات") }, { "sub", Lang.T("آخر 6 أشهر: إيرادات الاشتراكات المدفوعة وطلبات الخدمة الجديدة.") }, { "icon", "bi-graph-up-arrow" } })
+<div class="row g-4 align-items-start" style="margin-top:8px"><div class="col-8">
+@if (Php.Truthy(Php.Coll((object?)(expired)).IsNotEmpty())) {<text>
+<details class="acc acc-warn"><summary><span class="acc-t"><i class="bi bi-alarm"></i>@(Lang.T("اشتراكات انتهت مؤخرًا"))<small>(<bdi>@(Php.Coll((object?)(expired)).Count())</bdi>)</small></span><span class="acc-n">@(Lang.T("آخر 7 أيام ولم تُجدَّد"))</span><i class="bi bi-chevron-down acc-x"></i></summary>
+  <div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("المزوّد"))</th><th>@(Lang.T("رقم الجوال"))</th><th>@(Lang.T("الباقة"))</th><th>@(Lang.T("تاريخ الانتهاء"))</th><th>@(Lang.T("منذ الانتهاء"))</th></tr></thead><tbody>
+  @foreach (dynamic sx_ in Php.Iter((object?)(expired))) {<text><tr><td><a href="@(Php.Route(Url, "admin.providers.show", sx_.Provider))"><b>@(sx_.Provider.FullName)</b></a></td><td><bdi>@(Fmt.Phone(sx_.Provider.PhoneNumber))</bdi></td><td>@(Lang.T(sx_.Plan.PlanName))</td><td><bdi>@(DaDate.Human(sx_.EndDate))</bdi></td><td>@(Php.Truthy(sx_.EndDate.IsToday()) ? Lang.T("اليوم") : Fmt.Count(Php.Int(sx_.EndDate.DiffInDays(DateTime.Today)), "day"))</td></tr></text>}
+  </tbody></table></div></details>
+</text>}
+<details class="acc"><summary><span class="acc-t"><i class="bi bi-person-vcard"></i>@(Lang.T("المزوّدون حسب الاعتماد"))</span><span class="acc-n">@foreach (dynamic st_ in Php.Iter((object?)(Php.List("Pending", "Approved", "Rejected")))) {<text><span class="acc-c">@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Approval(st_) }) <bdi>@(Php.Idx(providers, st_) ?? 0)</bdi></span></text>}</span><i class="bi bi-chevron-down acc-x"></i></summary>
+  <div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("الاسم"))</th><th>@(Lang.T("الحالة"))</th><th>@(Lang.T("تاريخ التسجيل"))</th></tr></thead><tbody>
+  @foreach (dynamic x_ in Php.Iter((object?)(providerList))) {<text><tr><td><a href="@(Php.Route(Url, "admin.providers.show", x_))"><b>@(x_.FullName)</b></a></td><td>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Approval(x_.ApprovalStatus) })</td><td><bdi>@(DaDate.Human(x_.RegistrationDate))</bdi></td></tr></text>}
+  </tbody></table></div><a class="acc-more" href="@(Php.Route(Url, "admin.providers.index"))">@(Lang.T("كل المزوّدين")) <i class="bi bi-arrow-left"></i></a></details>
+<details class="acc"><summary><span class="acc-t"><i class="bi bi-folder2-open"></i>@(Lang.T("المشاريع"))</span><span class="acc-n">@foreach (dynamic st_ in Php.Iter((object?)(Php.List("Active", "Completed", "Deleted")))) {<text><span class="acc-c">@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Project(st_) }) <bdi>@(Php.Idx(projects, st_) ?? 0)</bdi></span></text>}</span><i class="bi bi-chevron-down acc-x"></i></summary>
+  <div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("اسم المشروع"))</th><th>@(Lang.T("المالك"))</th><th>@(Lang.T("الحالة"))</th></tr></thead><tbody>
+  @foreach (dynamic x_ in Php.Iter((object?)(projectList))) {<text><tr><td><b>@(x_.ProjectName)</b> <span class="swatch lt" style="height:24px;font-size:11px">@(x_.Ref)</span></td><td>@(x_.Owner.FullName)</td><td>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Project(x_.ProjectStatus) })</td></tr></text>}
+  </tbody></table></div></details>
+<details class="acc"><summary><span class="acc-t"><i class="bi bi-envelope-paper"></i>@(Lang.T("طلبات الخدمة"))</span><span class="acc-n">@foreach (dynamic st_ in Php.Iter((object?)(Php.List("Pending", "Accepted", "In Progress", "Completed", "Rejected", "Cancelled")))) {<text><span class="acc-c">@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Request(st_, "owner") }) <bdi>@(Php.Idx(requests, st_) ?? 0)</bdi></span></text>}</span><i class="bi bi-chevron-down acc-x"></i></summary>
+  <div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("رقم الطلب"))</th><th>@(Lang.T("المالك"))</th><th>@(Lang.T("المزوّد"))</th><th>@(Lang.T("الحالة"))</th></tr></thead><tbody>
+  @foreach (dynamic x_ in Php.Iter((object?)(requestList))) {<text><tr><td><bdi>@(x_.Ref)</bdi></td><td>@(x_.Project.Owner.FullName)</td><td>@(x_.Offering.Provider.FullName)</td><td>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Request(x_.ServiceStatus, "owner") })</td></tr></text>}
+  </tbody></table></div></details>
+<details class="acc"><summary><span class="acc-t"><i class="bi bi-calendar-event"></i>@(Lang.T("المواعيد"))</span><span class="acc-n">@foreach (dynamic st_ in Php.Iter((object?)(Php.List("Accepted", "Completed", "Rejected", "Cancelled")))) {<text><span class="acc-c">@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Appointment(st_) }) <bdi>@(Php.Idx(appointments, st_) ?? 0)</bdi></span></text>}</span><i class="bi bi-chevron-down acc-x"></i></summary>
+  <div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("التاريخ"))</th><th>@(Lang.T("المالك"))</th><th>@(Lang.T("المزوّد"))</th><th>@(Lang.T("الحالة"))</th></tr></thead><tbody>
+  @foreach (dynamic x_ in Php.Iter((object?)(appointmentList))) {<text><tr><td><bdi>@(DaDate.Human(x_.AppointmentDate)) · @(DaDate.Time(Php.Str(x_.AppointmentTime)))</bdi></td><td>@(x_.Project.Owner.FullName)</td><td>@(x_.Offering.Provider.FullName)</td><td>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Appointment(x_.ShownStatus) })</td></tr></text>}
+  </tbody></table></div></details>
+<div class="lst-h" style="padding:30px 0 16px"><h3>@(Lang.T("آخر عمليات الدفع"))</h3><a class="btn btn-g btn-sm" href="@(Php.Route(Url, "admin.reports"))">@(Lang.T("التقرير المالي"))</a></div>
+<div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("التاريخ"))</th><th>@(Lang.T("المزوّد"))</th><th>@(Lang.T("الباقة"))</th><th>@(Lang.T("الطريقة"))</th><th>@(Lang.T("المبلغ"))</th><th>@(Lang.T("الحالة"))</th></tr></thead><tbody>
+@foreach (dynamic py_ in Php.Iter((object?)(payments))) {<text><tr><td><bdi>@(DaDate.Human(py_.PaymentDate))</bdi></td><td>@(py_.Subscription.Provider.FullName)</td><td>@(Lang.T(py_.Subscription.Plan.PlanName))</td><td>@(Php.Idx(Lang.Tr(Payment.METHODS), py_.PaymentMethod) ?? py_.PaymentMethod)</td><td><bdi>@(Fmt.Money(py_.Amount))</bdi> @(Lang.T("ر.س"))</td><td>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Payment(py_.PaymentStatus) })</td></tr></text>}
+</tbody></table></div></div>
+<div class="col-4"><div class="lst"><div class="lst-h"><h3>@(Lang.T("بانتظار الاعتماد"))<small>(<bdi>@(Php.Coll((object?)(pending)).Count())</bdi>)</small></h3></div>
+@{ var __l2 = Php.Iter((object?)(pending)).ToList(); }
+@if (__l2.Count > 0) {foreach (dynamic pv_ in __l2) {<text>
+<a class="rq" href="@(Php.Route(Url, "admin.providers.show", pv_))"><span class="av av-a">@(pv_.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(pv_.FullName)</b><span class="badge warn">@(Lang.T("بانتظار الاعتماد"))</span></div>
+    <div class="t2">@(Fmt.Count(pv_.YearsOfExperince, "year")) @(Lang.T("خبرة"))</div>
+    <div class="t3"><span><i class="bi bi-calendar-event"></i><bdi>@(DaDate.Human(pv_.RegistrationDate))</bdi></span><span><i class="bi bi-files"></i>@(Fmt.Count(pv_.PortfolioCount, "file"))</span><span class="swatch lt" style="height:24px;font-size:11px">@(pv_.Ref)</span></div></div></a>
+</text>}} else {<text><div class="lst-f"><i class="bi bi-check2-circle"></i><span>@(Lang.T("لا توجد طلبات اعتماد معلّقة."))</span></div></text>}
+</div></div></div><div style="height:80px"></div></div>

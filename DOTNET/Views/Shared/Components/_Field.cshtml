@@ -1,0 +1,29 @@
+@model Darana.ViewModels.Components.FieldProps
+@{
+    dynamic name = Model.Name;
+    dynamic label = Model.Label;
+    dynamic icon = Model.Icon;
+    dynamic type = Model.Type;
+    dynamic value = Model.Value;
+    dynamic placeholder = Model.Placeholder;
+    dynamic required = Model.Required;
+    dynamic hint = Model.Hint;
+    dynamic id = Model.Id;
+    dynamic ltr = Model.Ltr;
+    dynamic errorKey = Model.ErrorKey;
+    dynamic area = Model.Area;
+    dynamic isolated = Model.Isolated;
+    var errors = ViewErrorBag.From(ViewContext);
+}
+
+@{
+    id = id ?? Php.StrReplace(Php.List("[", "]", "."), "_", name);
+    dynamic key = errorKey ?? name;
+    dynamic err = !Php.Truthy(isolated) && Php.Truthy(errors.Has(key));
+    dynamic val = type == "password" ? null : (Php.Truthy(isolated) ? value : OldInput.Old(ViewContext, name, value));
+    dynamic tick = !Php.Truthy(isolated) && !Php.Truthy(err) && Php.Truthy(errors.Any()) && Php.Truthy(Php.Filled(val));
+}
+<div class="fld"><label for="@(id)">@(label)@if (Php.Truthy(required)) {<text><em>*</em></text>}</label><div class="inpw"><div class="inp@(Php.Truthy(area) ? " area" : "")@(Php.Truthy(err) ? " err" : "")">@if (Php.Truthy(icon)) {<text><i class="bi @(icon) lead"></i></text>}
+@if (Php.Truthy(area)) {<text><textarea id="@(id)" name="@(name)" class="da-in" @Html.Raw(Php.Truthy(placeholder) ? $" placeholder=\"{Html.Encode(placeholder)}\" " : "") @Html.Raw(Php.Truthy(required) ? "required" : "") @Html.Raw(Model.AttributesHtml())>@(val)</textarea>
+</text>} else {<text><input id="@(id)" name="@(name)" type="@(type)" class="da-in" value="@(val)" @Html.Raw(Php.Truthy(placeholder) ? $" placeholder=\"{Html.Encode(placeholder)}\" " : "") @Html.Raw(Php.Truthy(ltr) ? $" dir=\"ltr\" " : "") @Html.Raw(Php.Truthy(required) ? "required" : "") @Html.Raw(Model.AttributesHtml())></text>}
+@if (Php.Truthy(err)) {<text><i class="bi bi-exclamation-circle-fill trail err-i"></i></text>} else if (Php.Truthy(tick)) {<text><i class="bi bi-check-circle-fill trail ok-i"></i></text>}</div></div>@if (Php.Truthy(err)) {<text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(errors.First(key))</div></text>} else if (Php.Truthy(hint) && !Php.Truthy(tick)) {<text><div class="hint"><i class="bi bi-info-circle"></i><span>@(hint)</span></div></text>}@Model.Slot</div>

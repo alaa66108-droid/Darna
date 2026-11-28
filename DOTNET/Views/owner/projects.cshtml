@@ -1,0 +1,47 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic countText = null;
+    dynamic isNew = null;
+    dynamic pr = null;
+    dynamic all = ViewData["all"];
+    dynamic counts = ViewData["counts"];
+    dynamic @new = ViewData["new"];
+    dynamic projects = ViewData["projects"];
+    dynamic status = ViewData["status"];
+}
+
+@{ ViewData["title"] = Lang.T("مشاريعي"); }
+@{ ViewData["nav"] = "projects"; }
+
+@{
+    dynamic completedView = status == "Completed";
+    dynamic hasAny = Php.Coll((object?)(all)).IsNotEmpty();
+}
+@if (!Php.Truthy(hasAny)) {<text>
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "completedView", completedView }, { "hasAny", hasAny }, { "crumbs", Php.List(Php.List(Lang.T("مشاريعي"))) }, { "title", Lang.T("مشاريعي") }, { "sub", Lang.T("كل مشاريع البناء الخاصة بك في مكان واحد.") } })
+<div class="wrap">@await Html.PartialAsync("~/Views/Shared/_EmptyProjects.cshtml", new ViewDataDictionary(ViewData) { { "completedView", completedView }, { "hasAny", hasAny } })
+<div class="how3">
+  <div class="h"><span class="no"><i class="bi bi-house-add"></i></span><div><b>@(Lang.T("أنشئ المشروع"))</b><span>@(Lang.T("اسم وعنوان وتاريخ بدء، في أقل من دقيقة."))</span></div></div>
+  <div class="h"><span class="no"><i class="bi bi-search"></i></span><div><b>@(Lang.T("اختر المزوّدين"))</b><span>@(Lang.T("ابحث وقارن وأرسل طلب الخدمة لكل مرحلة."))</span></div></div>
+  <div class="h"><span class="no"><i class="bi bi-graph-up-arrow"></i></span><div><b>@(Lang.T("تابع الإنجاز"))</b><span>@(Lang.T("حالة كل خدمة ونسبة إنجازها لحظة بلحظة."))</span></div></div>
+</div></div>
+</text>} else {<text>
+@{
+    countText = Fmt.Count(Php.Coll((object?)(all)).Count(), "project");
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "completedView", completedView }, { "hasAny", hasAny }, { "countText", countText }, { "crumbs", Php.Truthy(completedView) ? Php.List(Php.List(Lang.T("مشاريعي"), Php.Route(Url, "owner.projects")), Php.List(Lang.T("المشاريع السابقة"))) : Php.List(Php.List(Lang.T("مشاريعي"))) }, { "title", Php.Truthy(completedView) ? Lang.T("المشاريع السابقة") : Lang.T("مشاريعي") }, { "sub", countText + Lang.T(" · كل مشاريع البناء الخاصة بك في مكان واحد.") }, { "aside", "<a class=\"btn btn-p btn-lg\" href=\"" + Php.Route(Url, "owner.projects.create") + Lang.T("\"><i class=\"bi bi-plus-lg\"></i>إنشاء مشروع جديد</a>") } })
+<div class="wrap">@if (Php.Truthy(Php.Idx(counts, "Completed"))) {<text><div class="tabs" role="tablist" style="margin-bottom:26px;max-width:420px"><span class="@(Php.Truthy(completedView) ? "" : "on")"><a href="@(Php.Route(Url, "owner.projects"))" style="display:contents">@(Lang.T("الحالية"))<b><bdi>@(Php.Idx(counts, "Active"))</bdi></b></a></span><span class="@(Php.Truthy(completedView) ? "on" : "")"><a href="@(Php.Route(Url, "owner.projects", Php.Map("status", "completed")))" style="display:contents">@(Lang.T("السابقة"))<b><bdi>@(Php.Idx(counts, "Completed"))</bdi></b></a></span></div></text>}
+<div class="pl">@foreach (dynamic p_ in Php.Iter((object?)(projects))) {<text>@{
+    pr = p_.Progress();
+    isNew = @new == p_.ProjectID;
+}<article class="pcard"><div class="cv im-hero"><div class="ov"></div>@if (Php.Truthy(isNew)) {<text><span class="badge wh"><i class="bi bi-stars"></i>@(Lang.T("مشروع جديد"))</span></text>} else if (p_.ProjectStatus == "Completed") {<text><span class="badge wh"><i class="bi bi-patch-check-fill"></i>@(Lang.T("مشروع مكتمل"))</span></text>}<span class="swatch">@(p_.Ref)</span></div>
+  <div class="bd"><h3>@(p_.ProjectName)</h3>
+    <div class="meta"><div class="mr"><i class="bi bi-geo-alt-fill"></i><div>@(p_.Address.Line1)<small>@(p_.Address.Line2)</small></div></div>
+      <div class="mr"><i class="bi bi-calendar-check"></i><div>@(Lang.T("تاريخ البدء"))<small>@(DaDate.Human(p_.StartDate))</small></div></div></div>
+    <div class="pg"><div class="t"><span>@(Lang.T("التقدّم"))</span><b><bdi>@(pr)%</bdi></b></div>@await Html.PartialAsync("~/Views/Shared/Components/_Course.cshtml", new CourseProps { Pct = pr })</div>
+    <div class="chips"><span><i class="bi bi-people"></i>@Html.Raw(Php.PregReplace("/^(\\d+)/", "<bdi>$1</bdi>", Fmt.Count(p_.ProviderCount(), "provider")))</span><span><i class="bi bi-tools"></i>@Html.Raw(Php.PregReplace("/^(\\d+)/", "<bdi>$1</bdi>", Fmt.Count(Php.Coll((object?)(p_.WorkingRequests())).Count(), "service")))</span></div>
+    <div class="pf">@if (Php.Truthy(p_.IsActive())) {<text><a class="btn btn-p btn-sm" href="@(Php.Route(Url, "providers.index", Php.Map("city", p_.Address.City)))"><i class="bi bi-search"></i>@(Lang.T("ابحث عن مزوّد"))</a></text>}<a class="btn btn-o btn-sm" href="@(Php.Route(Url, "owner.projects.show", p_))">@(Lang.T("فتح المشروع"))</a></div>
+  </div></article></text>} </div>
+@if (Php.Truthy(Php.Coll((object?)(projects)).IsEmpty()) && Php.Truthy(completedView)) {<text><p style="color:var(--ink-2);margin-top:20px">@(Lang.T("لا توجد مشاريع سابقة بعد."))</p></text>}
+<div style="height:80px"></div></div>
+</text>}

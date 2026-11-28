@@ -1,0 +1,74 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic a = null;
+    dynamic ast = null;
+    dynamic canCancel = null;
+    dynamic daContact = null;
+    dynamic p = null;
+    dynamic prov = null;
+    dynamic groups = ViewData["groups"];
+    dynamic list = ViewData["list"];
+    dynamic sel = ViewData["sel"];
+    dynamic tab = ViewData["tab"];
+}
+
+@{ ViewData["title"] = Lang.T("المواعيد"); }
+@{ ViewData["nav"] = "appointments"; }
+
+@{
+    dynamic tabs = Lang.Tr(Darana.Controllers.Owner.AppointmentController.TABS);
+    dynamic up = Php.Coll((object?)(Php.Idx(groups, "upcoming"))).Count();
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "tabs", tabs }, { "up", up }, { "crumbs", Php.List(Php.List(Lang.T("المواعيد"))) }, { "title", Lang.T("المواعيد") }, { "aside", "<span class=\"cnt-pill" + (Php.Truthy(up) ? "" : " zero") + "\"><span class=\"n\"><bdi>" + up + "</bdi></span>" + (Php.Truthy(up) ? Lang.T("مواعيد قادمة") : Lang.T("لا توجد مواعيد قادمة")) + "</span>" } })
+@if (Php.Truthy(Php.Coll((object?)(Php.Idx(groups, "all"))).IsEmpty())) {<text>
+<div class="wrap"><div class="es"><img class="deco" src="@(Php.Asset(Url, "img/mark-deco.png"))" style="left:-60px;bottom:-70px;width:300px" alt=""><img class="deco" src="@(Php.Asset(Url, "img/mark-deco.png"))" style="right:-50px;top:-60px;width:230px" alt="">
+  <div class="art"><span class="c"><i class="bi bi-calendar2-check"></i></span><span class="fl" style="left:18px;top:0"><i class="bi bi-clock"></i></span><span class="fl" style="right:22px;top:36px"><i class="bi bi-bell"></i></span><span class="fl" style="left:6px;top:116px"><i class="bi bi-house-door"></i></span><span class="fl" style="right:8px;top:140px"><i class="bi bi-geo-alt"></i></span></div><h2>@(Lang.T("لا توجد مواعيد بعد"))</h2>
+  <p>@(Lang.T("احجز موعد معاينة مع مزوّد من صفحة ملفه ليزور موقع مشروعك قبل إرسال طلب الخدمة."))</p>
+  <div class="btns" data-da-stack><a class="btn btn-p btn-lg" href="@(Php.Route(Url, "providers.index"))"><i class="bi bi-search"></i>@(Lang.T("ابحث عن مزوّد"))</a></div></div><div style="height:80px"></div></div>
+</text>} else {<text>
+<div class="wrap"><div class="row g-4 align-items-start"><div class="@(Php.Truthy(sel) ? "col-5" : "col-12")"><div class="lst"><div class="lst-h"><h3>@(Lang.T("مواعيد المعاينة"))<small>(<bdi>@(Php.Coll((object?)(list)).Count())</bdi>)</small></h3></div>
+  <div class="tabs" role="tablist">@foreach (var (k_, label_) in Php.Each((object?)(tabs))) {<text><span class="@(tab == k_ ? "on" : "")" role="tab"><a href="@(Php.Route(Url, "owner.appointments", Php.Map("tab", k_)))" style="display:contents">@(label_)<b><bdi>@(Php.Coll((object?)(Php.Idx(groups, k_))).Count())</bdi></b></a></span></text>}</div>
+  @{ var __l1 = Php.Iter((object?)(list)).ToList(); }
+@if (__l1.Count > 0) {foreach (var (loop, a_) in Php.Loop(__l1)) {<text><a class="rq@(Php.Truthy(sel) && sel.AppointmentID == a_.AppointmentID ? " on" : "")" role="option" href="@(Php.Route(Url, "owner.appointments", Php.Map("tab", tab, "appointment", a_.AppointmentID)))"><span class="av @(Php.Idx(Php.List("", "av-s", "av-g", "av-a"), loop.Index % 4))">@(a_.Offering.Provider.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(a_.Offering.Provider.FullName)</b>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Appointment(a_.ShownStatus) })</div>
+    <div class="t2">@(Lang.T(a_.Offering.Service.ServiceName)) · @(a_.Project.ProjectName)</div>
+    <div class="t3"><span><i class="bi bi-calendar-event"></i><bdi>@(DaDate.Weekday(a_.AppointmentDate)) @(DaDate.Dm(a_.AppointmentDate))</bdi></span><span><i class="bi bi-clock"></i><bdi>@(DaDate.TimeNum(a_.AppointmentTime))</bdi> @(DaDate.TimeSuffix(a_.AppointmentTime))</span></div></div></a>
+  </text>}} else {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لا توجد مواعيد في هذا التبويب."))</span></div></text>}
+  <div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("تُرتَّب المواعيد القادمة حسب أقربها. اضغط على موعد لعرض تفاصيله."))</span></div></div></div>
+@if (Php.Truthy(sel)) {<text><div class="col-7">
+@{
+    a = sel;
+    p = a.Project;
+    prov = a.Offering.Provider;
+    ast = Status.Appointment(a.ShownStatus);
+    canCancel = Php.Truthy(Php.InArray(a.AppointmentStatus, Php.List("Pending", "Accepted"), true)) && Php.Truthy(a.AppointmentDate.Gt(DateTime.Today));
+}
+<div class="dt"><div class="dt-h"><div><div class="r1"><span class="swatch">@(p.Ref)</span>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = ast })</div>
+  <h2>@(Lang.T("معاينة")) @(Lang.T(a.Offering.Service.ServiceName))</h2><p>@(Lang.T("مع")) <b>@(prov.FullName)</b> @(Lang.T("في")) @(Lang.T(a.Offering.Area.City))</p></div><div class="dtile"><span class="d"><bdi>@(a.AppointmentDate.Day)</bdi></span><div><span class="lb">@(Lang.T("موعد المعاينة"))</span><span class="m">@(DaDate.My(a.AppointmentDate))</span><small>@(DaDate.Weekday(a.AppointmentDate)) · <bdi>@(DaDate.Time(a.AppointmentTime))</bdi> · @(DaDate.Relative(a.AppointmentDate))</small></div></div></div><div class="dt-b"><div class="g2c"><section class="ib"><h4><i class="bi bi-house-door"></i>@(Lang.T("تفاصيل المشروع"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("اسم المشروع"))</div><div class="v">@(p.ProjectName)<span class="ref">@(p.Ref)</span></div></div>
+  <div class="ir"><div class="k">@(Lang.T("عنوان المعاينة"))</div><div class="v">@(p.Address.Line1)<small>@(p.Address.Line2)</small></div></div></section><section class="ib"><h4><i class="bi bi-calendar-event"></i>@(Lang.T("المعاينة"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("الخدمة"))</div><div class="v">@(Lang.T(a.Offering.Service.ServiceName))<small>@(Lang.T(a.Offering.Service.CategoryLabel))</small></div></div>
+  <div class="ir"><div class="k">@(Lang.T("الوصف"))</div><div class="v" style="font-weight:400">@((Php.Truthy(a.Description) ? a.Description : "-"))</div></div>
+  <div class="ir"><div class="k">@(Lang.T("الحالة"))</div><div class="v">@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = ast })</div></div></section></div><div class="own"><span class="av ">@(prov.Initials)</span><div class="who"><b>@(prov.FullName)</b>@{
+    daContact = Contact.Visible(Context, Db, prov.ServiceProviderID);
+}<span>@(Lang.T("مزوّد الخدمة"))@if (Php.Truthy(daContact)) {<text> · <bdi>@(Fmt.Phone(prov.PhoneNumber))</bdi></text>}</span></div>
+  <div class="apt"><em>@(Lang.T("الموعد"))</em>@(DaDate.Weekday(a.AppointmentDate)) @(DaDate.Dm(a.AppointmentDate)) · <bdi>@(DaDate.TimeNum(a.AppointmentTime))</bdi> @(DaDate.TimeSuffix(a.AppointmentTime))</div>
+  <div class="cta">@if (Php.Truthy(daContact)) {<text><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Wa(prov.WhatsappNumber))" target="_blank" rel="noopener" aria-label="@(Lang.T("واتساب"))"><i class="bi bi-whatsapp"></i></a><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Tel(prov.PhoneNumber))" aria-label="@(Lang.T("اتصال"))"><i class="bi bi-telephone"></i></a></text>} else {<text> @await Html.PartialAsync("~/Views/Shared/_ContactLocked.cshtml", new ViewDataDictionary(ViewData) { { "tabs", tabs }, { "up", up }, { "a", a }, { "p", p }, { "prov", prov }, { "ast", ast }, { "canCancel", canCancel }, { "daContact", daContact } })</text>}</div></div></div>
+@if (Php.Truthy(canCancel)) {<text>
+<div class="act"><span class="hint2"><i class="bi bi-bell"></i><span>@(Lang.T("الموعد مؤكّد. يمكنك إلغاؤه قبل يومه."))</span></span>
+  <div class="bt"><button type="button" class="btn rj btn-lg" data-da-open="#cancel-appt"><i class="bi bi-x-circle"></i>@(Lang.T("إلغاء الموعد"))</button>@if (Php.Truthy(Php.InArray(a.AppointmentStatus, Php.List("Pending", "Accepted"), true))) {<text><a class="btn ac btn-lg" href="@(Php.Route(Url, "owner.requests.create", Php.Map("offering", a.ServiceOfferingID, "project", a.ProjectID)))"><i class="bi bi-send"></i>@(Lang.T("أرسل طلب الخدمة"))</a></text>}</div></div>
+</text>} else if (a.ShownStatus == "Completed" && Php.Truthy(p.IsActive())) {<text>
+<div class="dec ok"><span class="ic"><i class="bi bi-check-lg"></i></span><div><b>@(Lang.T("تمّت المعاينة"))</b><span class="s">@(Lang.T("إذا ناسبك المزوّد فأرسل له طلب الخدمة لهذا المشروع."))</span></div>
+  <div class="bt"><a class="btn btn-p" href="@(Php.Route(Url, "owner.requests.create", Php.Map("offering", a.ServiceOfferingID, "project", a.ProjectID)))"><i class="bi bi-send"></i>@(Lang.T("أرسل طلب الخدمة"))</a></div></div>
+</text>}
+</div>
+@{ PushWriter(new StringWriter()); }
+@{ PushWriter(new StringWriter()); }
+  <div class="sumb"><div><span>@(Lang.T("المشروع"))</span><b>@(p.ProjectName)</b></div><div><span>@(Lang.T("الموعد"))</span><b>@(DaDate.Full(a.AppointmentDate)) · <bdi>@(DaDate.Time(a.AppointmentTime))</bdi></b></div></div>
+  <form class="df" method="post" action="@(Php.Route(Url, "owner.appointments.cancel", a))">@Html.AntiForgeryToken()<button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn rj" data-da-busy="@(Lang.T("جارٍ الإلغاء…"))"><i class="bi bi-x-circle"></i> @(Lang.T("تأكيد الإلغاء"))</button></form>
+@{ var __slot2 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "cancel-appt", Title = Lang.T("إلغاء موعد المعاينة؟"), Text = $"{Html.Encode(Lang.T("سيُبلَّغ"))} {Html.Encode(prov.FullName)} {Html.Encode(Lang.T("بإلغاء الموعد، ويمكنك حجز موعد جديد لاحقًا."))}", Tone = "err", Icon = "bi-calendar-x", Width = "600px", Slot = __slot2 })
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }
+</div></text>}
+</div><div style="height:80px"></div></div>
+</text>}

@@ -1,0 +1,194 @@
+/* Darana - real-page fixes + responsive layer. Load LAST. The site is Arabic only (dir=rtl).
+   At ≥ 1280 px nothing in sections 2–5 applies: every page matches its 1440 px prototype.
+   Body classes (set by the layout): da-landing | da-owner | da-provider | da-admin | da-auth
+   Breakpoints: 1279 laptop · 1023 tablet · 767 phone · 479 small phone.
+   !important only where the prototype writes the value inline (style="…").
+   ===================================================================== */
+
+/* =========================== 1. real-page fixes (all widths) =========================== */
+html{-webkit-text-size-adjust:100%}
+img{max-width:100%}
+.frame{min-height:100vh}
+.au{height:auto;min-height:100vh}                                    /* prototype: fixed 900 px / inline min-height */
+.da-auth .au{min-height:100vh !important}
+.hero{min-height:900px;height:auto}
+
+/* landing header pins after scrolling (LP-04): da-ui.js toggles .scrolled + progress + back-to-top */
+.da-landing .hdr.scrolled{position:fixed;top:0;inset-inline:0;border-radius:0;height:76px}
+.da-landing .hdr.scrolled .hdr-in{padding:0 64px}
+.totop{position:fixed;z-index:30;cursor:pointer;border:0}
+.totop[hidden]{display:none}
+
+
+/* burger (hidden on desktop) */
+.da-burger{display:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--white);color:var(--ink);
+  align-items:center;justify-content:center;font-size:22px;cursor:pointer;flex:none;padding:0}
+.da-backdrop{display:none}
+.da-table-scroll{width:100%}
+
+/* user menu (AU-16) as a real pop-over */
+.uchip{cursor:pointer}
+.umenu[hidden]{display:none}
+
+/* ======================= 2. laptop ≤1279px ======================= */
+@media (max-width:1279px){
+  .wrap{width:auto;max-width:1200px;margin-inline:32px}
+  .hdr-in,.da-landing .hdr.scrolled .hdr-in{padding:0 32px}
+  .hdr.island{inset-inline:32px}
+  .hdr-r{gap:24px}
+  .nav a{padding:0 12px}
+  .hero-text,.hero p.lead{max-width:560px}
+  .au-photo{width:460px}
+  .au-main{padding:30px 40px 48px}
+  .au-form{width:auto;max-width:560px}
+  .okw{width:auto;max-width:820px}
+}
+
+/* ===================== 3. tablet ≤1023px: burger + stacked columns ===================== */
+@media (max-width:1023px){
+  .da-burger{display:inline-flex}
+  .hdr,.hdr.island{position:absolute}
+  .hdr-r{gap:12px}
+  .hdr .logo{height:44px}
+  .nav{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(300px,84vw);z-index:80;background:var(--white);
+    flex-direction:column;align-items:stretch;gap:4px;padding:88px 16px 24px;box-shadow:var(--sh2);
+    transform:translateX(-110%);transition:transform .25s ease;overflow-y:auto}
+  .nav a{height:50px;font-size:16px}
+  body.da-nav-open .nav{transform:none}
+  body.da-nav-open .da-backdrop{display:block;position:fixed;inset:0;background:rgba(45,41,38,.5);z-index:70}
+  body.da-nav-open{overflow:hidden}
+  .hdr-l{gap:8px}
+  .hdr-l .btn-sm{padding:0 12px}
+  .uchip .un{display:none}
+  .lang{padding:0 8px}
+
+  /* every Bootstrap column of the prototypes stacks (col-7 / col-5, col-6 …) */
+  .frame .row>[class*="col-"]{flex:0 0 100%;max-width:100%}
+
+  /* landing */
+  .hero{min-height:0;padding-bottom:60px}
+  .hero-photo,.hero-ov{position:absolute}
+  .hero-in{position:relative;padding-top:130px}
+  .fcard{display:none}
+  .search{grid-template-columns:1fr 1fr}
+  .sf+.sf{border-inline-start:0;margin-block:0}
+  .search .btn{grid-column:1/-1;width:100%;margin:8px 0 0}
+  .dd{width:min(420px,calc(100vw - 64px))}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .bento{grid-template-columns:repeat(2,1fr)}
+  .bento>*{grid-column:auto !important;grid-row:auto !important}
+  .how-photo{height:auto;min-height:420px}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .phases{grid-template-columns:repeat(2,1fr)}
+  .credit{grid-template-columns:1fr 1fr}
+  .cta{height:auto;padding:60px 0}
+  .cta .in{width:auto}
+  .modal{width:calc(100vw - 32px)}
+
+  /* homeowner / provider apps */
+  .app-body{padding-top:96px}
+  .ptitle h1{font-size:34px}
+  .ptitle.flex{flex-direction:column;align-items:flex-start;gap:16px}
+  .g2,.g2c{grid-template-columns:1fr}
+  .okc{grid-template-columns:1fr}
+  .nx{grid-template-columns:1fr}
+  .pl{grid-template-columns:repeat(2,1fr)}
+  .how3,.tips3{grid-template-columns:1fr}
+  .ph2{height:auto;min-height:360px}
+  .act .hint2,.dec span.s{max-width:none;width:auto}
+  .rv-r{grid-template-columns:120px 1fr auto}
+
+  /* auth */
+  .au-photo{display:none}
+  .au-main{padding:24px 20px 40px}
+  .au-form{padding-top:28px}
+
+  .da-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--r)}
+  .da-table-scroll>table{min-width:760px}
+}
+
+/* ============================ 4. phone ≤767px ============================ */
+@media (max-width:767px){
+  .wrap{margin-inline:16px}
+  .hdr-in,.da-landing .hdr.scrolled .hdr-in{padding:0 16px}
+  .hdr.island{inset-inline:12px;top:12px}
+  .hdr-l .btn-g{display:none}
+  .lang span,.lang{font-size:13px}
+  .btn-lg{height:54px;padding:0 22px;font-size:16px}
+
+  .hero h1{font-size:40px;line-height:1.35}
+  .hero p.lead{font-size:16px}
+  .hero-cta{flex-direction:column;align-items:stretch}
+  .search{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr;gap:12px}
+  .bento{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr}
+  .phases{grid-template-columns:1fr 1fr}
+  .sr{grid-template-columns:44px 1fr;row-gap:6px}
+  .credit{grid-template-columns:1fr}
+  .modal-b{grid-template-columns:1fr}
+
+  .ptitle{padding:24px 0 22px}
+  .ptitle h1{font-size:28px}
+  .pl{grid-template-columns:1fr}
+  .okc .meta{grid-template-columns:1fr}
+  .rv-r{grid-template-columns:1fr;row-gap:4px}
+  .stepper{flex-wrap:wrap;gap:10px}
+  .stepper .sl{display:none}
+  .wz-f{flex-direction:column-reverse;gap:10px}
+  .wz-f .btn{width:100%}
+  .dlg{width:calc(100vw - 24px)}
+  .dlg .df{flex-direction:column-reverse}
+  .dlg .df .btn{width:100%}
+  .tst{inset-inline:12px;bottom:12px;width:auto}
+  .cal{width:min(400px,calc(100vw - 32px))}
+  .umenu{width:calc(100vw - 24px)}
+
+  .au-form h1{font-size:30px}
+  .au-form .g2,.au-form .row>*{grid-template-columns:1fr}
+  [data-da-stack]{display:flex !important;flex-direction:column !important;gap:12px !important}
+  [data-da-full]{width:100% !important;max-width:100% !important}
+}
+
+/* ========================== 5. small phone ≤479px ========================== */
+@media (max-width:479px){
+  .hero h1{font-size:34px}
+  .stats{grid-template-columns:1fr}
+  .phases{grid-template-columns:1fr}
+  .hdr-l .btn-p.btn-sm{padding:0 10px;font-size:13px}
+  .ptitle h1{font-size:25px}
+}
+
+/* ===== 6. real-page additions (found in the cloned screens at 820 / 390 px) - layout only, nothing at ≥ 1024 px ===== */
+@media (min-width:1024px) and (max-width:1279px){
+  .nav a,.hdr.island .nav a{white-space:nowrap;padding:0 9px}
+  .hdr-r{gap:14px}
+  .hdr-l{gap:8px}
+  .hdr-r>a{flex:none}
+  .da-landing .hdr .nav a{padding:0 7px}
+  .uchip .un{white-space:nowrap}
+  .da-admin .uchip .un{display:none}          /* 7 admin nav items: the chip shows initials only, as below 1024 px */
+}
+@media (max-width:1023px){
+  .rq .t3{flex-wrap:wrap;row-gap:8px}
+  .dec{flex-wrap:wrap}
+  .dec .bt{margin-inline-start:0}
+  .hero-text{width:auto}
+  .hero-in{top:0}                 /* prototype top:170px on an absolutely placed block; here it is in the flow */
+  .hero{padding-bottom:110px}     /* room for the search card that overlaps the hero by 64 px */
+}
+@media (max-width:767px){
+  .sh{flex-direction:column;align-items:flex-start;gap:16px;margin-bottom:32px}
+  .hero p.lead{max-width:100%}
+  .dt-h{flex-direction:column;gap:16px;padding:22px 18px}
+  .dtile{align-self:stretch}
+  .dt .act{flex-direction:column;align-items:stretch;gap:14px;padding:18px}
+  .dt .act .bt{flex-direction:column-reverse}
+  .dt .act .btn{width:100%}
+  .dec .bt,.dec .bt .btn{width:100%}
+  .own{flex-wrap:wrap}
+  .own .apt{padding-inline-start:0;border-inline-start:0;flex:1 1 100%}
+  .d-top{flex-direction:column}
+  .lst-h{flex-wrap:wrap;gap:10px}
+  .tabs{overflow-x:auto}
+}

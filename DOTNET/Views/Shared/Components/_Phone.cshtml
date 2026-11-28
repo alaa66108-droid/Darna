@@ -1,0 +1,17 @@
+@model Darana.ViewModels.Components.PhoneProps
+@{
+    dynamic name = Model.Name;
+    dynamic label = Model.Label;
+    dynamic value = Model.Value;
+    dynamic whatsapp = Model.Whatsapp;
+    dynamic hint = Model.Hint;
+    dynamic required = Model.Required;
+    var errors = ViewErrorBag.From(ViewContext);
+}
+
+@{
+    dynamic err = errors.Has(name);
+    dynamic val = OldInput.Old(ViewContext, name, value);
+    dynamic tick = !Php.Truthy(err) && Php.Truthy(errors.Any()) && Php.Truthy(Php.Filled(val));
+}
+<div class="fld"><label for="@(name)">@(label)@if (Php.Truthy(required)) {<text><em>*</em></text>}</label><div class="inpw"><div class="inp@(Php.Truthy(err) ? " err" : "")">@if (Php.Truthy(whatsapp)) {<text><i class="bi bi-whatsapp lead"></i></text>} else {<text><span class="pfx"><bdi>+966</bdi><i class="bi bi-chevron-down"></i></span></text>}<input id="@(name)" name="@(name)" type="tel" class="da-in" inputmode="numeric" dir="ltr" maxlength="11" data-da-phone pattern="^5[0-9] ?[0-9]{3} ?[0-9]{4}$" placeholder="5X XXX XXXX" value="@(Fmt.PhoneInput(val))" @Html.Raw(Php.Truthy(required) ? "required" : "") @Html.Raw(Model.AttributesHtml())>@if (Php.Truthy(err)) {<text><i class="bi bi-exclamation-circle-fill trail err-i"></i></text>} else if (Php.Truthy(tick)) {<text><i class="bi bi-check-circle-fill trail ok-i"></i></text>}</div></div>@if (Php.Truthy(err)) {<text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(errors.First(name))</div></text>} else if (Php.Truthy(hint) && !Php.Truthy(tick)) {<text><div class="hint"><i class="bi bi-info-circle"></i><span>@(hint)</span></div></text>}</div>

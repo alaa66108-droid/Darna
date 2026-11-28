@@ -1,0 +1,65 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic addr = ViewData["addr"];
+    dynamic addresses = ViewData["addresses"];
+    dynamic d = ViewData["d"];
+    dynamic @new = ViewData["new"];
+    dynamic owner = ViewData["owner"];
+    dynamic step = ViewData["step"];
+}
+
+@{ ViewData["title"] = Lang.T("إنشاء مشروع جديد"); }
+@{ ViewData["nav"] = "projects"; }
+
+@{
+    dynamic name = OldInput.Old(ViewContext, "projectName", Php.Idx(d, "projectName") ?? "");
+    dynamic date = OldInput.Old(ViewContext, "startDate", Php.Idx(d, "startDate") ?? "");
+    dynamic failed = Php.Session(ViewContext, "save_failed");
+    Func<dynamic, dynamic> stepLink = (n_) => Php.Idx(Php.Map(1, Php.Route(Url, "owner.projects.create"), 2, Php.Route(Url, "owner.projects.create.address"), 3, Php.Route(Url, "owner.projects.create.review")), n_);
+    dynamic steps = Php.Map(1, Php.List(Lang.T("تفاصيل المشروع"), Lang.T("الاسم وتاريخ البدء")), 2, Php.List(Lang.T("العنوان"), Lang.T("موقع البناء")), 3, Php.List(Lang.T("المراجعة"), Lang.T("التأكيد والإنشاء")));
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "name", name }, { "date", date }, { "failed", failed }, { "stepLink", stepLink }, { "steps", steps }, { "crumbs", Php.List(Php.List(Lang.T("مشاريعي"), Php.Route(Url, "owner.projects")), Php.List(Lang.T("إنشاء مشروع جديد"))) }, { "title", Lang.T("إنشاء مشروع جديد") }, { "sub", Lang.T("ابدأ بملف واحد لبيتك، ثم أضف إليه المزوّدين المناسبين لكل مرحلة.") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-7"><div class="wz"><div class="stepper" aria-label="@(Lang.T("خطوات إنشاء المشروع"))">@foreach (var (n_, __v1) in Php.Each((object?)(steps))) { dynamic b_ = Php.At(__v1, 0); dynamic s_ = Php.At(__v1, 1);<text>@if (n_ > 1) {<text><span class="sl@(n_ <= step ? " done" : "")"></span></text>} @if (n_ < step) {<text><a class="st done" href="@(stepLink(n_))"><span class="n"><i class="bi bi-check-lg"></i></span><div><b>@(b_)</b><small>@(s_)</small></div></a></text>} else {<text><div class="st @(n_ == step ? "on" : "")"><span class="n">@(n_)</span><div><b>@(b_)</b><small>@(s_)</small></div></div></text>} </text>}</div>
+@if (step == 1) {<text>
+<form method="post" action="@(Php.Route(Url, "owner.projects.create.details"))" data-da-guard="#cancel-dialog">@Html.AntiForgeryToken()
+@if (Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("لا يمكن المتابعة بعد"))</b>@(Lang.T("صحّح الحقلين المحدّدين بالأحمر ثم اضغط «التالي»."))</div></div><div style="height:26px"></div></text>}
+<h3>@(Lang.T("تفاصيل المشروع"))</h3><p class="s2">@(Lang.T("ابدأ باسم واضح وتاريخ تقريبي لبدء التنفيذ. يمكنك تعديلهما لاحقًا."))</p>@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "projectName", Label = Lang.T("اسم المشروع"), Icon = "bi-house-door", Value = Php.Idx(d, "projectName") ?? "", Placeholder = Lang.T("مثال: فيلا الفناتير"), Hint = Lang.T("اختر اسمًا يميّز مشروعك عن غيره، ويمكنك تغييره لاحقًا."), Attributes = Php.Map("minlength", "3", "maxlength", "80", "data-da-preview", "name", "autofocus", !Php.Truthy(errors.Any())) })@await Html.PartialAsync("~/Views/Shared/Components/_Date.cshtml", new DateProps { Name = "startDate", Label = Lang.T("تاريخ البدء"), Value = Php.Idx(d, "startDate") ?? "", Min = DateTime.Now.ToDateString(), Placeholder = Lang.T("اختر تاريخ البدء"), Weekday = true, Preview = "date", Hint = Lang.T("التاريخ المتوقع لبدء أول مرحلة في البناء.") })<div class="wz-f"><a class="btn btn-g" href="@(Php.Route(Url, "owner.projects.create.cancel"))" data-da-leave>@(Lang.T("إلغاء"))</a><button type="submit" class="btn btn-p">@(Lang.T("التالي: العنوان")) <i class="bi bi-arrow-left"></i></button></div>
+</form>
+</text>} else if (step == 2 && Php.Truthy(@new)) {<text>
+<form method="post" action="@(Php.Route(Url, "owner.projects.create.address.new"))">@Html.AntiForgeryToken()
+@if (Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("بعض بيانات العنوان تحتاج تصحيحًا"))</b>@(Lang.T("تحقّق من الشارع والرمز البريدي ثم احفظ العنوان."))</div></div><div style="height:26px"></div></text>}
+<h3>@(Lang.T("إضافة عنوان جديد"))</h3><p class="s2">@(Lang.T("أدخل بيانات العنوان كما هي في العنوان الوطني."))</p>@await Html.PartialAsync("~/Views/Shared/_AddressFields.cshtml", new ViewDataDictionary(ViewData) { { "name", name }, { "date", date }, { "failed", failed }, { "stepLink", stepLink }, { "steps", steps }, { "a", Php.List() }, { "p", "na-" } })<div class="wz-f">@if (Php.Truthy(Php.Coll((object?)(addresses)).IsNotEmpty())) {<text><a class="btn btn-g" href="@(Php.Route(Url, "owner.projects.create.address"))"><i class="bi bi-arrow-right"></i> @(Lang.T("العودة للعناوين المحفوظة"))</a></text>} else {<text><a class="btn btn-g" href="@(Php.Route(Url, "owner.projects.create"))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a></text>}<button type="submit" class="btn btn-p"><i class="bi bi-check2"></i> @(Lang.T("حفظ واستخدام هذا العنوان"))</button></div>
+</form>
+</text>} else if (step == 2) {<text>
+<form method="post" action="@(Php.Route(Url, "owner.projects.create.address.store"))">@Html.AntiForgeryToken()
+@if (errors.Has("addressID")) { dynamic message = errors.First("addressID"); <text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("لا يمكن المتابعة بعد"))</b>@(message)</div></div><div style="height:26px"></div></text>}
+<h3>@(Lang.T("عنوان المشروع"))</h3><p class="s2">@(Lang.T("اختر الموقع الذي سيُنفَّذ فيه المشروع من عناوينك المحفوظة، أو أضف عنوانًا جديدًا."))</p><div role="radiogroup" aria-label="@(Lang.T("عنوان المشروع"))">@foreach (var (loop, a_) in Php.Loop((object?)(addresses))) {<text><label class="addr"><input type="radio" class="da-hide" name="addressID" value="@(a_.AddressID)" data-preview-key="addr" data-line1="@(a_.Line1)" data-line2="@(a_.Line2)" @Html.Raw(Php.Int(OldInput.Old(ViewContext, "addressID", Php.Idx(d, "addressID") ?? (Php.Truthy(loop.First) ? a_.AddressID : 0))) == a_.AddressID ? "checked" : "") required><span class="rd"><i class="bi bi-check-lg"></i></span><span class="ic"><i class="bi bi-geo-alt-fill"></i></span><div><b>@(a_.Line1)</b><span class="l">@(a_.Line2)</span></div></label></text>}</div><a class="addr add" href="@(Php.Route(Url, "owner.projects.create.address", Php.Map("new", 1)))"><span class="ic"><i class="bi bi-plus-lg"></i></span><div><b>@(Lang.T("إضافة عنوان جديد"))</b><span class="l">@(Lang.T("أدخل الشارع والحي والمدينة والمنطقة والرمز البريدي."))</span></div></a>@if (errors.Has("addressID")) { dynamic message = errors.First("addressID"); <text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(message)</div></text>}<div class="wz-f"><a class="btn btn-g" href="@(Php.Route(Url, "owner.projects.create"))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a><button type="submit" class="btn btn-p">@(Lang.T("التالي: المراجعة")) <i class="bi bi-arrow-left"></i></button></div>
+</form>
+</text>} else {<text>
+<form method="post" action="@(Php.Route(Url, "owner.projects.store"))" data-da-saving>@Html.AntiForgeryToken()
+@if (Php.Truthy(failed)) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر إنشاء المشروع"))</b>@(Lang.T("حدثت مشكلة أثناء الاتصال بالخادم ولم يُحفظ المشروع. بياناتك ما زالت محفوظة في النموذج، حاول مرة أخرى."))</div><span class="act"><button type="submit" class="btn btn-sm red"><i class="bi bi-arrow-repeat"></i>@(Lang.T("إعادة المحاولة"))</button></span></div><div style="height:26px"></div></text>}
+<h3>@(Lang.T("مراجعة وتأكيد"))</h3><p class="s2">@(Lang.T("تأكّد من صحة البيانات قبل إنشاء المشروع."))</p><div class="rv" data-da-dim><div class="rv-h"><b>@(Lang.T("ملخّص المشروع الجديد"))</b><span class="badge br">@(Lang.T("مسوّدة"))</span></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-house-door"></i>@(Lang.T("اسم المشروع"))</span><span class="v">@(Php.Idx(d, "projectName"))</span><a class="ed" href="@(Php.Route(Url, "owner.projects.create"))"><i class="bi bi-pencil"></i>@(Lang.T("تعديل"))</a></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-geo-alt-fill"></i>@(Lang.T("العنوان"))</span><span class="v">@(addr.Line1)<small>@(addr.Line2)</small></span><a class="ed" href="@(Php.Route(Url, "owner.projects.create.address"))"><i class="bi bi-pencil"></i>@(Lang.T("تعديل"))</a></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-calendar-check"></i>@(Lang.T("تاريخ البدء"))</span><span class="v">@(DaDate.Human(Php.Idx(d, "startDate")))<small>@(DaDate.Weekday(Php.Idx(d, "startDate")))</small></span><a class="ed" href="@(Php.Route(Url, "owner.projects.create"))"><i class="bi bi-pencil"></i>@(Lang.T("تعديل"))</a></div>
+  <div class="rv-r"><span class="k"><i class="bi bi-person-fill"></i>@(Lang.T("مالك المشروع"))</span><span class="v">@(owner.FullName)</span><span></span></div>
+</div><div class="note" data-da-idle><i class="bi bi-info-circle-fill"></i><span>@(Lang.T("سيُنشأ المشروع بدون مزوّدين، ويمكنك إضافتهم لاحقًا بعد البحث وإرسال طلبات الخدمة."))</span></div><div class="note" data-da-busy-note hidden><i class="bi bi-hourglass-split"></i><div style="flex:1"><span>@(Lang.T("جارٍ حفظ مشروعك، يرجى عدم إغلاق الصفحة…"))</span><div class="prg"><i></i></div></div></div><div class="wz-f"><a class="btn btn-g" href="@(Php.Route(Url, "owner.projects.create.address"))" data-da-back><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a>@if (Php.Truthy(failed)) {<text><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ إنشاء المشروع…"))"><i class="bi bi-arrow-repeat"></i> @(Lang.T("إعادة المحاولة"))</button></text>} else {<text><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ إنشاء المشروع…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("تأكيد وإنشاء المشروع"))</button></text>}</div>
+</form>
+</text>}
+</div></div><div class="col-5"><div class="pvl"><i class="bi bi-eye"></i>@(Lang.T("معاينة بطاقة المشروع"))</div>
+<div class="pcard"><div class="cv im-hero"><div class="ov"></div><span class="badge wh">@(Lang.T("مسوّدة"))</span><span class="swatch lt">@(Lang.T("رقم المرجع يُنشأ بعد التأكيد"))</span></div>
+  <div class="bd"><h3 class="@(Php.Truthy(name) ? "" : "pht")" data-da-show="name" data-empty="@(Lang.T("اسم مشروعك"))">@((Php.Truthy(name) ? name : Lang.T("اسم مشروعك")))</h3>
+    <div class="meta"><div class="mr" data-da-swap="addr"><i class="bi bi-geo-alt-fill"></i><span class="pht" @Html.Raw(Php.Truthy(addr) ? $" hidden " : "")>@(Lang.T("سيظهر العنوان هنا بعد اختياره"))</span><div data-filled @Html.Raw(!(Php.Truthy(addr)) ? $" hidden " : "")><span data-da-show="addr-1">@(addr?.Line1)</span><small data-da-show="addr-2">@(addr?.Line2)</small></div></div><div class="mr" data-da-swap="date"><i class="bi bi-calendar-check"></i><span class="pht" @Html.Raw(Php.Truthy(date) ? $" hidden " : "")>@(Lang.T("تاريخ البدء لم يُحدّد بعد"))</span><div data-filled @Html.Raw(!(Php.Truthy(date)) ? $" hidden " : "")>@(Lang.T("تاريخ البدء"))<small data-da-show="date">@(Php.Truthy(date) ? DaDate.Human(date) : "")</small></div></div><div class="mr"><i class="bi bi-person-fill"></i><div>@(Lang.T("مالك المشروع"))<small>@(owner.FullName)</small></div></div></div>
+    <div class="pg"><div class="t"><span>@(Lang.T("التقدّم"))</span><b><bdi>0%</bdi></b></div><div class="course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="chips"><span><i class="bi bi-people"></i><bdi>0</bdi> @(Lang.T("مزوّدين"))</span><span><i class="bi bi-tools"></i><bdi>0</bdi> @(Lang.T("خدمات"))</span></div>
+  </div></div><div class="tips"><h4>@(Lang.T("ماذا بعد إنشاء المشروع؟"))</h4><ul>
+  <li><span class="no">1</span>@(Lang.T("تصفّح المزوّدين المعتمدين وقارن بينهم لكل مرحلة."))</li>
+  <li><span class="no">2</span>@(Lang.T("احجز موعد معاينة وأرسل طلب الخدمة للمزوّد."))</li>
+  <li><span class="no">3</span>@(Lang.T("تابع نسبة إنجاز كل خدمة من لوحة المشروع."))</li></ul></div></div></div></div>
+@{ PushWriter(new StringWriter()); }
+@{ PushWriter(new StringWriter()); }
+  <div class="df"><a class="btn btn-g" href="@(Php.Route(Url, "owner.projects.create.cancel"))" data-da-leave-go>@(Lang.T("تجاهل والخروج"))</a><button type="button" class="btn btn-p" data-da-close>@(Lang.T("متابعة التعبئة"))</button></div>
+@{ var __slot2 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "cancel-dialog", Title = Lang.T("تجاهل المشروع الجديد؟"), Text = Lang.T("لم يتم إنشاء المشروع بعد. إذا خرجت الآن فستفقد البيانات التي أدخلتها."), Slot = __slot2 })
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }

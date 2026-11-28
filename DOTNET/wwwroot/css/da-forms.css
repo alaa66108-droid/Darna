@@ -1,0 +1,141 @@
+/* Darana - real form controls inside the prototype's drawn controls. Load AFTER the page's shell stylesheet
+   (da-landing / da-owner / da-provider / da-auth). The site is Arabic only (dir=rtl); logical properties
+   (inline-start / inline-end) are used so the rules follow the page direction.
+
+   Markup (Blade) - the prototype's <span class="pht">/<span class="v"> becomes the real input:
+     text      <div class="fld"><label for="projectName">اسم المشروع<em>*</em></label>
+                 <div class="inpw"><div class="inp @error('projectName') err @enderror">
+                   <i class="bi bi-house-door lead"></i>
+                   <input id="projectName" name="projectName" class="da-in" value="{{ old('projectName') }}" placeholder="مثال: فيلا الفناتير" required maxlength="80">
+                   @error('projectName')<i class="bi bi-exclamation-circle-fill trail err-i"></i>@enderror
+                 </div></div>
+                 @error('projectName')<div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>{{ $message }}</div>@enderror
+               </div>
+     phone     <div class="inp"><span class="pfx"><bdi>+966</bdi><i class="bi bi-chevron-down"></i></span><input class="da-in" name="phoneNumber" data-da-phone dir="ltr" …></div>
+     password  <div class="inp"><i class="bi bi-lock lead"></i><input type="password" class="da-in" …><button type="button" class="da-eye" data-da-eye><i class="bi bi-eye-slash trail"></i></button></div>
+               + <div class="pwm" data-da-meter-for="password"><div class="bars"><i></i><i></i><i></i><i></i></div><span></span></div>
+     select    <div class="inpw" data-da-select> <div class="inp">…<span class="v"></span><i class="bi bi-chevron-down trail"></i></div>
+                 <select name="city" class="da-hide" required>…</select> </div>          → JS draws the prototype's .opts list
+     date      <div class="inpw" data-da-date data-min="{{ today }}"> <div class="inp">…<span class="v"></span><i class="bi bi-chevron-down trail"></i></div>
+                 <input type="hidden" name="startDate" value="2026-09-01"> </div>          → JS draws the prototype's .cal
+     address   <label class="addr"><input type="radio" class="da-hide" name="addressID" value="1"><span class="rd"><i class="bi bi-check-lg"></i></span> …</label>
+     checkbox  <label class="ckb"><input type="checkbox" class="da-hide" name="terms" value="1"><span class="bx"><i class="bi bi-check-lg"></i></span><span>أوافق على …</span></label>
+     upload    <label class="dz" data-da-drop> … <input type="file" class="da-hide" name="portfolio[]" multiple accept=".pdf,.jpg,.jpeg,.png"></label> + <div data-da-files></div>
+     stars     <div class="da-stars"> 5 radios (5…1) + labels with <i class="bi bi-star-fill"></i> </div>
+   ===================================================================== */
+
+/* ---------- visually hidden real control (still focusable and submitted) ---------- */
+.da-hide{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+[hidden]{display:none !important}
+
+/* ---------- text input inside .inp (takes the place of .pht / .v) ---------- */
+.inp .da-in{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;padding:0;font:inherit;color:var(--ink)}
+.inp .da-in::placeholder{color:var(--ink-2);font-weight:300;opacity:1}
+.inp:focus-within{border:1.5px solid var(--brown);box-shadow:0 0 0 4px var(--brown-t);padding:0 17.5px}      /* = .inp.focus */
+.inp.err:focus-within{border-color:var(--red);box-shadow:0 0 0 4px var(--red-t)}
+.inp input[type=date].da-in::-webkit-calendar-picker-indicator{opacity:.6}
+.inp .da-in[dir=ltr]{text-align:right}                         /* phone / e-mail typed left-to-right, aligned like the Arabic fields */
+textarea.da-in{resize:vertical;padding:14px 0;line-height:1.8}
+.inp.area{height:auto;align-items:flex-start;min-height:120px}
+.inp.area .lead{margin-top:18px}
+.da-eye{border:0;background:none;padding:0;margin-inline-start:auto;cursor:pointer;display:flex;color:var(--ink-2)}
+.da-eye .trail{margin:0}
+
+/* ---------- custom select (prototype .opts) and calendar (.cal) ---------- */
+[data-da-select] .inp,[data-da-date] .inp{cursor:pointer;user-select:none}
+[data-da-select] .inp .v:empty::before,[data-da-date] .inp .v:empty::before{content:attr(data-placeholder);color:var(--ink-2);font-weight:300}
+[data-da-select].open .inp,[data-da-date].open .inp{border:1.5px solid var(--brown);box-shadow:0 0 0 4px var(--brown-t);padding:0 17.5px}
+.opts{max-height:300px;overflow-y:auto}
+.opts div{cursor:pointer}
+.opts div:hover,.opts div.kb{background:var(--sand-lt)}
+.opts div.on:hover{background:var(--brown-t)}
+.cal-h .nv{cursor:pointer;background:var(--white)}
+.cal-g span{cursor:pointer}
+.cal-g span.dis{color:#C9C0B9;cursor:not-allowed;text-decoration:line-through;text-decoration-color:rgba(119,110,104,.35)}
+.cal-g span:not(.dis):not(.sel):hover{background:var(--sand-lt)}
+.cal-g span.today{box-shadow:inset 0 0 0 1.5px var(--sand)}
+
+/* ---------- saved-address radio cards (UC1-06) ---------- */
+label.addr{cursor:pointer;position:relative}
+.addr:has(input:checked){border-color:var(--brown);background:var(--sand-lt);box-shadow:0 0 0 4px var(--brown-t)}   /* = .addr.on */
+.addr:has(input:checked) .rd{background:var(--brown);border-color:var(--brown)}
+.addr:has(input:checked) .ic{background:var(--white)}
+.addr .rd i{visibility:hidden}
+.addr:has(input:checked) .rd i,.addr.on .rd i{visibility:visible}
+.addr:has(input:focus-visible){outline:2px solid var(--brown);outline-offset:3px}
+
+/* ---------- account-type cards (AU-06) - same idea: <label class="… on-able"><input type=radio class="da-hide"> ---------- */
+label[data-da-card]{cursor:pointer;position:relative}
+
+/* ---------- terms check box (AU-07) ---------- */
+label.ckb{cursor:pointer;position:relative}
+.ckb .bx i{visibility:hidden}
+.ckb:has(input:checked) .bx{background:var(--brown);border-color:var(--brown)}       /* = .bx.on */
+.ckb:has(input:checked) .bx i{visibility:visible}
+.ckb:has(input:focus-visible) .bx{outline:2px solid var(--brown);outline-offset:2px}
+
+/* ---------- upload drop zone (AU-12…14) ---------- */
+label.dz{display:block;cursor:pointer;position:relative;transition:background .15s}
+.dz.drag{background:var(--sand-lt);border-color:var(--brown)}
+.fl .x{cursor:pointer;border:0;background:none;padding:0}
+
+/* ---------- star rating (rate a provider: quality / time / cost) - radios 5…1 shown 1…5 ---------- */
+.da-stars{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end;gap:6px}
+.da-stars label{cursor:pointer;font-size:26px;color:var(--line);line-height:1}
+.da-stars input:checked~label,.da-stars label:hover,.da-stars label:hover~label{color:var(--amber)}
+.da-stars input:focus-visible+label{outline:2px solid var(--brown);outline-offset:2px;border-radius:4px}
+.da-stars.err label{color:rgba(180,84,77,.35)}
+
+/* ---------- landing search fields (.sf) as real controls ---------- */
+.sf[data-da-select]{cursor:pointer}
+.sf[data-da-select] b:empty::before{content:attr(data-placeholder);color:var(--ink-2);font-weight:400}
+.dd-s .da-in{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:0;font:inherit;color:var(--ink)}   /* search box drawn by da-ui.js in the .dd list (LP-02) */
+
+/* ---------- buttons that are real <button>s ---------- */
+button.btn{cursor:pointer;font-family:var(--f)}
+button.btn[disabled],a.btn.dis{opacity:.5;cursor:not-allowed;pointer-events:none}
+.btn .spn{animation:da-spin 1s linear infinite}
+@keyframes da-spin{to{transform:rotate(360deg)}}
+form.inline{display:inline}
+
+/* ---------- dialogs and toasts are page-level in the real app (prototype: positioned inside the artboard) ---------- */
+.scrim{position:fixed;inset:0;z-index:60}
+.dlg{position:fixed;top:50%;inset-inline-start:50%;transform:translate(-50%,-50%);z-index:61;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow-y:auto}
+.dlg{transform:translate(50%,-50%)}                       /* RTL: inset-inline-start = right */
+.tst{position:fixed;z-index:70;bottom:28px;inset-inline-start:28px;top:auto}
+.tst .x{cursor:pointer;border:0;background:none}
+.tst.hide{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none}
+
+/* ---------- pagination in the prototype's chip style ---------- */
+.da-pager{display:flex;gap:6px;justify-content:center;margin:28px 0 0;flex-wrap:wrap}
+.da-pager a,.da-pager span{min-width:40px;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font:500 14px/1 var(--f);color:var(--ink);background:var(--white)}
+.da-pager .on{background:var(--brown);border-color:var(--brown);color:#fff}
+.da-pager .off{opacity:.45}
+
+/* ---------- admin tables (no prototype - built from the prototype's tokens) ---------- */
+.da-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--white);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font:400 15px/1.6 var(--f)}
+.da-table th{background:var(--sand-lt);color:var(--ink-2);font:500 13.5px/1.4 var(--f);text-align:start;padding:14px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+.da-table td{padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:middle}
+.da-table tr:last-child td{border-bottom:0}
+.da-table td .btn{height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+
+/* ---------- account-type cards (AU-06, landing modal): <label class="opt"><input type="radio" class="da-hide" name="type" value="owner"> <span class="tk">…</span><span class="rd"></span> … ---------- */
+label.opt{cursor:pointer}
+.opt:has(input:checked){border-color:var(--brown);background:var(--sand-lt);box-shadow:0 0 0 4px var(--brown-t)}   /* = .opt.on */
+.opt:has(input:checked) .oi{background:var(--brown);color:#fff}
+.opt .tk,.opt .tick{display:none}
+.opt:has(input:checked) .tk,.opt:has(input:checked) .tick{display:block}
+.opt:has(input:checked) .rd,.opt:has(input:checked) .rad{display:none}
+.opt:has(input:focus-visible){outline:2px solid var(--brown);outline-offset:3px}
+
+/* ---------- user menu (AU-16) opens under the user chip in the header ---------- */
+.hdr-l{position:relative}
+.hdr-l .umenu{top:calc(100% + 14px);right:auto}
+.hdr-l .umenu{left:0}
+.umenu .mi{width:100%;border:0;background:none;cursor:pointer;font-family:var(--f);text-align:start}
+
+/* ---------- provider sort menu (UC2-03) ---------- */
+.sortb{cursor:pointer;background:var(--white);font-family:var(--f)}
+.sortm a{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 12px;border-radius:12px;font:400 15px/1 var(--f)}
+.sortm a.on{background:var(--brown-t);color:var(--brown-dk);font-weight:600}
+.sortm a:hover{background:var(--sand-lt)}

@@ -1,0 +1,28 @@
+@{
+    dynamic r = ViewData["r"];
+    dynamic sel = ViewData["sel"];
+}
+
+@{
+    dynamic prov = r.Offering.Provider;
+    dynamic st = Status.Request(r.State, "owner", r);
+    dynamic canDate = Php.Truthy(Php.InArray(r.ServiceStatus, Php.List("Pending", "Accepted"), true)) && Php.Truthy(r.Project.IsActive());
+    dynamic canRemove = Php.InArray(r.ServiceStatus, Php.List("Accepted", "In Progress"), true);
+    dynamic canWithdraw = r.ServiceStatus == "Pending" && Php.Truthy(r.Project.IsActive());
+}
+<div class="rq@((sel ?? null) == r.ServiceRequestID ? " on" : "")" id="sr-@(r.ServiceRequestID)"><span class="av @(Php.Idx(Php.List("", "av-s", "av-g", "av-a"), r.ServiceRequestID % 4))">@(prov.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(Lang.T(r.Offering.Service.ServiceName))</b>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = st })</div>
+    <div class="t2">@(prov.FullName) · @(r.Project.ProjectName)</div>
+    <div class="t3"><span><i class="bi bi-geo-alt-fill"></i>@(Lang.T(r.Offering.Area.City))</span><span><i class="bi bi-calendar-event"></i>@(Lang.T("يبدأ")) <bdi>@(DaDate.Dm(r.StartDate))</bdi></span>@if (Php.Truthy(Php.InArray(r.ServiceStatus, Php.List("In Progress", "Completed")))) {<text><span><i class="bi bi-graph-up-arrow"></i><bdi>@(r.ServiceProgress)%</bdi></span></text>}<span class="swatch lt" style="height:24px;font-size:11px">@(r.Ref)</span></div>
+    @if (Php.Truthy(Php.InArray(r.ServiceStatus, Php.List("In Progress", "Completed")))) {<text><div class="prg"><i style="width:@(r.ServiceProgress)%"></i></div></text>}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      @if (r.ServiceStatus == "Completed") {<text>
+        @if (Php.Truthy(r.Rating)) {<text><span class="badge ok"><i class="bi bi-star-fill"></i>@(Lang.T("قيّمته")) @(Php.NumberFormat(r.Rating.Average, 1)) @(Lang.T("من 5"))</span>
+        </text>} else {<text><a class="btn btn-p btn-sm" href="@(Php.Route(Url, "owner.requests.rate", r))"><i class="bi bi-star"></i>@(Lang.T("قيّم المزوّد"))</a></text>}
+      </text>}
+      @if (Php.Truthy(canDate)) {<text><button type="button" class="btn btn-o btn-sm" data-da-open="#date-@(r.ServiceRequestID)"><i class="bi bi-calendar-event"></i>@(Lang.T("تغيير تاريخ البدء"))</button></text>}
+      @if (Php.Truthy(canRemove)) {<text><button type="button" class="btn btn-g btn-sm" data-da-open="#remove-@(r.ServiceRequestID)"><i class="bi bi-person-x"></i>@(Lang.T("إزالة المزوّد"))</button></text>}
+      @if (Php.Truthy(canWithdraw)) {<text><button type="button" class="btn btn-g btn-sm" data-da-open="#remove-@(r.ServiceRequestID)"><i class="bi bi-x-circle"></i>@(Lang.T("سحب الطلب"))</button></text>}
+      @if (Php.Truthy(Php.InArray(r.ServiceStatus, Php.List("Accepted", "In Progress", "Completed")))) {<text><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Wa(prov.WhatsappNumber))" target="_blank" rel="noopener" aria-label="@(Lang.T("واتساب"))"><i class="bi bi-whatsapp"></i></a><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Tel(prov.PhoneNumber))" aria-label="@(Lang.T("اتصال"))"><i class="bi bi-telephone"></i></a></text>}
+    </div></div></div>
+@await Html.PartialAsync("~/Views/owner/_RequestDialogs.cshtml", new ViewDataDictionary(ViewData) { { "prov", prov }, { "st", st }, { "canDate", canDate }, { "canRemove", canRemove }, { "canWithdraw", canWithdraw }, { "r", r } })

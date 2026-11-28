@@ -1,0 +1,17 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic plans = ViewData["plans"];
+}
+
+@{ ViewData["title"] = Lang.T("الباقات"); }
+@{ ViewData["nav"] = "plans"; }
+
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "crumbs", Php.List(Php.List(Lang.T("الباقات"))) }, { "title", Lang.T("باقات الاشتراك") }, { "aside", "<button type=\"button\" class=\"btn btn-p btn-lg\" data-da-open=\"#plan-add\"><i class=\"bi bi-plus-lg\"></i>" + Php.E(Lang.T("إضافة باقة")) + "</button>" } })
+<div class="wrap"><div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("الباقة"))</th><th>@(Lang.T("الوصف"))</th><th>@(Lang.T("السعر"))</th><th>@(Lang.T("المدة"))</th><th>@(Lang.T("الاشتراكات"))</th><th>@(Lang.T("الحالة"))</th><th></th></tr></thead><tbody>
+@{ var __l1 = Php.Iter((object?)(plans)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic pl_ in __l1) {<text>
+<tr><td><b>@(Lang.T(pl_.PlanName))</b></td><td style="color:var(--ink-2);max-width:360px">@(Lang.T(pl_.Description))</td><td><bdi>@(Fmt.Money(pl_.Price))</bdi> @(Lang.T("ر.س"))</td><td>@(Fmt.Count(pl_.Duration, "month"))</td><td><bdi>@(pl_.SubscriptionsCount)</bdi> @if (Php.Truthy(pl_.SubscriptionsCount)) {<text><a class="btn btn-g btn-sm" href="@(Php.Route(Url, "admin.plans.subscribers", pl_))"><i class="bi bi-people"></i>@(Lang.T("عرض المشتركين"))</a></text>}</td><td>@if (Php.Truthy(pl_.IsActive)) {<text><span class="badge ok">@(Lang.T("متاحة"))</span></text>} else {<text><span class="badge mu">@(Lang.T("موقوفة عن الاشتراكات الجديدة"))</span></text>}</td>
+<td style="white-space:nowrap"><button type="button" class="btn btn-o btn-sm" data-da-open="#plan-edit-@(pl_.SubscriptionPlanID)"><i class="bi bi-pencil"></i>@(Lang.T("تعديل"))</button>@{ PushWriter(new StringWriter()); }@await Html.PartialAsync("~/Views/admin/plans/dialog.cshtml", new ViewDataDictionary(ViewData) { { "pl", pl_ }, { "pl", pl_ } })@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); } @if (Php.Truthy(pl_.IsActive)) {<text> <form method="post" action="@(Php.Route(Url, "admin.plans.destroy", pl_))" class="inline" data-da-confirm="@(Php.Truthy(pl_.SubscriptionsCount) ? Lang.T("على باقة ") + Lang.T(pl_.PlanName) + Lang.T(" اشتراكات، لذلك ستُوقف عن الاشتراكات الجديدة فقط ويبقى المشتركون حتى انتهاء اشتراكهم. متابعة؟") : Lang.T("حذف ") + Lang.T(pl_.PlanName) + Lang.T("؟"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="DELETE" /><button type="submit" class="btn btn-g btn-sm"><i class="bi bi-trash3"></i>@(Lang.T("حذف الباقة"))</button></form></text>} else {<text> <form method="post" action="@(Php.Route(Url, "admin.plans.status", pl_))" class="inline" data-da-confirm="@(Lang.T("إعادة تفعيل")) @(Lang.T(pl_.PlanName))@(Lang.T("؟"))" data-da-confirm-tone="ok">@Html.AntiForgeryToken()<button type="submit" class="btn btn-o btn-sm"><i class="bi bi-play-circle"></i>@(Lang.T("إعادة تفعيل"))</button></form></text>}</td></tr>
+</text>}} else {<text><tr><td colspan="7" style="color:var(--ink-2)">@(Lang.T("لا توجد باقات."))</td></tr></text>}
+</tbody></table></div><div style="height:80px"></div></div>
+@{ PushWriter(new StringWriter()); }@await Html.PartialAsync("~/Views/admin/plans/dialog.cshtml", new ViewDataDictionary(ViewData) { { "pl", new SubscriptionPlan() } })@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }

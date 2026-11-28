@@ -1,0 +1,104 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic o = null;
+    dynamic p = null;
+    dynamic pending = null;
+    dynamic pr = null;
+    dynamic r = null;
+    dynamic revealed = null;
+    dynamic st = null;
+    dynamic unavailable = null;
+    dynamic failed = ViewData["failed"];
+    dynamic groups = ViewData["groups"];
+    dynamic lastAppt = ViewData["lastAppt"];
+    dynamic list = ViewData["list"];
+    dynamic sel = ViewData["sel"];
+    dynamic sort = ViewData["sort"];
+    dynamic tab = ViewData["tab"];
+}
+
+@{ ViewData["title"] = Lang.T("الطلبات الواردة"); }
+@{ ViewData["nav"] = "requests"; }
+
+@{
+    dynamic tabs = Lang.Tr(Darana.Controllers.Provider.RequestController.TABS);
+    dynamic sorts = Lang.Tr(Darana.Controllers.Provider.RequestController.SORTS);
+    dynamic pend = Php.Coll((object?)(Php.Idx(groups, "pending"))).Count();
+    Func<dynamic, dynamic> q = (extra_) => Php.ArrayMerge(Php.Map("tab", tab, "sort", sort), extra_);
+    dynamic pill = Php.Truthy(pend) ? "<span class=\"cnt-pill\"><span class=\"n\"><bdi>" + pend + "</bdi></span>" + (pend == 1 ? Lang.T("طلب معلّق") : Lang.T("طلبات معلّقة")) + "</span>" : Lang.T("<span class=\"cnt-pill zero\"><span class=\"n\"><bdi>0</bdi></span>لا توجد طلبات معلّقة</span>");
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "tabs", tabs }, { "sorts", sorts }, { "pend", pend }, { "q", q }, { "pill", pill }, { "crumbs", Php.List(Php.List(Lang.T("الطلبات الواردة"))) }, { "title", Lang.T("الطلبات الواردة") }, { "sub", Lang.T("راجع طلبات الخدمة التي أرسلها الملّاك إلى عروضك، ثم اقبلها أو ارفضها.") }, { "aside", pill } })
+@if (Php.Truthy(Php.Coll((object?)(Php.Idx(groups, "all"))).IsEmpty())) {<text>
+<div class="wrap"><div class="es"><img class="deco" src="@(Php.Asset(Url, "img/mark-deco.png"))" style="left:-60px;bottom:-70px;width:300px" alt=""><img class="deco" src="@(Php.Asset(Url, "img/mark-deco.png"))" style="right:-50px;top:-60px;width:230px" alt="">
+  <div class="art"><span class="c"><i class="bi bi-inbox"></i></span><span class="fl" style="left:18px;top:0"><i class="bi bi-envelope-paper"></i></span><span class="fl" style="right:22px;top:36px"><i class="bi bi-bell"></i></span><span class="fl" style="left:6px;top:116px"><i class="bi bi-house-door"></i></span><span class="fl" style="right:8px;top:140px"><i class="bi bi-star-fill"></i></span></div><h2>@(Lang.T("لا توجد طلبات واردة بعد"))</h2>
+  <p>@(Lang.T("عندما يرسل مالك منزل طلب خدمة إلى أحد عروضك سيظهر هنا لتراجعه وتقبله أو ترفضه."))</p>
+  <div class="btns" data-da-stack><a class="btn btn-p btn-lg" href="@(Php.Route(Url, "provider.services"))"><i class="bi bi-tools"></i>@(Lang.T("إدارة خدماتي"))</a><a class="btn btn-o btn-lg" href="@(Php.Route(Url, "provider.profile"))"><i class="bi bi-person-vcard"></i>@(Lang.T("عرض ملفي المهني"))</a></div></div>
+<div class="tips3">
+  <div class="h"><span class="no"><i class="bi bi-person-vcard"></i></span><div><b>@(Lang.T("أكمل ملفك المهني"))</b><span>@(Lang.T("الخبرة ومعرض الأعمال تزيد ثقة الملّاك بك."))</span></div></div>
+  <div class="h"><span class="no"><i class="bi bi-geo-alt"></i></span><div><b>@(Lang.T("غطِّ مناطق عملك"))</b><span>@(Lang.T("أضف المدن التي تقدّم فيها خدماتك."))</span></div></div>
+  <div class="h"><span class="no"><i class="bi bi-patch-check"></i></span><div><b>@(Lang.T("حافظ على اشتراكك"))</b><span>@(Lang.T("يظهر عرضك في البحث ما دام اشتراكك فعّالًا."))</span></div></div>
+</div><div style="height:80px"></div></div>
+</text>} else {<text>
+<div class="wrap"><div class="row g-4 align-items-start"><div class="@(Php.Truthy(sel) ? "col-5" : "col-12")"><div class="lst"><div class="lst-h"><h3>@(Lang.T("طلبات الخدمة"))<small>(<bdi>@(Php.Coll((object?)(list)).Count())</bdi>)</small></h3>
+  <span class="sortb" role="button" tabindex="0" aria-haspopup="listbox" data-da-menu="#sortm"><i class="bi bi-sort-down"></i>@(Lang.T("الترتيب:")) @(Php.Idx(sorts, sort)) <i class="bi bi-chevron-down"></i><div class="sortm" id="sortm" role="listbox" hidden>@foreach (var (k_, label_) in Php.Each((object?)(sorts))) {<text><a class="@(k_ == sort ? "on" : "")" role="option" href="@(Php.Route(Url, "provider.requests", Php.Map("tab", tab, "sort", k_)))"><span>@(label_)</span>@if (k_ == sort) {<text><i class="bi bi-check-lg"></i></text>}</a></text>}</div></span></div>
+  <div class="tabs" role="tablist">@foreach (var (k_, label_) in Php.Each((object?)(tabs))) {<text><span class="@(tab == k_ ? "on" : "")@(k_ == "pending" ? " hot" : "")" role="tab"><a href="@(Php.Route(Url, "provider.requests", Php.Map("tab", k_, "sort", sort)))" style="display:contents">@(label_)<b><bdi>@(Php.Coll((object?)(Php.Idx(groups, k_))).Count())</bdi></b></a></span></text>}</div>@foreach (dynamic r_ in Php.Iter((object?)(list))) {<text>@{
+    st = Status.Request(r_.State);
+    o = r_.Project.Owner;
+}<a class="rq@(Php.Truthy(sel) && sel.ServiceRequestID == r_.ServiceRequestID ? " on" : "")" role="option" href="@(Php.Route(Url, "provider.requests", q(Php.Map("request", r_.ServiceRequestID))))"><span class="av @(Php.Idx(Php.List("", "av-s", "av-g", "av-a"), o.HomeOwnerID % 4))">@(o.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(o.FullName)</b>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = st })</div>
+    <div class="t2">@(Lang.T(r_.Offering.Service.ServiceName)) · @(r_.Project.ProjectName)</div>
+    <div class="t3"><span><i class="bi bi-geo-alt-fill"></i>@(Lang.T(r_.Offering.Area.City))</span><span><i class="bi bi-calendar-event"></i>@(Lang.T("يبدأ")) <bdi>@(DaDate.Dm(r_.StartDate))</bdi></span><span class="swatch lt" style="height:24px;font-size:11px">@(r_.Ref)</span></div></div></a></text>}
+@if (Php.Truthy(Php.Coll((object?)(list)).IsEmpty())) {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لا توجد طلبات في هذا التبويب."))</span></div></text>}
+  <div class="lst-f"><i class="bi bi-info-circle"></i><span>@(sort == "owner" ? Lang.T("تُرتَّب الطلبات حسب اسم المالك.") : Lang.T("تُرتَّب الطلبات حسب تاريخ بدء الخدمة المطلوب."))</span></div></div></div>
+@if (Php.Truthy(sel)) {<text><div class="col-7">
+@{
+    r = sel;
+    p = r.Project;
+    o = p.Owner;
+    st = Status.Request(r.State);
+    unavailable = r.IsUnavailable();
+    pending = r.ServiceStatus == "Pending" && !Php.Truthy(unavailable);
+    revealed = Php.InArray(r.ServiceStatus, Php.List("Accepted", "In Progress", "Completed"), true);
+    pr = p.Progress();
+}
+<div class="dt"><div class="dt-h"><div><div class="r1"><span class="swatch">@(r.Ref)</span>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = st })</div>
+  <h2>@(Lang.T("طلب خدمة")) @(Lang.T(r.Offering.Service.ServiceName))</h2><p>@(Lang.T("أرسله")) <b>@(o.FullName)</b> @(Lang.T("إلى عرضك في")) @(Lang.T(r.Offering.Area.City))</p></div><div class="dtile"><span class="d"><bdi>@(r.StartDate.Day)</bdi></span><div><span class="lb">@(Lang.T("تاريخ بدء الخدمة المطلوب"))</span><span class="m">@(DaDate.My(r.StartDate))</span><small>@(DaDate.Weekday(r.StartDate)) · @Html.Raw(Php.PregReplace("/(\\d+)/", "<bdi>$1</bdi>", Php.E(DaDate.Relative(r.StartDate))))</small></div></div></div>@if (Php.Truthy(unavailable)) {<text><div style="padding:22px 30px 0"><div class="alert warn" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><div><b>@(Lang.T("لم يعد هذا الطلب متاحًا"))</b>@(Lang.T("قام المالك بحذف المشروع قبل اتخاذ قرارك، لذلك لا يمكن قبول الطلب أو رفضه. لم يعد الطلب يظهر في تبويب «طلبات معلّقة»."))</div></div></div></text>}<div class="dt-b"@Html.Raw(Php.Truthy(unavailable) ? $" style=\"opacity:.55\"" : "")><div class="g2c"><section class="ib"><h4><i class="bi bi-house-door"></i>@(Lang.T("تفاصيل المشروع"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("اسم المشروع"))</div><div class="v">@(p.ProjectName)<span class="ref">@(p.Ref)</span></div></div>
+  <div class="ir"><div class="k">@(Lang.T("عنوان المشروع"))</div><div class="v">@(p.Address.Line1)<small>@(p.Address.Line2)</small></div></div>
+  <div class="ir"><div class="k">@(Lang.T("تاريخ بدء المشروع"))</div><div class="v">@(DaDate.Human(p.StartDate))</div></div>
+  <div class="ir"><div class="k">@(Lang.T("تقدّم المشروع"))</div><div class="v"><bdi>@(pr)%</bdi> @(Lang.T("مكتمل"))<div class="prg"><i style="width:@(pr)%"></i></div></div></div></section><section class="ib"><h4><i class="bi @(r.Offering.Service.IconClass)"></i>@(Lang.T("الخدمة المطلوبة"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("الخدمة"))</div><div class="v">@(Lang.T(r.Offering.Service.ServiceName))<small>@(Lang.T(r.Offering.Service.CategoryLabel))</small></div></div>
+  <div class="ir"><div class="k">@(Lang.T("منطقة الخدمة"))</div><div class="v">@(Lang.T(r.Offering.Area.City))<small>@(Lang.T(r.Offering.Area.Region))</small></div></div>
+  <div class="ir"><div class="k">@(Lang.T("وصف الخدمة"))</div><div class="v" style="font-weight:400">@(Lang.T(r.Offering.Service.Description))</div></div>
+  <div class="ir"><div class="k">@(Lang.T("حالة الطلب"))</div><div class="v">@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = st })</div></div></section></div><div class="own"><span class="av @(Php.Idx(Php.List("", "av-s", "av-g", "av-a"), o.HomeOwnerID % 4))">@(o.Initials)</span><div class="who"><b>@(o.FullName)</b><span>@(Lang.T("مالك المشروع ·")) <bdi>@(Php.Truthy(revealed) ? Fmt.Phone(o.PhoneNumber) : Fmt.PhoneMasked(o.PhoneNumber))</bdi></span></div>
+  <div class="apt"><em>@(Lang.T("موعد المعاينة"))</em>@if (Php.Truthy(lastAppt)) {<text>@(DaDate.Weekday(lastAppt.AppointmentDate)) @(DaDate.Dm(lastAppt.AppointmentDate)) · <bdi>@(DaDate.TimeNum(lastAppt.AppointmentTime))</bdi> @(DaDate.TimeSuffix(lastAppt.AppointmentTime))<br>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Appointment(lastAppt.ShownStatus, "provider"), Icon = true, Attributes = Php.Map("style", "margin-top:8px") })</text>} else {<text> @(Lang.T("لم يُحجز موعد معاينة"))</text>}</div>
+  <div class="cta"><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Wa(o.PhoneNumber))" target="_blank" rel="noopener" aria-label="@(Lang.T("واتساب"))"><i class="bi bi-whatsapp"></i></a><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Tel(o.PhoneNumber))" aria-label="@(Lang.T("اتصال"))"><i class="bi bi-telephone"></i></a></div></div></div>
+@if (Php.Truthy(pending)) {<text>
+<div class="act"><span class="hint2"><i class="bi bi-bell"></i><span>@(Lang.T("سيصل إشعار فوري إلى المالك بقرارك."))</span></span>
+  <div class="bt"><button type="button" class="btn rj btn-lg" data-da-open="#reject-dialog"><i class="bi bi-x-circle"></i>@(Lang.T("رفض الطلب"))</button><button type="button" class="btn ac btn-lg" data-da-open="#accept-dialog"><i class="bi bi-check2-circle"></i>@(Lang.T("قبول الطلب"))</button></div></div>
+</text>} else if (Php.Truthy(unavailable)) {<text>
+<div class="act"><span class="hint2"><i class="bi bi-slash-circle"></i><span>@(Lang.T("القرار غير متاح لهذا الطلب."))</span></span>
+  <div class="bt"><span class="btn dis btn-lg" aria-disabled="true">@(Lang.T("رفض الطلب"))</span><span class="btn dis btn-lg" aria-disabled="true">@(Lang.T("قبول الطلب"))</span></div></div>
+</text>} else if (Php.Truthy(Php.InArray(r.ServiceStatus, Php.List("Accepted", "In Progress", "Completed"), true))) {<text>
+<div class="dec ok"><span class="ic"><i class="bi bi-check-lg"></i></span><div><b>@(r.ServiceStatus == "Completed" ? Lang.T("اكتملت الخدمة") : Lang.T("تم قبول الطلب"))</b><span class="s">@if (r.ServiceStatus == "Completed") {<text>@(Lang.T("أنجزت الخدمة بنسبة 100% في مشروع «"))@(p.ProjectName)».</text>} else if (r.ServiceStatus == "In Progress") {<text>@(Lang.T("الخدمة جارية في مشروع «"))@(p.ProjectName)@(Lang.T("» بنسبة إنجاز")) @(r.ServiceProgress)%.</text>} else {<text> @(Lang.T("أصبحت الخدمة ضمن خدماتك الحالية في مشروع «"))@(p.ProjectName)@(Lang.T("»، وأُبلغ")) @(o.FullName)@(Lang.T(". موعد البدء")) @(DaDate.Weekday(r.StartDate)) @(DaDate.Dm(r.StartDate)).</text>}</span></div>
+  <div class="bt"><a class="btn btn-p" href="@(Php.Route(Url, "provider.services"))#current"><i class="bi bi-tools"></i>@(Lang.T("خدماتي الحالية"))</a></div></div>
+</text>} else {<text>
+<div class="dec no"><span class="ic"><i class="bi bi-x-lg"></i></span><div><b>@(r.ServiceStatus == "Rejected" ? Lang.T("تم رفض الطلب") : Lang.T("أُلغي الطلب"))</b><span class="s">@(r.ServiceStatus == "Rejected" ? Lang.T("أُبلغ المالك بقرارك ولن تظهر هذه الخدمة ضمن خدماتك الحالية.") : Lang.T("أزال المالك هذه الخدمة من مشروعه، ولم تعد ضمن خدماتك الحالية."))</span></div>
+  <div class="bt"><a class="btn btn-o" href="@(Php.Route(Url, "provider.requests", Php.Map("tab", "pending", "sort", sort)))"><i class="bi bi-arrow-right"></i>@(Lang.T("العودة للطلبات"))</a></div></div>
+</text>}
+</div>
+@if (Php.Truthy(pending)) {<text>
+@{ PushWriter(new StringWriter()); }
+@foreach (var (kind_, isAccept_) in Php.Each((object?)(Php.Map("accept", true, "reject", false)))) {<text>
+@{ PushWriter(new StringWriter()); }
+  <div class="sumb"><div><span>@(Lang.T("رقم الطلب"))</span><b><bdi>@(r.Ref)</bdi></b></div><div><span>@(Lang.T("المشروع"))</span><b>@(p.ProjectName) · @(Lang.T(p.Address.City))</b></div>
+  <div><span>@(Lang.T("تاريخ بدء الخدمة"))</span><b>@(DaDate.Full(r.StartDate))</b></div></div>@if (failed == kind_) {<text><div class="body" style="padding-top:18px"><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر حفظ قرارك"))</b>@(Lang.T("حدثت مشكلة في الاتصال، ولم تتغيّر حالة الطلب. حاول مرة أخرى."))</div></div></div></text>}
+  <form class="df" method="post" action="@(Php.Route(Url, Php.Truthy(isAccept_) ? "provider.requests.accept" : "provider.requests.reject", r))">@Html.AntiForgeryToken()<input type="hidden" name="tab" value="@(tab)"><input type="hidden" name="sort" value="@(sort)"><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button>@if (failed == kind_) {<text><button type="submit" class="btn @(Php.Truthy(isAccept_) ? "ac" : "rj")" data-da-busy="@(Lang.T("جارٍ حفظ قرارك…"))"><i class="bi bi-arrow-repeat"></i> @(Lang.T("إعادة المحاولة"))</button></text>} else {<text><button type="submit" class="btn @(Php.Truthy(isAccept_) ? "ac" : "rj")" data-da-busy="@(Lang.T("جارٍ حفظ قرارك…"))"><i class="bi @(Php.Truthy(isAccept_) ? "bi-check2-circle" : "bi-x-circle")"></i> @(Php.Truthy(isAccept_) ? Lang.T("تأكيد القبول") : Lang.T("تأكيد الرفض"))</button></text>}</form>
+@{ var __slot1 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = kind_ + "-dialog", Title = (Php.Truthy(isAccept_) ? Lang.T("قبول") : Lang.T("رفض")) + Lang.T(" طلب ") + Lang.T(r.Offering.Service.ServiceName) + Lang.T("؟"), Text = Php.Truthy(isAccept_) ? Lang.T("ستصبح هذه الخدمة ضمن خدماتك الحالية في مشروع «") + p.ProjectName + Lang.T("»، وسيصل إشعار إلى ") + o.FullName + Lang.T(" بقبولك.") : Lang.T("سيُبلَّغ المالك برفض الطلب ولن تظهر هذه الخدمة ضمن خدماتك الحالية."), Tone = Php.Truthy(isAccept_) ? "ok" : "err", Icon = Php.Truthy(isAccept_) ? "bi-check2-circle" : "bi-x-octagon-fill", Width = "600px", Open = failed == kind_, Slot = __slot1 })
+</text>}
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }
+</text>}
+</div></text>}
+</div><div style="height:80px"></div></div>
+</text>}

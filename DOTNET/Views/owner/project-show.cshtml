@@ -1,0 +1,64 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic ast = null;
+    dynamic canComplete = ViewData["canComplete"];
+    dynamic p = ViewData["p"];
+}
+
+@{ ViewData["title"] = p.ProjectName; }
+@{ ViewData["nav"] = "projects"; }
+
+@{
+    dynamic pr = p.Progress();
+    dynamic phase = p.Phase();
+    dynamic reqs = Php.Coll((object?)(p.Requests)).SortBy("startDate");
+    dynamic upcoming = Php.Coll((object?)(p.Appointments.Filter.IsUpcoming())).SortBy("appointmentDate");
+    dynamic overdue = Php.Coll((object?)(reqs.Filter.IsOverdue())).Count();
+    dynamic active = p.IsActive();
+    dynamic aside = Php.Truthy(active) ? "<div style=\"display:flex;gap:10px;flex-wrap:wrap\" data-da-stack><a class=\"btn btn-o btn-lg\" href=\"" + Php.Route(Url, "owner.projects.edit", p) + Lang.T("\"><i class=\"bi bi-pencil\"></i>تعديل المشروع</a><a class=\"btn btn-p btn-lg\" href=\"") + Php.Route(Url, "providers.index", Php.Map("city", p.Address.City)) + Lang.T("\"><i class=\"bi bi-search\"></i>ابحث عن مزوّد</a></div>") : null;
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "pr", pr }, { "phase", phase }, { "reqs", reqs }, { "upcoming", upcoming }, { "overdue", overdue }, { "active", active }, { "aside", aside }, { "crumbs", Php.List(Php.List(Lang.T("مشاريعي"), Php.Route(Url, "owner.projects")), Php.List(p.ProjectName)) }, { "title", p.ProjectName }, { "keep", true }, { "sub", p.Address.Line1 + " · " + Lang.T(p.Address.City) }, { "aside", aside } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-8"><div class="dt"><div class="dt-h"><div><div class="r1"><span class="swatch">@(p.Ref)</span>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Project(p.ProjectStatus) })</div>
+  <h2>@(p.ProjectName)</h2><p>@(Lang.T("المرحلة")) <b><bdi>@(Php.StrPad(Php.Str(Php.Max(phase, 1)), 2, "0", Php.STR_PAD_LEFT))</bdi> @(Lang.C("من", "of")) <bdi>04</bdi></b> · @(Php.Truthy(phase) ? Php.Idx(Lang.Tr(Service.PHASES), phase) : Lang.T("لم تبدأ الخدمات بعد"))</p></div><div class="dtile"><span class="d"><bdi>@(p.StartDate.Day)</bdi></span><div><span class="lb">@(Lang.T("تاريخ بدء المشروع"))</span><span class="m">@(DaDate.My(p.StartDate))</span><small>@(DaDate.Weekday(p.StartDate)) · @(DaDate.Relative(p.StartDate))</small></div></div></div><div class="dt-b"><div class="g2c"><section class="ib"><h4><i class="bi bi-house-door"></i>@(Lang.T("تفاصيل المشروع"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("اسم المشروع"))</div><div class="v">@(p.ProjectName)<span class="ref">@(p.Ref)</span></div></div>
+  <div class="ir"><div class="k">@(Lang.T("عنوان المشروع"))</div><div class="v">@(p.Address.Line1)<small>@(p.Address.Line2)</small></div></div>
+  <div class="ir"><div class="k">@(Lang.T("تاريخ بدء المشروع"))</div><div class="v">@(DaDate.Human(p.StartDate))</div></div>
+  <div class="ir"><div class="k">@(Lang.T("تقدّم المشروع"))</div><div class="v"><bdi>@(pr)%</bdi> @(Lang.T("مكتمل"))<div class="prg"><i style="width:@(pr)%"></i></div></div></div></section><section class="ib"><h4><i class="bi bi-speedometer2"></i>@(Lang.T("ملخّص المشروع"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("الخدمات"))</div><div class="v">@(Fmt.Count(Php.Coll((object?)(p.WorkingRequests())).Count(), "service"))<small>@(Fmt.Count(Php.Coll((object?)(Php.Coll((object?)(reqs)).Where("serviceStatus", "Pending"))).Count(), "request")) @(Lang.T("بانتظار الرد"))</small></div></div>
+  <div class="ir"><div class="k">@(Lang.T("المزوّدون"))</div><div class="v">@(Fmt.Count(p.ProviderCount(), "provider"))</div></div>
+  <div class="ir"><div class="k">@(Lang.T("المواعيد القادمة"))</div><div class="v">@(Fmt.Count(Php.Coll((object?)(upcoming)).Count(), "appointment"))</div></div>
+  <div class="ir"><div class="k">@(Lang.T("خدمات متأخرة"))</div><div class="v">@if (Php.Truthy(overdue)) {<text><span class="badge err">@(Fmt.Count(overdue, "service"))</span></text>} else {<text><span class="badge ok">@(Lang.T("لا يوجد"))</span></text>}</div></div></section></div></div>
+@if (Php.Truthy(active)) {<text>
+<div class="act"><span class="hint2"><i class="bi bi-info-circle"></i><span>@(Lang.T("يصبح المشروع من مشاريعك السابقة عند اكتمال خدماته أو إلغائها."))</span></span>
+  <div class="bt" data-da-stack><button type="button" class="btn rj btn-lg" data-da-open="#delete-dialog"><i class="bi bi-trash3"></i>@(Lang.T("حذف المشروع"))</button>@if (Php.Truthy(canComplete)) {<text><button type="button" class="btn ac btn-lg" data-da-open="#complete-dialog"><i class="bi bi-patch-check"></i>@(Lang.T("وضع كمكتمل"))</button></text>} else {<text><span class="btn dis btn-lg" title="@(Lang.T("أكمل الخدمات القائمة أولًا"))"><i class="bi bi-patch-check"></i>@(Lang.T("وضع كمكتمل"))</span></text>}</div></div>
+</text>}
+</div>
+<div class="lst" style="margin-top:24px"><div class="lst-h"><h3>@(Lang.T("خدمات المشروع"))<small>(<bdi>@(Php.Coll((object?)(reqs)).Count())</bdi>)</small></h3>@if (Php.Truthy(active)) {<text><a class="btn btn-o btn-sm" href="@(Php.Route(Url, "providers.index", Php.Map("city", p.Address.City)))"><i class="bi bi-plus-lg"></i>@(Lang.T("أضف مزوّدًا"))</a></text>}</div>
+@{ var __l1 = Php.Iter((object?)(reqs)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic r_ in __l1) {<text>@await Html.PartialAsync("~/Views/owner/_RequestRow.cshtml", new ViewDataDictionary(ViewData) { { "pr", pr }, { "phase", phase }, { "reqs", reqs }, { "upcoming", upcoming }, { "overdue", overdue }, { "active", active }, { "aside", aside }, { "r", r_ }, { "r", r_ } })</text>}} else {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لم ترسل طلبات خدمة لهذا المشروع بعد. ابحث عن مزوّد في")) @(Lang.T(p.Address.City)) @(Lang.T("وأرسل له طلب الخدمة."))</span></div></text>}
+</div></div>
+<div class="col-4"><div class="lst"><div class="lst-h"><h3>@(Lang.T("مواعيد المعاينة"))<small>(<bdi>@(Php.Coll((object?)(p.Appointments)).Count())</bdi>)</small></h3></div>
+@{ var __l2 = Php.Iter((object?)(Php.Coll((object?)(p.Appointments)).SortByDesc("appointmentDate"))).ToList(); }
+@if (__l2.Count > 0) {foreach (dynamic a_ in __l2) {<text>@{
+    ast = Status.Appointment(a_.ShownStatus);
+}
+<a class="rq" href="@(Php.Route(Url, "owner.appointments", Php.Map("appointment", a_.AppointmentID)))"><span class="av av-s">@(a_.Offering.Provider.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(a_.Offering.Provider.FullName)</b>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = ast })</div>
+    <div class="t2">@(Lang.T(a_.Offering.Service.ServiceName))</div>
+    <div class="t3"><span><i class="bi bi-calendar-event"></i><bdi>@(DaDate.Dm(a_.AppointmentDate))</bdi></span><span><i class="bi bi-clock"></i><bdi>@(DaDate.TimeNum(a_.AppointmentTime))</bdi> @(DaDate.TimeSuffix(a_.AppointmentTime))</span></div></div></a>
+</text>}} else {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لا توجد مواعيد معاينة لهذا المشروع."))</span></div></text>}
+</div>
+<div class="phases" style="margin-top:24px">@foreach (var (n_, label_) in Php.Each((object?)(Lang.Tr(Service.PHASES)))) {<text><div class="@(n_ < phase ? "f" : (n_ == phase ? "h" : ""))"><i></i>@(label_)</div></text>}</div>
+</div></div><div style="height:80px"></div></div>
+@{ PushWriter(new StringWriter()); }
+@{ PushWriter(new StringWriter()); }
+  <form class="df" method="post" action="@(Php.Route(Url, "owner.projects.destroy", p))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="DELETE" /><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn rj" data-da-busy="@(Lang.T("جارٍ الحذف…"))"><i class="bi bi-trash3"></i> @(Lang.T("حذف المشروع"))</button></form>
+@{ var __slot3 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "delete-dialog", Title = $"{Html.Encode(Lang.T("حذف مشروع «"))}{Html.Encode(p.ProjectName)}{Html.Encode(Lang.T("»؟"))}", Text = Lang.T("سيُحذف المشروع من قائمتك، وتصبح طلباته المعلّقة غير متاحة للمزوّدين، وتُلغى مواعيده القادمة."), Tone = "err", Icon = "bi-trash3", Slot = __slot3 })
+@if (Php.Truthy(canComplete)) {<text>
+@{ PushWriter(new StringWriter()); }
+  <form class="df" method="post" action="@(Php.Route(Url, "owner.projects.complete", p))">@Html.AntiForgeryToken()<button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn ac" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-patch-check"></i> @(Lang.T("تأكيد"))</button></form>
+@{ var __slot4 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "complete-dialog", Title = $"{Html.Encode(Lang.T("وضع «"))}{Html.Encode(p.ProjectName)}{Html.Encode(Lang.T("» كمكتمل؟"))}", Text = Lang.T("اكتملت كل خدمات المشروع. سينتقل إلى مشاريعك السابقة ويبقى بإمكانك تقييم المزوّدين."), Tone = "ok", Icon = "bi-patch-check", Slot = __slot4 })
+</text>}
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }

@@ -1,0 +1,6 @@
+@model Darana.ViewModels.Components.CourseProps
+@{
+    dynamic pct = Model.Pct;
+}
+
+<div class="course">@foreach (dynamic c_ in Php.Iter((object?)(Fmt.Course(Php.Int(pct))))) {<text><i @Html.Raw(Php.Truthy(c_) ? $" class=\"{Html.Encode(c_)}\" " : "")></i></text>}</div>

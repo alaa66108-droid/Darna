@@ -1,0 +1,27 @@
+@{
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic i = ViewData["i"];
+    dynamic pl = ViewData["pl"];
+}
+
+@{
+    dynamic did = Php.Truthy(pl.Exists) ? "plan-edit-" + pl.SubscriptionPlanID : "plan-add";
+    dynamic active = OldInput.Old(ViewContext, "_dialog") == did;
+    dynamic open = Php.Truthy(active) || Php.Request(Context, "dialog") == did;
+    dynamic durations = Php.List();
+    for (dynamic i_ = 1; i_ <= 36; i_++) {
+        Php.Set(durations, i, Fmt.Count(i, "month"));
+    }
+}
+@{ PushWriter(new StringWriter()); }
+  <form method="post" action="@(Php.Truthy(pl.Exists) ? Php.Route(Url, "admin.plans.update", pl) : Php.Route(Url, "admin.plans.store"))">@Html.AntiForgeryToken() @if (Php.Truthy(pl.Exists)) {<text> <input type="hidden" name="_method" value="PUT" /> </text>}<input type="hidden" name="_dialog" value="@(did)">
+  <div class="body" style="padding-top:18px">
+@if (Php.Truthy(active) && Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("يرجى تصحيح الحقول المحدّدة"))</b>@(Fmt.FieldsToReview(Php.Count(errors.Keys())))</div></div><div style="height:18px"></div></text>}
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "planName", Id = did + "-name", Label = Lang.T("اسم الباقة"), Icon = "bi-patch-check", Value = pl.PlanName, Isolated = !Php.Truthy(active), Attributes = Php.Map("minlength", "2", "maxlength", "60") })
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "description", Id = did + "-desc", Label = Lang.T("الوصف"), Icon = "bi-card-text", Value = pl.Description, Isolated = !Php.Truthy(active), Area = true, Attributes = Php.Map("minlength", "10", "maxlength", "300") })
+<div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "price", Id = did + "-price", Label = Lang.T("السعر (ر.س)"), Icon = "bi-cash", Type = "number", Value = Php.Truthy(pl.Price) ? Php.Float(pl.Price) : null, Isolated = !Php.Truthy(active), Ltr = true, Attributes = Php.Map("min", "1", "max", "100000", "step", "0.01") })@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "duration", Id = did + "-duration", Label = Lang.T("المدة"), Icon = "bi-calendar-range", Options = durations, Value = pl.Duration, Isolated = !Php.Truthy(active), Placeholder = Lang.T("اختر المدة") })</div>
+  </div>
+  <div class="df"><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn ac" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("حفظ"))</button></div>
+  </form>
+@{ var __slot1 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = did, Title = Php.Truthy(pl.Exists) ? Lang.T("تعديل الباقة") : Lang.T("إضافة باقة"), Text = Lang.T("السعر شامل ضريبة القيمة المضافة، ويُطبَّق على الاشتراكات الجديدة."), Tone = "ok", Icon = Php.Truthy(pl.Exists) ? "bi-pencil" : "bi-plus-lg", Width = "640px", Open = open, Slot = __slot1 })

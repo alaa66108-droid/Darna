@@ -1,0 +1,18 @@
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+}
+
+@{ ViewData["title"] = Lang.T("إنشاء حساب جديد"); }
+@{ ViewData["photo"] = "owner"; }
+
+@{
+    dynamic t = OldInput.Old(ViewContext, "type", Php.Request(Context, "type", "owner"));
+}
+<h1>@(Lang.T("إنشاء حساب جديد"))</h1><p class="sub">@(Lang.T("اختر نوع الحساب المناسب لك لنجهّز لك التجربة الصحيحة."))</p>
+<form method="post" action="@(Php.Route(Url, "register.choose"))">@Html.AntiForgeryToken()
+<div class="ty" role="radiogroup" aria-label="@(Lang.T("نوع الحساب"))">
+  <label class="opt"><input type="radio" class="da-hide" name="type" value="owner" @Html.Raw(t != "provider" ? "checked" : "") required><i class="bi bi-check-circle-fill tk"></i><span class="rd"></span><span class="oi"><i class="bi bi-house-door"></i></span>
+    <div><h3>@(Lang.T("مالك منزل"))</h3><p>@(Lang.T("أنشئ مشروعك، وابحث عن المزوّدين المعتمدين وقارن بينهم، وتابع تقدّم كل خدمة."))</p></div></label>
+  <label class="opt"><input type="radio" class="da-hide" name="type" value="provider" @Html.Raw(t == "provider" ? "checked" : "")><i class="bi bi-check-circle-fill tk"></i><span class="rd"></span><span class="oi"><i class="bi bi-tools"></i></span>
+    <div><h3>@(Lang.T("مزوّد خدمة"))</h3><p>@(Lang.T("اعرض خدماتك، واستقبل طلبات المشاريع، وحدّث نسبة الإنجاز."))</p><div class="note"><i class="bi bi-info-circle-fill"></i>@(Lang.T("يتطلب اعتماد إدارة المنصّة قبل ظهور حسابك"))</div></div></label></div>@if (errors.Has("type")) { dynamic message = errors.First("type"); <text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(message)</div></text>}<button type="submit" class="btn btn-p btn-lg btn-full">@(Lang.T("متابعة")) <i class="bi bi-arrow-left"></i></button></form><p class="alt">@(Lang.T("لديك حساب؟")) <a href="@(Php.Route(Url, "login"))">@(Lang.T("تسجيل الدخول"))</a></p>

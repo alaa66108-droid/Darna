@@ -1,0 +1,24 @@
+@{
+    dynamic asDiv = ViewData["asDiv"];
+    dynamic cities = ViewData["cities"];
+    dynamic err = ViewData["err"];
+    dynamic fromLanding = ViewData["fromLanding"];
+    dynamic moreCount = ViewData["moreCount"];
+    dynamic sel = ViewData["sel"];
+    dynamic serviceOptions = ViewData["serviceOptions"];
+}
+
+@{
+    sel = sel ?? Php.List();
+    err = err ?? false;
+}
+@if (!Php.Truthy(Php.Empty(asDiv))) {<text><div class="search" role="search" aria-label="@(Lang.T("البحث عن مزوّد خدمة"))"></text>} else {<text><form class="search" role="search" aria-label="@(Lang.T("البحث عن مزوّد خدمة"))" method="get" action="@(Php.Route(Url, "providers.index"))" data-da-search></text>} @Html.Raw(!Php.Truthy(Php.Empty(fromLanding)) ? $"<input type=\"hidden\" name=\"from\" value=\"landing\">" : "")
+  <div class="sf@(Php.Truthy(err) ? " err" : "")" data-da-select><span class="sic"><i class="bi bi-tools"></i></span><div><label>@(Lang.T("الخدمة"))</label><b data-placeholder="@(Lang.T("اختر الخدمة"))"></b></div><i class="bi bi-chevron-down caret"></i><select name="service" class="da-hide" tabindex="-1" aria-label="@(Lang.T("الخدمة"))" data-search-placeholder="@(Lang.T("ابحث في الخدمات"))"><option value=""></option>@foreach (var (group_, opts_) in Php.Each((object?)(serviceOptions))) {<text>@if (group_ != "") {<text><optgroup label="@(Lang.T(group_))"></text>} @foreach (dynamic o_ in Php.Iter((object?)(opts_))) {<text><option value="@(Php.Idx(o_, "value"))" data-icon="@(Php.Idx(o_, "icon"))" data-count="@(Php.Idx(o_, "count"))" @Html.Raw(Php.Str((Php.Idx(sel, "service") ?? "")) == Php.Str(Php.Idx(o_, "value")) ? "selected" : "")>@(Php.Idx(o_, "label"))</option></text>} @Html.Raw(group_ != "" ? $"</optgroup>" : "") </text>}</select></div>
+  <div class="sf" data-da-select><span class="sic"><i class="bi bi-geo-alt"></i></span><div><label>@(Lang.T("المدينة"))</label><b data-placeholder="@(Lang.T("اختر المدينة"))"></b></div><i class="bi bi-chevron-down caret"></i><select name="city" class="da-hide" tabindex="-1" aria-label="@(Lang.T("المدينة"))" data-search-placeholder="@(Lang.T("ابحث في المدن"))"><option value=""></option>@foreach (dynamic c_ in Php.Iter((object?)(cities))) {<text><option value="@(c_)" @Html.Raw((Php.Idx(sel, "city") ?? "") == c_ ? "selected" : "")>@(Lang.T(c_))</option></text>}</select></div>
+  <div class="sf" data-da-select><span class="sic"><i class="bi bi-layers"></i></span><div><label>@(Lang.T("مرحلة المشروع"))</label><b data-placeholder="@(Lang.T("كل المراحل"))"></b></div><i class="bi bi-chevron-down caret"></i><select name="phase" class="da-hide" tabindex="-1" aria-label="@(Lang.T("مرحلة المشروع"))" data-search-placeholder="@(Lang.T("ابحث في المراحل"))"><option value="all" data-icon="bi-layers">@(Lang.T("كل المراحل"))</option>@foreach (var (n_, label_) in Php.Each((object?)(Lang.Tr(Service.PHASES)))) {<text><option value="@(n_)" data-icon="bi-layers" @Html.Raw(Php.Str((Php.Idx(sel, "phase") ?? "")) == Php.Str(n_) ? "selected" : "")>@(label_)</option></text>}</select></div>
+@if (Php.Isset(() => moreCount)) {<text>
+  <button type="button" class="btn btn-g btn-lg more-f@(Php.Truthy(moreCount) ? " on" : "")" data-da-toggle="#more-filters" aria-controls="more-filters" aria-expanded="false"><i class="bi bi-sliders"></i>@(Lang.T("المزيد من الفلاتر"))@if (Php.Truthy(moreCount)) {<text> (<bdi>@(moreCount)</bdi>)</text>}</button>
+</text>}
+  <button type="submit" class="btn btn-p btn-lg"><i class="bi bi-search"></i>@(Lang.T("ابحث"))</button>
+  <div class="s-err" role="alert" @Html.Raw(!(Php.Truthy(err)) ? $" hidden " : "")><i class="bi bi-exclamation-circle-fill"></i>@(Lang.T("اختر الخدمة التي تبحث عنها للمتابعة"))</div>
+@Html.Raw(!Php.Truthy(Php.Empty(asDiv)) ? $"</div>" : $"</form>")

@@ -1,0 +1,15 @@
+@model Darana.ViewModels.Components.DialogProps
+@{
+    dynamic id = Model.Id;
+    dynamic title = Model.Title;
+    dynamic text = Model.Text;
+    dynamic tone = Model.Tone;
+    dynamic icon = Model.Icon;
+    dynamic open = Model.Open;
+    dynamic width = Model.Width;
+}
+
+<div id="@(id)" data-da-dialog @Html.Raw(!(Php.Truthy(open)) ? $" hidden " : "")><div class="scrim"></div>
+<div class="dlg" role="alertdialog" aria-modal="true" aria-label="@(title)"@Html.Raw(Php.Truthy(width) ? $" style=\"width:{Html.Encode(width)}\" data-da-full " : "")>
+  <div class="dh"><span class="dic @(tone)"><i class="bi @(icon)"></i></span><div><h3>@(title)</h3>@if (Php.Truthy(text)) {<text><p>@(text)</p></text>}</div></div>@Model.Slot
+</div></div>

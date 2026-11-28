@@ -1,0 +1,9 @@
+@{
+    dynamic text = ViewData["text"];
+    dynamic title = ViewData["title"];
+}
+
+<div class="es"><img class="deco" src="@(Php.Asset(Url, "img/mark-deco.png"))" style="left:-60px;bottom:-70px;width:300px" alt=""><img class="deco" src="@(Php.Asset(Url, "img/mark-deco.png"))" style="right:-50px;top:-60px;width:230px" alt="">
+  <div class="art"><span class="c"><i class="bi bi-house-add"></i></span><span class="fl" style="left:20px;top:0"><i class="bi bi-hammer"></i></span><span class="fl" style="right:22px;top:36px"><i class="bi bi-paint-bucket"></i></span><span class="fl" style="left:6px;top:116px"><i class="bi bi-lightning-charge-fill"></i></span><span class="fl" style="right:8px;top:140px"><i class="bi bi-tree-fill"></i></span></div><h2>@(title ?? Lang.T("لا توجد مشاريع بعد"))</h2>
+  <p>@(text ?? Lang.T("أنشئ مشروعك الأول لتنظّم مراحل بيتك، وتضيف إليه المزوّدين المناسبين، وتتابع الإنجاز من مكان واحد."))</p>
+  <div class="btns" data-da-stack><a class="btn btn-p btn-lg" href="@(Php.Route(Url, "owner.projects.create"))"><i class="bi bi-plus-lg"></i>@(Lang.T("إنشاء مشروع جديد"))</a><a class="btn btn-o btn-lg" href="@(Php.Route(Url, "home"))#how"><i class="bi bi-play-circle"></i>@(Lang.T("كيف يعمل المشروع؟"))</a></div></div>

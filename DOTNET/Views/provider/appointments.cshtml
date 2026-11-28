@@ -1,0 +1,69 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic a = null;
+    dynamic o = null;
+    dynamic p = null;
+    dynamic revealed = null;
+    dynamic st = null;
+    dynamic groups = ViewData["groups"];
+    dynamic list = ViewData["list"];
+    dynamic sel = ViewData["sel"];
+    dynamic tab = ViewData["tab"];
+}
+
+@{ ViewData["title"] = Lang.T("المواعيد"); }
+@{ ViewData["nav"] = "appointments"; }
+
+@{
+    dynamic tabs = Lang.Tr(Darana.Controllers.Provider.AppointmentController.TABS);
+    dynamic up = Php.Coll((object?)(Php.Coll((object?)(Php.Idx(groups, "accepted"))).Filter((a_) => a_.IsUpcoming()))).Count();
+    dynamic pill = "<span class=\"cnt-pill" + (Php.Truthy(up) ? "" : " zero") + "\"><span class=\"n\"><bdi>" + up + "</bdi></span>" + (Php.Truthy(up) ? Lang.T("مواعيد قادمة") : Lang.T("لا توجد مواعيد قادمة")) + "</span>";
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "tabs", tabs }, { "up", up }, { "pill", pill }, { "crumbs", Php.List(Php.List(Lang.T("المواعيد"))) }, { "title", Lang.T("المواعيد") }, { "aside", pill } })
+@if (Php.Truthy(Php.Coll((object?)(Php.Idx(groups, "all"))).IsEmpty())) {<text>
+<div class="wrap"><div class="es"><img class="deco" src="@(Php.Asset(Url, "img/mark-deco.png"))" style="left:-60px;bottom:-70px;width:300px" alt=""><img class="deco" src="@(Php.Asset(Url, "img/mark-deco.png"))" style="right:-50px;top:-60px;width:230px" alt="">
+  <div class="art"><span class="c"><i class="bi bi-calendar2-week"></i></span><span class="fl" style="left:18px;top:0"><i class="bi bi-clock"></i></span><span class="fl" style="right:22px;top:36px"><i class="bi bi-bell"></i></span><span class="fl" style="left:6px;top:116px"><i class="bi bi-house-door"></i></span><span class="fl" style="right:8px;top:140px"><i class="bi bi-geo-alt"></i></span></div><h2>@(Lang.T("لا توجد مواعيد بعد"))</h2>
+  <p>@(Lang.T("عندما يحجز مالك منزل موعد معاينة في أحد أوقاتك المتاحة سيظهر هنا مباشرة."))</p>
+  <div class="btns" data-da-stack><a class="btn btn-p btn-lg" href="@(Php.Route(Url, "provider.availability"))"><i class="bi bi-calendar-week"></i>@(Lang.T("أوقاتي المتاحة"))</a></div></div><div style="height:80px"></div></div>
+</text>} else {<text>
+<div class="wrap"><div class="row g-4 align-items-start"><div class="@(Php.Truthy(sel) ? "col-5" : "col-12")"><div class="lst"><div class="lst-h"><h3>@(Lang.T("مواعيد المعاينة"))<small>(<bdi>@(Php.Coll((object?)(list)).Count())</bdi>)</small></h3></div>
+  <div class="tabs" role="tablist">@foreach (var (k_, label_) in Php.Each((object?)(tabs))) {<text><span class="@(tab == k_ ? "on" : "")" role="tab"><a href="@(Php.Route(Url, "provider.appointments", Php.Map("tab", k_)))" style="display:contents">@(label_)<b><bdi>@(Php.Coll((object?)(Php.Idx(groups, k_))).Count())</bdi></b></a></span></text>}</div>
+  @foreach (dynamic a_ in Php.Iter((object?)(list))) {<text>@{
+    o = a_.Project.Owner;
+    st = Php.Truthy(a_.Project.IsDeleted()) && a_.AppointmentStatus == "Pending" ? Php.List("mu", Lang.T("غير متاح")) : Status.Appointment(a_.ShownStatus, "provider");
+}<a class="rq@(Php.Truthy(sel) && sel.AppointmentID == a_.AppointmentID ? " on" : "")" role="option" href="@(Php.Route(Url, "provider.appointments", Php.Map("tab", tab, "appointment", a_.AppointmentID)))"><span class="av @(Php.Idx(Php.List("", "av-s", "av-g", "av-a"), o.HomeOwnerID % 4))">@(o.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(o.FullName)</b>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = st })</div>
+    <div class="t2">@(Lang.T(a_.Offering.Service.ServiceName)) · @(a_.Project.ProjectName)</div>
+    <div class="t3"><span><i class="bi bi-geo-alt-fill"></i>@(Lang.T(a_.Offering.Area.City))</span><span><i class="bi bi-calendar-event"></i><bdi>@(DaDate.Dm(a_.AppointmentDate))</bdi></span><span><i class="bi bi-clock"></i><bdi>@(DaDate.TimeNum(a_.AppointmentTime))</bdi> @(DaDate.TimeSuffix(a_.AppointmentTime))</span></div></div></a></text>}
+@if (Php.Truthy(Php.Coll((object?)(list)).IsEmpty())) {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لا توجد مواعيد في هذا التبويب."))</span></div></text>}
+  <div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("تُرتَّب المواعيد حسب تاريخها."))</span></div></div></div>
+@if (Php.Truthy(sel)) {<text><div class="col-7">
+@{
+    a = sel;
+    p = a.Project;
+    o = p.Owner;
+    st = Status.Appointment(a.ShownStatus, "provider");
+    revealed = Php.InArray(a.ShownStatus, Php.List("Pending", "Accepted", "Completed"), true);
+}
+<div class="dt"><div class="dt-h"><div><div class="r1"><span class="swatch">@(p.Ref)</span>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = st })</div>
+  <h2>@(Lang.T("موعد معاينة")) @(Lang.T(a.Offering.Service.ServiceName))</h2><p>@(Lang.T("حجزه")) <b>@(o.FullName)</b> @(Lang.T("على عرضك في")) @(Lang.T(a.Offering.Area.City))</p></div><div class="dtile"><span class="d"><bdi>@(a.AppointmentDate.Day)</bdi></span><div><span class="lb">@(Lang.T("موعد المعاينة"))</span><span class="m">@(DaDate.My(a.AppointmentDate))</span><small>@(DaDate.Weekday(a.AppointmentDate)) · <bdi>@(DaDate.Time(a.AppointmentTime))</bdi></small></div></div></div><div class="dt-b"><div class="g2c"><section class="ib"><h4><i class="bi bi-house-door"></i>@(Lang.T("تفاصيل المشروع"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("اسم المشروع"))</div><div class="v">@(p.ProjectName)<span class="ref">@(p.Ref)</span></div></div>
+  <div class="ir"><div class="k">@(Lang.T("عنوان المعاينة"))</div><div class="v">@(p.Address.Line1)<small>@(p.Address.Line2)</small></div></div>
+  <div class="ir"><div class="k">@(Lang.T("تاريخ بدء المشروع"))</div><div class="v">@(DaDate.Human(p.StartDate))</div></div></section><section class="ib"><h4><i class="bi bi-calendar-event"></i>@(Lang.T("المعاينة"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("الخدمة"))</div><div class="v">@(Lang.T(a.Offering.Service.ServiceName))<small>@(Lang.T(a.Offering.Service.CategoryLabel))</small></div></div>
+  <div class="ir"><div class="k">@(Lang.T("الوقت"))</div><div class="v">@(DaDate.Full(a.AppointmentDate))<small><bdi>@(DaDate.Time(a.AppointmentTime))</bdi></small></div></div>
+  <div class="ir"><div class="k">@(Lang.T("الوصف"))</div><div class="v" style="font-weight:400">@((Php.Truthy(a.Description) ? a.Description : "-"))</div></div>
+  <div class="ir"><div class="k">@(Lang.T("الحالة"))</div><div class="v">@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = st })</div></div></section></div><div class="own"><span class="av @(Php.Idx(Php.List("", "av-s", "av-g", "av-a"), o.HomeOwnerID % 4))">@(o.Initials)</span><div class="who"><b>@(o.FullName)</b><span>@(Lang.T("مالك المشروع ·")) <bdi>@(Php.Truthy(revealed) ? Fmt.Phone(o.PhoneNumber) : Fmt.PhoneMasked(o.PhoneNumber))</bdi></span></div>
+  <div class="apt"><em>@(Lang.T("المدينة"))</em>@(Lang.T(p.Address.City))<br><span style="color:var(--ink-2);font-weight:300">@(p.Address.District)</span></div>
+  <div class="cta"><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Wa(o.PhoneNumber))" target="_blank" rel="noopener" aria-label="@(Lang.T("واتساب"))"><i class="bi bi-whatsapp"></i></a><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Tel(o.PhoneNumber))" aria-label="@(Lang.T("اتصال"))"><i class="bi bi-telephone"></i></a></div></div></div>
+@if (Php.Truthy(revealed)) {<text>
+<div class="dec ok"><span class="ic"><i class="bi bi-check-lg"></i></span><div><b>@(a.ShownStatus == "Completed" ? Lang.T("تمّت المعاينة") : Lang.T("موعد مؤكّد"))</b><span class="s">@(a.ShownStatus == "Completed" ? Lang.T("إذا ناسب العرض المالك فسيرسل لك طلب الخدمة.") : Lang.T("أُبلغ ") + o.FullName + Lang.T(". الموعد ") + DaDate.Full(a.AppointmentDate) + Lang.T(" الساعة ") + DaDate.Time(a.AppointmentTime) + ".")</span></div>
+  <div class="bt"><a class="btn btn-o" href="@(Php.Route(Url, "provider.appointments"))"><i class="bi bi-arrow-right"></i>@(Lang.T("العودة للمواعيد"))</a></div></div>
+</text>} else {<text>
+<div class="dec no"><span class="ic"><i class="bi bi-x-lg"></i></span><div><b>@(a.AppointmentStatus == "Rejected" ? Lang.T("تم رفض الموعد") : Lang.T("أُلغي الموعد"))</b><span class="s">@(a.AppointmentStatus == "Rejected" ? Lang.T("أُبلغ المالك بقرارك.") : Lang.T("ألغى المالك هذا الموعد."))</span></div>
+  <div class="bt"><a class="btn btn-o" href="@(Php.Route(Url, "provider.appointments"))"><i class="bi bi-arrow-right"></i>@(Lang.T("العودة للمواعيد"))</a></div></div>
+</text>}
+</div>
+</div></text>}
+</div><div style="height:80px"></div></div>
+</text>}

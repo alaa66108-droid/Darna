@@ -1,0 +1,29 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic o = null;
+    dynamic r = null;
+    dynamic ratings = ViewData["ratings"];
+    dynamic sum = ViewData["sum"];
+}
+
+@{ ViewData["title"] = Lang.T("التقييمات"); }
+@{ ViewData["nav"] = "dashboard"; }
+
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "crumbs", Php.List(Php.List(Lang.T("الصفحة الرئيسية"), Php.Route(Url, "provider.dashboard")), Php.List(Lang.T("التقييمات"))) }, { "title", Lang.T("التقييمات") }, { "sub", Lang.T("تقييمات الملّاك لخدماتك المكتملة: الجودة والالتزام بالوقت والتكلفة.") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-8"><div class="lst"><div class="lst-h"><h3>@(Lang.T("كل التقييمات"))<small>(<bdi>@(Php.Coll((object?)(ratings)).Count())</bdi>)</small></h3></div>
+@{ var __l1 = Php.Iter((object?)(ratings)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic rt_ in __l1) {<text>@{
+    r = rt_.Request;
+    o = r.Project.Owner;
+}
+<div class="rq"><span class="av @(Php.Idx(Php.List("", "av-s", "av-g", "av-a"), o.HomeOwnerID % 4))">@(o.Initials)</span>
+  <div class="bd"><div class="t1"><b class="nm">@(o.FullName)</b><span style="display:flex;align-items:center;gap:8px">@await Html.PartialAsync("~/Views/Shared/Components/_Stars.cshtml", new StarsProps { Value = rt_.Average })<b><bdi>@(Php.NumberFormat(rt_.Average, 1))</bdi></b></span></div>
+    <div class="t2">@(Lang.T(r.Offering.Service.ServiceName)) · @(r.Project.ProjectName)</div>
+    <div class="t3"><span><i class="bi bi-gem"></i>@(Lang.T("الجودة")) <bdi>@(rt_.QualityRating)</bdi></span><span><i class="bi bi-clock"></i>@(Lang.T("الالتزام بالوقت")) <bdi>@(rt_.TimeRating)</bdi></span><span><i class="bi bi-cash-coin"></i>@(Lang.T("التكلفة")) <bdi>@(rt_.CostRating)</bdi></span><span><i class="bi bi-calendar-event"></i><bdi>@(DaDate.Human(rt_.RatingDate))</bdi></span><span class="swatch lt" style="height:24px;font-size:11px">@(r.Ref)</span></div></div></div>
+</text>}} else {<text><div class="lst-f"><i class="bi bi-info-circle"></i><span>@(Lang.T("لا توجد تقييمات بعد. يقيّمك المالك بعد اكتمال الخدمة."))</span></div></text>}
+</div></div>
+<div class="col-4"><div class="dt"><div class="dt-h"><div><h2>@(Lang.T("متوسط تقييمك"))</h2><p>@(Php.Truthy(Php.Idx(sum, "count")) ? Fmt.Count(Php.Idx(sum, "count"), "rating") : Lang.T("لا تقييمات بعد"))</p></div><div class="dtile"><span class="d"><bdi>@(Php.Truthy(Php.Idx(sum, "count")) ? Php.NumberFormat(Php.Idx(sum, "avg"), 1) : "-")</bdi></span><div><span class="lb">@(Lang.T("من 5"))</span><span class="m">@await Html.PartialAsync("~/Views/Shared/Components/_Stars.cshtml", new StarsProps { Value = Php.Idx(sum, "avg") })</span></div></div></div><div class="dt-b"><section class="ib"><h4><i class="bi bi-star"></i>@(Lang.T("حسب المعيار"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("الجودة"))</div><div class="v">@await Html.PartialAsync("~/Views/Shared/Components/_Stars.cshtml", new StarsProps { Value = Php.Idx(sum, "q") }) <bdi>@(Php.NumberFormat(Php.Idx(sum, "q"), 1))</bdi></div></div>
+  <div class="ir"><div class="k">@(Lang.T("الالتزام بالوقت"))</div><div class="v">@await Html.PartialAsync("~/Views/Shared/Components/_Stars.cshtml", new StarsProps { Value = Php.Idx(sum, "t") }) <bdi>@(Php.NumberFormat(Php.Idx(sum, "t"), 1))</bdi></div></div>
+  <div class="ir"><div class="k">@(Lang.T("التكلفة"))</div><div class="v">@await Html.PartialAsync("~/Views/Shared/Components/_Stars.cshtml", new StarsProps { Value = Php.Idx(sum, "c") }) <bdi>@(Php.NumberFormat(Php.Idx(sum, "c"), 1))</bdi></div></div></section></div></div></div>
+</div><div style="height:80px"></div></div>

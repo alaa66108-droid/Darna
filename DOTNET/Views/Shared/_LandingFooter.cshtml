@@ -1,0 +1,12 @@
+@{
+    dynamic g = Actor.Guard(Context);
+}
+<footer class="ftr"><div class="wrap">
+  <div class="row g-5">
+    <div class="col-4"><img class="logo logo-full" src="@(Asset.V(Url, "img/logo-light.png"))" alt="@(Lang.T("دارنا - سكن يليق بك"))"><p class="about">@(Lang.T("منصّة إلكترونية تجمع مالك المنزل بمزوّدي خدمات البناء والتشطيب ضمن مشروع واحد منظّم وقابل للمتابعة."))</p></div>
+    <div class="col-2"><h5>@(Lang.T("لمالك المنزل"))</h5><ul><li><a href="@(g == "owner" ? Php.Route(Url, "owner.projects.create") : Php.Route(Url, "register.owner"))">@(Lang.T("إنشاء مشروع"))</a></li><li><a href="@(Php.Route(Url, "providers.index"))">@(Lang.T("تصفّح المزوّدين"))</a></li><li><a href="@(g == "owner" ? Php.Route(Url, "owner.requests") : Php.Route(Url, "login"))">@(Lang.T("مواعيدي وطلباتي"))</a></li><li><a href="@(g == "owner" ? Php.Route(Url, "owner.dashboard") : Php.Route(Url, "login"))">@(Lang.T("لوحة المشروع"))</a></li></ul></div>
+    <div class="col-3"><h5>@(Lang.T("لمزوّد الخدمة"))</h5><ul><li><a href="@(Php.Route(Url, "landing.provider"))">@(Lang.T("الانضمام كمزوّد"))</a></li><li><a href="@(Php.Route(Url, "landing.provider"))#plans">@(Lang.T("الباقات والاشتراك"))</a></li><li><a href="@(g == "provider" ? Php.Route(Url, "provider.requests") : Php.Route(Url, "login"))">@(Lang.T("الطلبات الواردة"))</a></li><li><a href="@(g == "provider" ? Php.Route(Url, "provider.services") : Php.Route(Url, "login"))">@(Lang.T("تحديث التقدّم"))</a></li></ul></div>
+    <div class="col-3"><h5>@(Lang.T("تواصل معنا"))</h5><ul><li><i class="bi bi-envelope"></i><bdi>info@@darna.sa</bdi></li><li><i class="bi bi-telephone"></i><bdi>+966 13 000 0000</bdi></li><li><i class="bi bi-geo-alt"></i>@(Lang.T("الجبيل، المنطقة الشرقية"))</li></ul></div>
+  </div>
+  <div class="copy"><span>@(Lang.T("© 2026 دارنا. جميع الحقوق محفوظة."))</span><span>@(Lang.T("سكن يليق بك"))</span></div>
+</div></footer><a class="totop" href="#top" aria-label="@(Lang.T("العودة للأعلى"))" hidden><i class="bi bi-arrow-up"></i></a>

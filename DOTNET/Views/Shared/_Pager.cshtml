@@ -1,0 +1,11 @@
+@{
+    dynamic p = ViewData["p"];
+}
+
+@if (p.LastPage() > 1) {<text>
+<nav class="da-pager" aria-label="@(Lang.T("الصفحات"))">
+  @if (Php.Truthy(p.OnFirstPage())) {<text><span class="off"><i class="bi bi-chevron-right"></i></span></text>} else {<text><a href="@(p.PreviousPageUrl())" aria-label="@(Lang.T("السابق"))"><i class="bi bi-chevron-right"></i></a></text>}
+  @for (dynamic i_ = 1; i_ <= p.LastPage(); i_++) {<text>@if (i_ == p.CurrentPage()) {<text><span class="on" aria-current="page">@(i_)</span></text>} else {<text><a href="@(p.Url(i_))">@(i_)</a></text>} </text>}
+  @if (Php.Truthy(p.HasMorePages())) {<text><a href="@(p.NextPageUrl())" aria-label="@(Lang.T("التالي"))"><i class="bi bi-chevron-left"></i></a></text>} else {<text><span class="off"><i class="bi bi-chevron-left"></i></span></text>}
+</nav>
+</text>}

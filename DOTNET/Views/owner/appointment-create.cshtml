@@ -1,0 +1,44 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic calendar = ViewData["calendar"];
+    dynamic card = ViewData["card"];
+    dynamic offerings = ViewData["offerings"];
+    dynamic pick = ViewData["pick"];
+    dynamic projects = ViewData["projects"];
+    dynamic pv = ViewData["pv"];
+}
+
+@{ ViewData["title"] = Lang.T("حجز موعد معاينة"); }
+@{ ViewData["nav"] = "appointments"; }
+
+@{
+    dynamic opts = Php.Coll((object?)(Php.Coll((object?)(offerings)).MapWithKeys((o_) => Php.Map(o_.ServiceOfferingID, Lang.T(o_.Service.ServiceName) + " · " + Lang.T(o_.Area.City))))).All();
+    projects = Php.Coll((object?)(Php.Coll((object?)(projects)).Filter((pj_) => Php.Coll((object?)(Php.Coll((object?)(offerings)).Pluck("area.city"))).Contains(pj_.Address.City)))).Values();
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "opts", opts }, { "crumbs", Php.List(Php.List(Lang.T("المزوّدون"), Php.Route(Url, "providers.index")), Php.List(pv.FullName, Php.Route(Url, "providers.show", pv)), Php.List(Lang.T("حجز موعد معاينة"))) }, { "title", Lang.T("حجز موعد معاينة") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-7"><div class="wz">
+<form method="post" action="@(Php.Route(Url, "owner.appointments.store"))">@Html.AntiForgeryToken()
+@if (Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("لا يمكن حجز الموعد بعد"))</b>@((Php.Truthy(errors.First("serviceOfferingID")) ? errors.First("serviceOfferingID") : (Php.Truthy(errors.First("projectID")) ? errors.First("projectID") : (Php.Truthy(errors.First("appointmentTime")) ? errors.First("appointmentTime") : Lang.T("صحّح الحقول المحدّدة بالأحمر ثم احجز الموعد.")))))</div></div><div style="height:26px"></div></text>}
+<h3>@(Lang.T("زيارة معاينة مع")) @(pv.FullName)</h3><p class="s2">@(Lang.T("الزيارة اختيارية، ويُثبَّت الموعد مباشرة لأنك تختار من الأوقات التي حدّدها المزوّد."))</p>
+@if (Php.Truthy(Php.Coll((object?)(offerings)).IsEmpty()) || Php.Truthy(Php.Coll((object?)(projects)).IsEmpty())) {<text>
+<div class="alert warn" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><div><b>@(Lang.T("لا يوجد لديك مشروع نشط في مدن هذا المزوّد"))</b>@(Lang.T("يقدّم المزوّد خدماته في")) @(Php.Coll((object?)(Php.Idx(card, "cities"))).Implode(Lang.T("، ")))@(Lang.T(". أنشئ مشروعًا بعنوان في إحدى هذه المدن أولًا."))</div></div>
+<div class="wz-f"><a class="btn btn-g" href="@(Php.Route(Url, "providers.show", pv))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a><a class="btn btn-p" href="@(Php.Route(Url, "owner.projects.create"))"><i class="bi bi-plus-lg"></i> @(Lang.T("إنشاء مشروع جديد"))</a></div>
+</text>} else {<text>
+@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "serviceOfferingID", Label = Lang.T("الخدمة"), Icon = "bi-tools", Options = opts, Value = pick, Placeholder = Lang.T("اختر الخدمة") })
+<div class="fld"><label>@(Lang.T("المشروع"))<em>*</em></label>@await Html.PartialAsync("~/Views/owner/_ProjectRadios.cshtml", new ViewDataDictionary(ViewData) { { "opts", opts } })</div>
+<div class="fld"><label>@(Lang.T("اليوم والوقت"))<em>*</em></label>
+  <input type="hidden" name="appointmentDate" value="@(OldInput.Old(ViewContext, "appointmentDate"))"><input type="hidden" name="appointmentTime" value="@(OldInput.Old(ViewContext, "appointmentTime"))">
+  <div class="slots" data-da-slots="@(Php.JsonEncode(calendar, Php.JSON_UNESCAPED_UNICODE))">
+    <div class="sl-days" role="listbox" aria-label="@(Lang.T("اليوم"))"></div>
+    <div class="sl-times" role="listbox" aria-label="@(Lang.T("الوقت"))"></div>
+    <div class="sl-empty" hidden><i class="bi bi-calendar-x"></i>@(Lang.T("لا توجد أوقات متاحة لهذا المزوّد خلال الأيام القادمة."))</div>
+  </div>
+  <div class="hint"><i class="bi bi-info-circle"></i><span>@(Lang.T("الأوقات المحجوزة أو غير المتاحة لا يمكن اختيارها. مدة الزيارة ساعة."))</span></div>
+  @if (errors.Has("appointmentDate")) { dynamic message = errors.First("appointmentDate"); <text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(message)</div></text>}
+  @if (errors.Has("appointmentTime")) { dynamic message = errors.First("appointmentTime"); <text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(message)</div></text>}
+</div>
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "description", Label = Lang.T("وصف المعاينة"), Icon = "bi-chat-left-text", Required = false, Area = true, Placeholder = Lang.T("مثال: معاينة الجدران قبل الدهان واختيار الألوان."), Hint = Lang.T("اختياري · حتى 500 حرف."), Attributes = Php.Map("maxlength", "500") })
+<div class="wz-f"><a class="btn btn-g" href="@(Php.Route(Url, "providers.show", pv))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ حجز الموعد…"))"><i class="bi bi-calendar-check"></i> @(Lang.T("احجز الموعد"))</button></div>
+</text>}
+</form></div></div><div class="col-5"><div class="pvl"><i class="bi bi-eye"></i>@(Lang.T("المزوّد"))</div>@await Html.PartialAsync("~/Views/Shared/_ProviderCard.cshtml", new ViewDataDictionary(ViewData) { { "opts", opts }, { "c", card } })</div></div><div style="height:80px"></div></div>

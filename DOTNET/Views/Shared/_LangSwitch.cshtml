@@ -1,0 +1,9 @@
+@{
+    dynamic cls = ViewData["cls"];
+}
+
+@{
+    dynamic daCur = Lang.Locale;
+    dynamic daOther = daCur == "ar" ? "en" : "ar";
+}
+<a class="lang-sw@(Php.Truthy(Php.Isset(() => cls)) ? " " + cls : "")" href="@(Php.Route(Url, "lang", daOther))" hreflang="@(daOther)" title="@(daOther == "en" ? "Switch to English" : "التبديل إلى العربية")" aria-label="@(daOther == "en" ? "Switch to English" : "التبديل إلى العربية")"><i class="bi bi-globe2"></i><span class="lg@(daCur == "ar" ? " on" : "")" lang="ar">ع</span><span class="lg@(daCur == "en" ? " on" : "")" lang="en">EN</span></a>

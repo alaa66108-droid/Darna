@@ -1,0 +1,22 @@
+@{
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic s = ViewData["s"];
+}
+
+@{
+    dynamic did = Php.Truthy(s.Exists) ? "svc-edit-" + s.ServiceID : "svc-add";
+    dynamic active = OldInput.Old(ViewContext, "_dialog") == did;
+    dynamic open = Php.Truthy(active) || Php.Request(Context, "dialog") == did;
+}
+@{ PushWriter(new StringWriter()); }
+  <form method="post" action="@(Php.Truthy(s.Exists) ? Php.Route(Url, "admin.services.update", s) : Php.Route(Url, "admin.services.store"))">@Html.AntiForgeryToken() @if (Php.Truthy(s.Exists)) {<text> <input type="hidden" name="_method" value="PUT" /> </text>}<input type="hidden" name="_dialog" value="@(did)">
+  <div class="body" style="padding-top:18px">
+@if (Php.Truthy(active) && Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("يرجى تصحيح الحقول المحدّدة"))</b>@(Fmt.FieldsToReview(Php.Count(errors.Keys())))</div></div><div style="height:18px"></div></text>}
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "serviceName", Id = did + "-name", Label = Lang.T("اسم الخدمة"), Icon = "bi-tools", Value = s.ServiceName, Isolated = !Php.Truthy(active), Attributes = Php.Map("minlength", "2", "maxlength", "80") })
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "description", Id = did + "-desc", Label = Lang.T("الوصف"), Icon = "bi-card-text", Value = s.Description, Isolated = !Php.Truthy(active), Area = true, Attributes = Php.Map("minlength", "10", "maxlength", "400") })
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "iconClass", Id = did + "-icon", Label = Lang.T("الأيقونة"), Icon = "bi-emoji-smile", Value = s.IconClass, Isolated = !Php.Truthy(active), Ltr = true, Hint = Lang.T("اسم أيقونة Bootstrap Icons مثل bi-paint-bucket."), Attributes = Php.Map("maxlength", "40", "pattern", "bi-[a-z0-9-]+") })
+  </div>
+  <div class="df"><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn ac" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("حفظ"))</button></div>
+  </form>
+@{ var __slot1 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = did, Title = Php.Truthy(s.Exists) ? Lang.T("تعديل الخدمة") : Lang.T("إضافة خدمة"), Text = Lang.T("تظهر الخدمة في قائمة البحث وفي عروض المزوّدين."), Tone = "ok", Icon = Php.Truthy(s.Exists) ? "bi-pencil" : "bi-plus-lg", Width = "640px", Open = open, Slot = __slot1 })

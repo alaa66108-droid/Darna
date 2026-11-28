@@ -1,0 +1,17 @@
+@{
+    dynamic c = ViewData["c"];
+}
+
+@{
+    dynamic p = Php.Idx(c, "provider");
+    dynamic r = Php.Idx(c, "rating");
+}
+<article class="pc">
+  <div class="pc-top"><div class="bg ph @(Php.Idx(c, "image"))"></div><div class="ov"></div><span class="badge wh" style="color:var(--green)"><i class="bi bi-patch-check-fill"></i>@(Lang.T("معتمد"))</span><span class="swatch">@(p.Ref)</span><span class="pc-av">@(p.Initials)</span></div>
+  <div class="pc-b">
+    <div><h3>@(p.FullName)</h3><div class="sv">@(Php.Idx(c, "servicesText"))</div></div>
+    <div class="facts"><span class="fact"><i class="bi bi-geo-alt-fill"></i>@(Php.Idx(c, "city"))</span><span class="fact"><i class="bi bi-calendar-check"></i>@Html.Raw(Php.PregReplace("/^(\\d+)/", "<bdi>$1</bdi>", Fmt.Count(p.YearsOfExperince, "year"))) @(Lang.T("خبرة"))</span></div>
+    <div class="rate">@await Html.PartialAsync("~/Views/Shared/Components/_Stars.cshtml", new StarsProps { Value = Php.Idx(r, "avg") })<b>@(Php.Truthy(Php.Idx(r, "count")) ? Php.NumberFormat(Php.Idx(r, "avg"), 1) : "-")</b><span>(@(Php.Truthy(Php.Idx(r, "count")) ? Fmt.Count(Php.Idx(r, "count"), "rating") : Lang.T("لا تقييمات بعد")))</span></div>
+    <div class="pc-f"><a class="btn btn-p btn-sm" href="@(Php.Route(Url, "providers.show", p))">@(Lang.T("عرض الملف")) <i class="bi bi-arrow-left"></i></a>@if (Php.Truthy(Contact.Visible(Context, Db, p.ServiceProviderID))) {<text><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Wa(p.WhatsappNumber))" target="_blank" rel="noopener" aria-label="@(Lang.T("واتساب"))"><i class="bi bi-whatsapp"></i></a><a class="btn btn-g btn-sm btn-ic" href="@(Fmt.Tel(p.PhoneNumber))" aria-label="@(Lang.T("اتصال"))"><i class="bi bi-telephone"></i></a></text>} else {<text> @await Html.PartialAsync("~/Views/Shared/_ContactLocked.cshtml", new ViewDataDictionary(ViewData) { { "p", p }, { "r", r } })</text>}</div>
+  </div>
+</article>

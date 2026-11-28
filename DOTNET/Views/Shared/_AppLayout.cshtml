@@ -1,0 +1,24 @@
+@{
+    var __layout = AppLayoutData.Compose(ViewContext, Context.RequestServices.GetRequiredService<Darana.Data.AppDbContext>(), Url);
+    dynamic daGuard = __layout.DaGuard, daUser = __layout.DaUser, daShell = __layout.DaShell, daBody = __layout.DaBody, daRoleLabel = __layout.DaRoleLabel, daAccountUrl = __layout.DaAccountUrl, daUnread = __layout.DaUnread;
+}
+<!doctype html>
+<html lang="@(Lang.Locale)" dir="@(Lang.Locale == "ar" ? "rtl" : "ltr")" @Html.Raw(Ui.Attrs(Context))>
+<head>
+@await Html.PartialAsync("~/Views/Shared/_Head.cshtml", new ViewDataDictionary(ViewData) { { "shell", daShell }, { "shared", true } })
+</head>
+<body class="@(daBody)">
+<div class="frame"><div class="app-bg"></div>@await Html.PartialAsync("~/Views/Shared/_AppHeader.cshtml")<div class="app-body">@RenderBody()</div>
+@Php.Stack(Context, "dialogs")
+@if (Php.Truthy(daUser)) {<text>
+<div id="logout-dialog" data-da-dialog hidden><div class="scrim"></div>
+<div class="dlg" role="alertdialog" aria-modal="true" aria-label="@(Lang.T("تسجيل الخروج"))">
+  <div class="dh"><span class="dic warn"><i class="bi bi-box-arrow-right"></i></span><div><h3>@(Lang.T("تسجيل الخروج؟"))</h3><p>@(Lang.T("سيتم إنهاء جلستك الحالية على هذا الجهاز، وستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى")) @(daGuard == "owner" ? Lang.T("مشاريعك") : Lang.T("حسابك")).</p></div></div>
+  <form class="df" method="post" action="@(Php.Route(Url, "logout"))">@Html.AntiForgeryToken()<button type="button" class="btn btn-g" data-da-close>@(Lang.T("إلغاء"))</button><button type="submit" class="btn btn-p"><i class="bi bi-box-arrow-right"></i> @(Lang.T("تسجيل الخروج"))</button></form>
+</div></div>
+</text>}
+@await Html.PartialAsync("~/Views/Shared/_Toasts.cshtml")
+</div>
+@Php.Stack(Context, "scripts")
+</body>
+</html>

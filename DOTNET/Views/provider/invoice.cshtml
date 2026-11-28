@@ -1,0 +1,29 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic p = ViewData["p"];
+    dynamic pay = ViewData["pay"];
+}
+
+@{ ViewData["title"] = Lang.T("فاتورة ") + pay.InvoiceRef; }
+@{ ViewData["nav"] = "account"; }
+@{ PushWriter(new StringWriter()); }<style media="print">.hdr,.da-backdrop,.crumbs,.da-noprint{display:none!important}.app-body{padding-top:0!important}.app-bg{display:none}</style>@{ Php.PushHtml(Context, "head", PopWriter().ToString()); }
+
+@{
+    dynamic s = pay.Subscription;
+    dynamic vat = Php.Config(Context, "darana.vat_rate");
+    dynamic net = Php.Round(pay.Amount / (1 + vat), 2);
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "s", s }, { "vat", vat }, { "net", net }, { "crumbs", Php.List(Php.List(Lang.T("الاشتراك"), Php.Route(Url, "provider.subscription")), Php.List(Lang.T("الفاتورة"))) }, { "title", Lang.T("فاتورة الاشتراك") }, { "keep", true }, { "sub", Lang.T("فاتورة ضريبية مبسّطة · ") + pay.InvoiceRef }, { "aside", Lang.T("<button type=\"button\" class=\"btn btn-p btn-lg da-noprint\" data-da-print><i class=\"bi bi-printer\"></i>طباعة الفاتورة</button>") } })
+<div class="wrap"><div class="dt"><div class="dt-h"><div><div class="r1"><span class="swatch">@(pay.InvoiceRef)</span><span class="badge ok"><i class="bi bi-check-circle-fill"></i>@(Lang.T("مدفوع"))</span></div>
+  <img class="inv-logo" src="@(Asset.V(Url, "img/logo.png"))" alt="@(Lang.T("دارنا - سكن يليق بك"))"><p>@(Lang.T("الجبيل، المنطقة الشرقية ·")) <bdi>info@@darna.sa</bdi></p></div><div class="dtile"><span class="d"><bdi>@(pay.PaymentDate.Day)</bdi></span><div><span class="lb">@(Lang.T("تاريخ الفاتورة"))</span><span class="m">@(DaDate.My(pay.PaymentDate))</span><small>@(DaDate.Weekday(pay.PaymentDate)) · <bdi>@(pay.PaymentDate.Format("H:i"))</bdi></small></div></div></div><div class="dt-b"><div class="g2c"><section class="ib"><h4><i class="bi bi-person-vcard"></i>@(Lang.T("فاتورة إلى"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("مزوّد الخدمة"))</div><div class="v">@(p.FullName)<span class="ref">@(p.Ref)</span></div></div>
+  <div class="ir"><div class="k">@(Lang.T("البريد الإلكتروني"))</div><div class="v"><bdi>@(p.Email)</bdi></div></div>
+  <div class="ir"><div class="k">@(Lang.T("الجوال"))</div><div class="v"><bdi>@(Fmt.Phone(p.PhoneNumber))</bdi></div></div></section><section class="ib"><h4><i class="bi bi-credit-card"></i>@(Lang.T("الدفع"))</h4>
+  <div class="ir"><div class="k">@(Lang.T("طريقة الدفع"))</div><div class="v">@(Php.Idx(Lang.Tr(Payment.METHODS), pay.PaymentMethod) ?? pay.PaymentMethod)</div></div>
+  <div class="ir"><div class="k">@(Lang.T("مرجع العملية"))</div><div class="v"><bdi>@(pay.TransactionRef)</bdi></div></div>
+  <div class="ir"><div class="k">@(Lang.T("الحالة"))</div><div class="v"><span class="badge ok">@(Lang.T("مدفوع"))</span></div></div></section></div>
+<div class="da-table-scroll" style="margin-top:24px"><table class="da-table"><thead><tr><th>@(Lang.T("البند"))</th><th>@(Lang.T("المدّة"))</th><th>@(Lang.T("الفترة"))</th><th>@(Lang.T("المبلغ"))</th></tr></thead><tbody>
+<tr><td><b>@(Lang.T(s.Plan.PlanName))</b><br><small style="color:var(--ink-2)">@(Lang.T(s.Plan.Description))</small></td><td>@(Fmt.Count(s.Plan.Duration, "month"))</td><td><bdi>@(DaDate.Human(s.StartDate))</bdi> – <bdi>@(DaDate.Human(s.EndDate))</bdi></td><td><bdi>@(Fmt.Money(net))</bdi> @(Lang.T("ر.س"))</td></tr>
+<tr><td colspan="3">@(Lang.T("ضريبة القيمة المضافة (15%)"))</td><td><bdi>@(Fmt.Money(Php.Round(pay.Amount - net, 2)))</bdi> @(Lang.T("ر.س"))</td></tr>
+<tr><td colspan="3"><b>@(Lang.T("الإجمالي شامل الضريبة"))</b></td><td><b><bdi>@(Fmt.Money(pay.Amount))</bdi> @(Lang.T("ر.س"))</b></td></tr>
+</tbody></table></div></div></div><div style="height:80px"></div></div>

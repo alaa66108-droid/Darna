@@ -1,0 +1,35 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic f = ViewData["f"];
+    dynamic moreCount = ViewData["moreCount"];
+    dynamic results = ViewData["results"];
+}
+
+@{ ViewData["title"] = Lang.T("مزوّدو الخدمة"); }
+@{ ViewData["nav"] = Php.Truthy(Actor.Guard(Context)) ? "providers" : "providers"; }
+
+@{
+    dynamic years = Php.Coll((object?)(Php.Coll((object?)(Php.Collect(Lang.Tr(ProviderSearch.YEARS)))).Map((y_) => Php.Idx(y_, 2)))).All();
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "years", years }, { "crumbs", Php.List(Php.List(Lang.T("مزوّدو الخدمة"))) }, { "title", Lang.T("مزوّدو الخدمة") } })
+<div class="wrap">
+<form method="get" action="@(Php.Route(Url, "providers.index"))">
+@await Html.PartialAsync("~/Views/Shared/_SearchBar.cshtml", new ViewDataDictionary(ViewData) { { "years", years }, { "asDiv", true }, { "sel", f }, { "moreCount", moreCount } })
+<div class="row g-4 more-filters" id="more-filters" style="margin-top:8px" hidden>
+  <div class="col-4">@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "years", Label = Lang.T("سنوات الخبرة"), Icon = "bi-calendar-check", Options = years, Value = Php.Idx(f, "years") ?? "", Placeholder = Lang.T("كل سنوات الخبرة"), Required = false, Attributes = Php.Map("data-da-autosubmit", true) })</div>
+  <div class="col-4">@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "rating", Label = Lang.T("التقييم"), Icon = "bi-star", Options = Lang.Tr(ProviderSearch.RATINGS), Value = Php.Idx(f, "rating") ?? "", Placeholder = Lang.T("كل التقييمات"), Required = false, Attributes = Php.Map("data-da-autosubmit", true) })</div>
+  <div class="col-4">@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "sort", Label = Lang.T("الترتيب"), Icon = "bi-sort-down", Options = Php.Map("rating", Lang.T("الأعلى تقييمًا"), "experience", Lang.T("الأكثر خبرة")), Value = Php.Idx(f, "sort") ?? "rating", Required = false, Attributes = Php.Map("data-da-autosubmit", true) })</div>
+</div>
+</form>
+<div class="lst-h" style="padding:6px 0 22px"><h3>@(Lang.T("نتائج البحث"))<small>(<bdi>@(results.Total())</bdi>)</small></h3>@if (Php.Truthy(Php.Count(Php.ArrayDiffKey(f, Php.Map("sort", 1))))) {<text><a class="btn btn-g btn-sm" href="@(Php.Route(Url, "providers.index"))"><i class="bi bi-x-lg"></i>@(Lang.T("مسح التصفية"))</a></text>}</div>
+@if (Php.Truthy(Php.Coll((object?)(results)).IsEmpty())) {<text>
+<div class="es"><img class="deco" src="@(Php.Asset(Url, "img/mark-deco.png"))" style="left:-60px;bottom:-70px;width:300px" alt=""><img class="deco" src="@(Php.Asset(Url, "img/mark-deco.png"))" style="right:-50px;top:-60px;width:230px" alt="">
+  <div class="art"><span class="c"><i class="bi bi-search"></i></span><span class="fl" style="left:20px;top:0"><i class="bi bi-hammer"></i></span><span class="fl" style="right:22px;top:36px"><i class="bi bi-paint-bucket"></i></span><span class="fl" style="left:6px;top:116px"><i class="bi bi-lightning-charge-fill"></i></span><span class="fl" style="right:8px;top:140px"><i class="bi bi-tree-fill"></i></span></div><h2>@(Lang.T("لا يوجد مزوّدون يطابقون بحثك"))</h2>
+  <p>@(Lang.T("جرّب مدينة أخرى أو خدمة قريبة، أو خفّف شروط التصفية لترى عددًا أكبر من المزوّدين المعتمدين."))</p>
+  <div class="btns"><a class="btn btn-p btn-lg" href="@(Php.Route(Url, "providers.index"))"><i class="bi bi-arrow-counterclockwise"></i>@(Lang.T("عرض كل المزوّدين"))</a></div></div>
+</text>} else {<text>
+<div class="row g-4">@foreach (dynamic c_ in Php.Iter((object?)(results))) {<text><div class="col-4">@await Html.PartialAsync("~/Views/Shared/_ProviderCard.cshtml", new ViewDataDictionary(ViewData) { { "years", years }, { "c", c_ }, { "c", c_ } })</div></text>}</div>
+@await Html.PartialAsync("~/Views/Shared/_Pager.cshtml", new ViewDataDictionary(ViewData) { { "years", years }, { "p", results } })
+</text>}
+<div style="height:80px"></div>
+</div>

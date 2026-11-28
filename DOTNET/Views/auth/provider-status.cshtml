@@ -1,0 +1,31 @@
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    dynamic p = ViewData["p"];
+    dynamic submitted = ViewData["submitted"];
+}
+
+@{ ViewData["title"] = Lang.T("حالة الحساب"); }
+@{ ViewData["photo"] = "status"; }
+
+@{
+    dynamic st = p.ApprovalStatus;
+    var __t1 = Status.Approval(st); dynamic bc = Php.At(__t1, 0); dynamic bl = Php.At(__t1, 1);
+    dynamic files = Php.Coll((object?)(p.Portfolio)).Count();
+}
+@if (st == "Approved") {<text>
+<div class="okic"><span><i class="bi bi-check-lg"></i></span></div><h1>@(Lang.T("تم اعتماد حسابك يا")) @(p.FirstName)</h1>
+<p class="sub">@(Lang.T("أصبح بإمكانك تسجيل الدخول والاشتراك في باقة ليظهر عرضك للملّاك."))</p>
+</text>} else if (st == "Rejected") {<text>
+<div class="okic wt"><span><i class="bi bi-x-lg"></i></span></div><h1>@(Lang.T("لم يُعتمد حسابك يا")) @(p.FirstName)</h1>
+<div class="alert err" role="alert" style="margin:0 0 24px"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("لم تُعتمد بياناتك"))</b>@(Lang.T("لم تُعتمد بياناتك. تواصل معنا لمعرفة السبب على")) <bdi>@(Php.Config(Context, "darana.support_email"))</bdi>.</div></div>
+</text>} else {<text>
+<div class="okic wt"><span><i class="bi bi-hourglass-split"></i></span></div><h1>@(Php.Truthy(submitted) ? Lang.T("تم استلام طلبك يا ") + p.FirstName : Lang.T("حسابك قيد المراجعة يا ") + p.FirstName)</h1>
+<p class="sub">@(Lang.T("حسابك الآن بانتظار اعتماد إدارة المنصّة. سنراسلك على")) <bdi>@(p.Email)</bdi> @(Lang.T("فور اكتمال المراجعة."))</p>
+</text>}
+<div class="acct"><div class="h"><span>@(Lang.T("حالة الحساب"))</span><span class="badge @(bc)">@if (bc == "warn") {<text><i class="bi bi-hourglass-split"></i></text>} else if (bc == "ok") {<text><i class="bi bi-check-circle-fill"></i></text>}@(bl)</span></div>
+  <div class="r"><span>@(Lang.T("الاسم"))</span><b>@(p.FullName)</b></div><div class="r"><span>@(Lang.T("نوع الحساب"))</span><b>@(Lang.T("مزوّد خدمة"))</b></div><div class="r"><span>@(Lang.T("ملفات المعرض"))</span><b>@(Fmt.Count(files, "file"))</b></div></div>
+<div class="tl3">
+  <div class="it done"><span class="d"><i class="bi bi-check-lg"></i></span><span class="ln"></span><div><b>@(Lang.T("تم استلام طلبك"))</b><span class="s">@(Lang.T("وصلت بياناتك ومعرض أعمالك إلى الإدارة."))</span></div></div>
+  <div class="it @(st == "Pending" ? "cur" : "done")"><span class="d">@if (st == "Pending") {<text> 2 </text>} else {<text><i class="bi bi-check-lg"></i></text>}</span><span class="ln"></span><div><b>@(Lang.T("مراجعة الإدارة"))</b><span class="s">@(st == "Pending" ? Lang.T("يراجع فريق المنصّة بياناتك وأعمالك الآن.") : Lang.T("راجع فريق المنصّة بياناتك وأعمالك."))</span></div></div>
+  <div class="it @(st == "Approved" ? "done" : "")"><span class="d">@if (st == "Approved") {<text><i class="bi bi-check-lg"></i></text>} else {<text> 3 </text>}</span><div><b>@(st == "Rejected" ? Lang.T("لم يُعتمد الحساب") : Lang.T("اعتماد الحساب"))</b><span class="s">@(st == "Rejected" ? Lang.T("تواصل معنا لمعرفة السبب وتحديث بياناتك.") : Lang.T("بعد الاعتماد تشترك في باقة ويظهر عرضك للملّاك."))</span></div></div></div>
+<div style="display:flex;gap:12px" data-da-stack><a class="btn btn-o btn-lg" href="@(Php.Route(Url, "home"))" style="flex:1">@(Lang.T("العودة للرئيسية"))</a><a class="btn btn-g btn-lg" href="@(Php.Route(Url, "login"))" style="flex:1">@(Lang.T("تسجيل الدخول"))</a></div>

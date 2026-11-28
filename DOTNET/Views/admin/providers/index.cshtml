@@ -1,0 +1,22 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    dynamic r = null;
+    dynamic providers = ViewData["providers"];
+    dynamic ratings = ViewData["ratings"];
+    dynamic visible = ViewData["visible"];
+}
+
+@{ ViewData["title"] = Lang.T("المزوّدون"); }
+@{ ViewData["nav"] = "providers"; }
+
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "crumbs", Php.List(Php.List(Lang.T("المزوّدون"))) }, { "title", Lang.T("مزوّدو الخدمة") }, { "aside", "<a class=\"btn btn-p btn-lg\" href=\"" + Php.Route(Url, "admin.providers.create") + Lang.T("\"><i class=\"bi bi-person-plus\"></i>إضافة مزوّد</a>") } })
+<div class="wrap">@await Html.PartialAsync("~/Views/admin/_Filters.cshtml", new ViewDataDictionary(ViewData) { { "statuses", Lang.Tr(Darana.Controllers.Admin.ProviderController.STATUSES) }, { "sorts", Lang.Tr(Darana.Controllers.Admin.ProviderController.SORTS) }, { "placeholder", Lang.T("الاسم أو البريد أو الجوال أو SP") } })
+<div class="da-table-scroll"><table class="da-table"><thead><tr><th>@(Lang.T("المزوّد"))</th><th>@(Lang.T("الخبرة"))</th><th>@(Lang.T("المدن"))</th><th>@(Lang.T("التقييم"))</th><th>@(Lang.T("البحث"))</th><th>@(Lang.T("الاعتماد"))</th><th>@(Lang.T("الحساب"))</th><th></th></tr></thead><tbody>
+@{ var __l1 = Php.Iter((object?)(providers)).ToList(); }
+@if (__l1.Count > 0) {foreach (dynamic p_ in __l1) {<text>@{
+    r = Php.Idx(ratings, p_.ServiceProviderID) ?? null;
+}
+<tr><td><b>@(p_.FullName)</b><br><small style="color:var(--ink-2)"><bdi>@(p_.Ref)</bdi> · <bdi>@(p_.Email)</bdi></small></td><td>@(Fmt.Count(p_.YearsOfExperince, "year"))</td><td>@((Php.Truthy(Php.Coll((object?)(Php.Coll((object?)(Php.Coll((object?)(Php.Coll((object?)(p_.Offerings)).Pluck("area.city"))).Unique())).Map((c_) => Lang.T(c_)))).Implode(Lang.T("، "))) ? Php.Coll((object?)(Php.Coll((object?)(Php.Coll((object?)(Php.Coll((object?)(p_.Offerings)).Pluck("area.city"))).Unique())).Map((c_) => Lang.T(c_)))).Implode(Lang.T("، ")) : "-"))</td><td>@if (Php.Truthy(r)) {<text><bdi>@(Php.NumberFormat(Php.Idx(r, "avg"), 1))</bdi> <small style="color:var(--ink-2)">(@(Php.Idx(r, "count")))</small></text>} else {<text> - </text>} @if (Php.Truthy(Php.StrStartsWith(Php.Str(Php.Request(Context, "sort")), "rating")) && (Php.Idx(r, "count") ?? 0) < Darana.Controllers.Admin.ProviderController.MIN_RATINGS) {<text><br><small class="badge mu">@(Lang.T("أقل من 10 تقييمات"))</small></text>}</td><td>@if (Php.Truthy(Php.InArray(p_.ServiceProviderID, visible))) {<text><span class="badge ok">@(Lang.T("ظاهر"))</span></text>} else {<text><span class="badge mu">@(Lang.T("غير ظاهر"))</span></text>}</td><td>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Approval(p_.ApprovalStatus) })</td><td>@await Html.PartialAsync("~/Views/Shared/Components/_Badge.cshtml", new BadgeProps { S = Status.Account(p_.AccountStatus) })</td>
+<td style="white-space:nowrap"><a class="btn @(p_.ApprovalStatus == "Pending" ? "btn-p" : "btn-o") btn-sm" href="@(Php.Route(Url, "admin.providers.show", p_))">@(p_.ApprovalStatus == "Pending" ? Lang.T("مراجعة") : Lang.T("عرض"))</a></td></tr>
+</text>}} else {<text><tr><td colspan="8" style="color:var(--ink-2)">@(Lang.T("لا توجد نتائج."))</td></tr></text>}
+</tbody></table></div>@await Html.PartialAsync("~/Views/Shared/_Pager.cshtml", new ViewDataDictionary(ViewData) { { "r", r }, { "p", providers } })<div style="height:80px"></div></div>

@@ -1,0 +1,67 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic i = ViewData["i"];
+    dynamic p = ViewData["p"];
+}
+
+@{ ViewData["title"] = Lang.T("ملفي المهني"); }
+@{ ViewData["nav"] = "account"; }
+
+@{
+    dynamic years = Php.List();
+    for (dynamic i_ = 0; i_ <= 30; i_++) {
+        Php.Set(years, i, Php.Str(i));
+    }
+    Php.Set(years, 31, "+30");
+    if (p.YearsOfExperince > 31) {
+        Php.Set(years, p.YearsOfExperince, Php.Str(p.YearsOfExperince));
+    }
+    dynamic infoKeys = Php.List("firstName", "lastName", "email", "phoneNumber", "DOB", "whatsappNumber", "yearsOfExperince", "socialMediaLink");
+    dynamic infoErr = Php.Count(Php.ArrayIntersect(errors.Keys(), infoKeys));
+    dynamic pwErr = errors.HasAny(Php.List("current_password", "password", "password_confirmation"));
+    dynamic rejected = Portfolio.Rejected(errors);
+    dynamic left = Php.Config(Context, "darana.portfolio_max_files") - Php.Coll((object?)(p.Portfolio)).Count();
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "years", years }, { "infoKeys", infoKeys }, { "infoErr", infoErr }, { "pwErr", pwErr }, { "rejected", rejected }, { "left", left }, { "crumbs", Php.List(Php.List(Lang.T("ملفي المهني"))) }, { "title", Lang.T("ملفي المهني") }, { "sub", Lang.T("بياناتك الشخصية والمهنية ومعرض أعمالك كما يراها الملّاك.") }, { "aside", "<a class=\"btn btn-o btn-lg\" href=\"" + Php.Route(Url, "providers.show", p) + Lang.T("\"><i class=\"bi bi-eye\"></i>عرض ملفي كما يراه الملّاك</a>") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-7"><div class="wz">
+<form method="post" action="@(Php.Route(Url, "provider.profile.update"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="PUT" />
+@if (Php.Truthy(infoErr)) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("يرجى تصحيح الحقول المحدّدة"))</b>@(Fmt.FieldsToReview(infoErr))</div></div><div style="height:22px"></div></text>}
+<h3>@(Lang.T("بيانات الحساب"))</h3><p class="s2">@(p.Ref) @(Lang.T("· مزوّد خدمة معتمد منذ")) @(DaDate.Human(p.RegistrationDate)).</p>
+<div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "firstName", Label = Lang.T("الاسم الأول"), Icon = "bi-person", Value = p.FirstName, Attributes = Php.Map("minlength", "2", "maxlength", "50") })@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "lastName", Label = Lang.T("الاسم الأخير"), Icon = "bi-person", Value = p.LastName, Attributes = Php.Map("minlength", "2", "maxlength", "50") })<div class="full">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "email", Label = Lang.T("البريد الإلكتروني"), Icon = "bi-envelope", Type = "email", Value = p.Email, Ltr = true, Attributes = Php.Map("maxlength", "150") })</div><div>@await Html.PartialAsync("~/Views/Shared/Components/_Phone.cshtml", new PhoneProps { Value = p.PhoneNumber })</div><div>@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "DOB", Label = Lang.T("تاريخ الميلاد"), Icon = "bi-calendar-event", Type = "date", Value = p.DOB.ToDateString(), Attributes = Php.Map("max", $"{Html.Encode(DateTime.Now.SubYears(18).ToDateString())}", "min", "1940-01-02") })</div></div>
+<h3 style="margin-top:8px">@(Lang.T("البيانات المهنية"))</h3><p class="s2">@(Lang.T("تظهر للملّاك في ملفك وفي نتائج البحث."))</p>
+<div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Phone.cshtml", new PhoneProps { Name = "whatsappNumber", Label = Lang.T("رقم واتساب"), Whatsapp = true, Value = p.WhatsappNumber, Hint = Lang.T("يستخدمه الملّاك للتواصل المباشر معك عبر واتساب.") })@await Html.PartialAsync("~/Views/Shared/Components/_Select.cshtml", new SelectProps { Name = "yearsOfExperince", Label = Lang.T("سنوات الخبرة"), Icon = "bi-calendar-check", Options = years, Value = p.YearsOfExperince, Placeholder = Lang.T("مثال: 8") })@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "socialMediaLink", Label = Lang.T("رابط وسائل التواصل"), Icon = "bi-link-45deg", Value = p.SocialMediaLink, Placeholder = "https://instagram.com/…", Required = false, Ltr = true, Hint = Lang.T("اختياري · حساب انستغرام أو موقع يعرض أعمالك."), Attributes = Php.Map("maxlength", "255") })</div>
+<div class="wz-f"><span></span><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("حفظ الملف"))</button></div>
+</form></div>
+<div class="wz" style="margin-top:24px">
+<form method="post" action="@(Php.Route(Url, "provider.password"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="PUT" />
+@if (Php.Truthy(pwErr)) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر تغيير كلمة المرور"))</b>@(Lang.T("صحّح الحقول المحدّدة بالأحمر ثم حاول مرة أخرى."))</div></div><div style="height:22px"></div></text>}
+<h3>@(Lang.T("تغيير كلمة المرور"))</h3><p class="s2">@(Lang.T("8 أحرف على الأقل وتضم حرفًا ورقمًا، ولا تحتوي رقم جوالك أو بريدك."))</p>
+@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Name = "current_password", Label = Lang.T("كلمة المرور الحالية"), Autocomplete = "current-password", Minlength = null })@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Label = Lang.T("كلمة المرور الجديدة"), Meter = true })<div style="height:22px"></div>@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Name = "password_confirmation", Label = Lang.T("تأكيد كلمة المرور"), Minlength = null })
+<div class="wz-f"><span></span><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-shield-lock"></i> @(Lang.T("تغيير كلمة المرور"))</button></div>
+</form></div>
+<div class="dec no" style="margin-top:24px;border-radius:var(--r)"><span class="ic"><i class="bi bi-trash3"></i></span><div><b>@(Lang.T("حذف الحساب"))</b><span class="s">@(Lang.T("يُخفى ملفك وعروضك من البحث، وتُعتذر الطلبات المعلّقة، وتبقى خدماتك وتقييماتك السابقة بدون اسمك."))</span></div>
+  <div class="bt"><button type="button" class="btn rj" data-da-open="#delete-account"><i class="bi bi-trash3"></i>@(Lang.T("حذف الحساب"))</button></div></div>
+</div>
+<div class="col-5" id="portfolio"><div class="wz">
+<form method="post" action="@(Php.Route(Url, "provider.portfolio.store"))" enctype="multipart/form-data">@Html.AntiForgeryToken()
+@if (Php.Truthy(rejected) || Php.Truthy(errors.Has("portfolio"))) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("بعض الحقول تحتاج تصحيحًا"))</b>@(Lang.T("استبدل الملف المرفوض ثم ارفعه من جديد."))</div></div><div style="height:22px"></div></text>}
+<h3>@(Lang.T("معرض الأعمال"))</h3><p class="s2">@(Lang.T("من ملف إلى")) @(Php.Config(Context, "darana.portfolio_max_files")) @(Lang.T("ملفات · PDF أو JPG أو PNG حتى 10 ميغابايت للملف."))</p>
+<div class="da-files">@foreach (dynamic f_ in Php.Iter((object?)(p.Portfolio))) {<text><div class="fl"><span class="fi"><i class="bi @(f_.Icon)"></i></span><div class="bd"><b><a href="@(f_.Url)" target="_blank" rel="noopener" style="color:inherit">@(f_.FileName)</a></b><small><bdi>@(f_.SizeMb)</bdi> @(Lang.T("ميغابايت ·")) @(f_.FileType) · @(DaDate.Human(f_.LastUpdatedDate))</small></div>@if (Php.Coll((object?)(p.Portfolio)).Count() > 1) {<text><button type="submit" form="del-file-@(f_.PortfolioFileID)" class="x" aria-label="@(Lang.T("حذف الملف"))"><i class="bi bi-x-lg"></i></button></text>} else {<text><i class="bi bi-check-circle-fill" style="color:var(--green)"></i></text>}</div></text>}</div>
+@if (left > 0) {<text>
+<div class="fld" style="margin:18px 0 0"><label class="dz@(Php.Truthy((Php.Truthy(rejected) || Php.Truthy(errors.Has("portfolio")))) ? " err" : "")" data-da-drop data-max-mb="10" data-max-files="@(left)"><div class="ic"><i class="bi bi-cloud-arrow-up"></i></div><b>@(Lang.T("اسحب الملفات هنا أو")) <u>@(Lang.T("اخترها من جهازك"))</u></b><span>@(Lang.T("PDF أو JPG أو PNG · حتى")) <bdi>10</bdi> @(Lang.T("ميغابايت للملف ·")) <bdi>@(left)</bdi> @(left == 1 ? Lang.T("ملف متبقٍّ") : Lang.T("ملفات متبقية"))</span><input type="file" class="da-hide" name="portfolio[]" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></label><div data-da-files class="da-files">@foreach (dynamic r_ in Php.Iter((object?)(rejected))) {<text><div class="fl err"><span class="fi"><i class="bi @(Php.Idx(r_, "icon"))"></i></span><div class="bd"><b>@(Php.Idx(r_, "name"))</b><small>@(Php.Idx(r_, "msg"))</small></div></div></text>}</div>@if (errors.Has("portfolio")) { dynamic message = errors.First("portfolio"); <text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(message)</div></text>}</div>
+<div class="wz-f"><span></span><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الرفع…"))"><i class="bi bi-cloud-arrow-up"></i> @(Lang.T("رفع الملفات"))</button></div>
+</text>} else {<text>
+<div class="note" style="margin-top:18px"><i class="bi bi-info-circle-fill"></i><span>@(Lang.T("وصلت إلى الحد الأقصى ("))@(Php.Config(Context, "darana.portfolio_max_files")) @(Lang.T("ملفات). احذف ملفًا لرفع ملف جديد."))</span></div>
+</text>}
+</form>
+@foreach (dynamic f_ in Php.Iter((object?)(p.Portfolio))) {<text><form id="del-file-@(f_.PortfolioFileID)" method="post" action="@(Php.Route(Url, "provider.portfolio.destroy", f_))" data-da-confirm="@(Lang.T("حذف هذا الملف من معرض أعمالك؟"))" hidden>@Html.AntiForgeryToken() <input type="hidden" name="_method" value="DELETE" /></form></text>}
+</div></div></div>@await Html.PartialAsync("~/Views/provider/_Subscription.cshtml", new ViewDataDictionary(ViewData) { { "years", years }, { "infoKeys", infoKeys }, { "infoErr", infoErr }, { "pwErr", pwErr }, { "rejected", rejected }, { "left", left } })
+<div style="height:80px"></div></div>
+@{ PushWriter(new StringWriter()); }
+@{ PushWriter(new StringWriter()); }
+  <form method="post" action="@(Php.Route(Url, "provider.account.destroy"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="DELETE" /><div class="body" style="padding-top:18px">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "confirm_email", Label = Lang.T("البريد الإلكتروني"), Icon = "bi-envelope", Type = "email", Placeholder = p.Email, Ltr = true, Attributes = Php.Map("autocomplete", "off") })</div>
+  <div class="df"><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn rj" data-da-busy="@(Lang.T("جارٍ الحذف…"))"><i class="bi bi-trash3"></i> @(Lang.T("حذف الحساب"))</button></div></form>
+@{ var __slot1 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "delete-account", Title = Lang.T("حذف حسابك نهائيًا؟"), Text = Lang.T("لا يمكن التراجع عن هذه الخطوة. اكتب بريدك الإلكتروني للتأكيد."), Tone = "err", Icon = "bi-trash3", Width = "600px", Open = errors.Has("confirm_email"), Slot = __slot1 })
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }

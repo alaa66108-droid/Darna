@@ -1,0 +1,56 @@
+@{
+    Layout = "~/Views/Shared/_AppLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic addresses = ViewData["addresses"];
+    dynamic edit = ViewData["edit"];
+    dynamic o = ViewData["o"];
+}
+
+@{ ViewData["title"] = Lang.T("حسابي"); }
+@{ ViewData["nav"] = "account"; }
+
+@{
+    dynamic profileErr = errors.HasAny(Php.List("firstName", "lastName", "email", "phoneNumber", "DOB"));
+    dynamic pwErr = errors.HasAny(Php.List("current_password", "password", "password_confirmation"));
+    dynamic addrErr = errors.HasAny(Php.List("region", "city", "district", "street", "postalCode"));
+}
+@await Html.PartialAsync("~/Views/Shared/_Ptitle.cshtml", new ViewDataDictionary(ViewData) { { "profileErr", profileErr }, { "pwErr", pwErr }, { "addrErr", addrErr }, { "crumbs", Php.List(Php.List(Lang.T("حسابي"))) }, { "title", Lang.T("حسابي") }, { "sub", Lang.T("بياناتك الشخصية وكلمة المرور وعناوينك المحفوظة.") } })
+<div class="wrap"><div class="row g-4 align-items-start"><div class="col-7"><div class="wz">
+<form method="post" action="@(Php.Route(Url, "owner.account.update"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="PUT" />
+@if (Php.Truthy(profileErr)) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("يرجى تصحيح الحقول المحدّدة"))</b>@(Fmt.FieldsToReview(Php.Count(Php.ArrayIntersect(errors.Keys(), Php.List("firstName", "lastName", "email", "phoneNumber", "DOB")))))</div></div><div style="height:22px"></div></text>}
+<h3>@(Lang.T("بيانات الحساب"))</h3><p class="s2">@(Lang.T("نوع الحساب: مالك منزل · مسجّل منذ")) @(DaDate.Human(o.RegistrationDate)).</p>
+<div class="g2">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "firstName", Label = Lang.T("الاسم الأول"), Icon = "bi-person", Value = o.FirstName, Attributes = Php.Map("minlength", "2", "maxlength", "50", "autocomplete", "given-name") })@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "lastName", Label = Lang.T("الاسم الأخير"), Icon = "bi-person", Value = o.LastName, Attributes = Php.Map("minlength", "2", "maxlength", "50", "autocomplete", "family-name") })<div class="full">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "email", Label = Lang.T("البريد الإلكتروني"), Icon = "bi-envelope", Type = "email", Value = o.Email, Ltr = true, Attributes = Php.Map("maxlength", "150", "autocomplete", "email") })</div><div>@await Html.PartialAsync("~/Views/Shared/Components/_Phone.cshtml", new PhoneProps { Value = o.PhoneNumber })</div><div>@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "DOB", Label = Lang.T("تاريخ الميلاد"), Icon = "bi-calendar-event", Type = "date", Value = o.DOB.ToDateString(), Attributes = Php.Map("max", $"{Html.Encode(DateTime.Now.SubYears(18).ToDateString())}", "min", "1940-01-02") })</div></div>
+<div class="wz-f"><span></span><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("حفظ البيانات"))</button></div>
+</form></div>
+<div class="wz" style="margin-top:24px">
+<form method="post" action="@(Php.Route(Url, "owner.account.password"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="PUT" />
+@if (Php.Truthy(pwErr)) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("تعذّر تغيير كلمة المرور"))</b>@(Lang.T("صحّح الحقول المحدّدة بالأحمر ثم حاول مرة أخرى."))</div></div><div style="height:22px"></div></text>}
+<h3>@(Lang.T("تغيير كلمة المرور"))</h3><p class="s2">@(Lang.T("8 أحرف على الأقل وتضم حرفًا ورقمًا، ولا تحتوي رقم جوالك أو بريدك."))</p>
+@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Name = "current_password", Label = Lang.T("كلمة المرور الحالية"), Autocomplete = "current-password", Minlength = null })@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Label = Lang.T("كلمة المرور الجديدة"), Meter = true })<div style="height:22px"></div>@await Html.PartialAsync("~/Views/Shared/Components/_Password.cshtml", new PasswordProps { Name = "password_confirmation", Label = Lang.T("تأكيد كلمة المرور"), Minlength = null })
+<div class="wz-f"><span></span><button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-shield-lock"></i> @(Lang.T("تغيير كلمة المرور"))</button></div>
+</form></div>
+<div class="dec no" style="margin-top:24px;border-radius:var(--r)"><span class="ic"><i class="bi bi-trash3"></i></span><div><b>@(Lang.T("حذف الحساب"))</b><span class="s">@(Lang.T("تُحذف مشاريعك من القوائم وتُلغى مواعيدك القادمة، وتبقى طلباتك وتقييماتك السابقة بدون اسمك."))</span></div>
+  <div class="bt"><button type="button" class="btn rj" data-da-open="#delete-account"><i class="bi bi-trash3"></i>@(Lang.T("حذف الحساب"))</button></div></div>
+</div>
+<div class="col-5" id="addresses"><div class="lst"><div class="lst-h"><h3>@(Lang.T("عناويني"))<small>(<bdi>@(Php.Coll((object?)(addresses)).Count())</bdi>)</small></h3></div>
+@foreach (dynamic a_ in Php.Iter((object?)(addresses))) {<text>
+<div class="rq@(Php.Truthy(edit) && edit.AddressID == a_.AddressID ? " on" : "")"><span class="av av-s"><i class="bi bi-geo-alt-fill"></i></span>
+  <div class="bd"><div class="t1"><b class="nm">@(a_.Line1)</b>@if (Php.Truthy(a_.ProjectsCount)) {<text><span class="badge br">@(Fmt.Count(a_.ProjectsCount, "project"))</span></text>}</div>
+    <div class="t2">@(a_.Line2)</div>
+    <div class="t3"><a class="btn btn-g btn-sm" href="@(Php.Route(Url, "owner.account", Php.Map("edit", a_.AddressID)))#addresses"><i class="bi bi-pencil"></i>@(Lang.T("تعديل"))</a>@if (!Php.Truthy(a_.ProjectsCount) && Php.Coll((object?)(addresses)).Count() > 1) {<text><form method="post" action="@(Php.Route(Url, "owner.addresses.destroy", a_))" class="inline" data-da-confirm="@(Lang.T("حذف هذا العنوان؟"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="DELETE" /><button type="submit" class="btn btn-g btn-sm"><i class="bi bi-trash3"></i>@(Lang.T("حذف"))</button></form></text>}</div></div></div>
+</text>}
+</div>
+<div class="wz" style="margin-top:24px">
+<form method="post" action="@(Php.Truthy(edit) ? Php.Route(Url, "owner.addresses.update", edit) : Php.Route(Url, "owner.addresses.store"))">@Html.AntiForgeryToken() @if (Php.Truthy(edit)) {<text> <input type="hidden" name="_method" value="PUT" /> </text>}
+@if (Php.Truthy(addrErr)) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("بعض بيانات العنوان تحتاج تصحيحًا"))</b>@(Lang.T("تحقّق من الشارع والرمز البريدي ثم احفظ العنوان."))</div></div><div style="height:22px"></div></text>}
+<h3>@(Php.Truthy(edit) ? Lang.T("تعديل العنوان") : Lang.T("إضافة عنوان جديد"))</h3><p class="s2">@(Lang.T("أدخل بيانات العنوان كما هي في العنوان الوطني."))</p>
+@await Html.PartialAsync("~/Views/Shared/_AddressFields.cshtml", new ViewDataDictionary(ViewData) { { "profileErr", profileErr }, { "pwErr", pwErr }, { "addrErr", addrErr }, { "a", Php.Truthy(edit) ? Php.Coll((object?)(edit)).ToArray() : Php.List() }, { "p", "ad-" } })
+<div class="wz-f">@if (Php.Truthy(edit)) {<text><a class="btn btn-g" href="@(Php.Route(Url, "owner.account"))#addresses">@(Lang.T("إلغاء"))</a></text>} else {<text><span></span></text>}<button type="submit" class="btn btn-p" data-da-busy="@(Lang.T("جارٍ الحفظ…"))"><i class="bi bi-check2"></i> @(Php.Truthy(edit) ? Lang.T("حفظ العنوان") : Lang.T("إضافة العنوان"))</button></div>
+</form></div></div></div><div style="height:80px"></div></div>
+@{ PushWriter(new StringWriter()); }
+@{ PushWriter(new StringWriter()); }
+  <form method="post" action="@(Php.Route(Url, "owner.account.destroy"))">@Html.AntiForgeryToken() <input type="hidden" name="_method" value="DELETE" /><div class="body" style="padding-top:18px">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new FieldProps { Name = "confirm_email", Label = Lang.T("البريد الإلكتروني"), Icon = "bi-envelope", Type = "email", Placeholder = o.Email, Ltr = true, Attributes = Php.Map("autocomplete", "off") })</div>
+  <div class="df"><button type="button" class="btn btn-g" data-da-close>@(Lang.T("رجوع"))</button><button type="submit" class="btn rj" data-da-busy="@(Lang.T("جارٍ الحذف…"))"><i class="bi bi-trash3"></i> @(Lang.T("حذف الحساب"))</button></div></form>
+@{ var __slot1 = new HtmlString(PopWriter().ToString()); }
+@await Html.PartialAsync("~/Views/Shared/Components/_Dialog.cshtml", new DialogProps { Id = "delete-account", Title = Lang.T("حذف حسابك نهائيًا؟"), Text = Lang.T("لا يمكن التراجع عن هذه الخطوة. اكتب بريدك الإلكتروني للتأكيد."), Tone = "err", Icon = "bi-trash3", Width = "600px", Open = errors.Has("confirm_email"), Slot = __slot1 })
+@{ Php.PushHtml(Context, "dialogs", PopWriter().ToString()); }

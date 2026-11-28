@@ -1,0 +1,13 @@
+@{
+    dynamic aside = ViewData["aside"];
+    dynamic badge = ViewData["badge"];
+    dynamic crumbs = ViewData["crumbs"];
+    dynamic keep = ViewData["keep"];
+    dynamic sub = ViewData["sub"];
+    dynamic title = ViewData["title"];
+}
+
+@{
+    dynamic home = Php.Truthy(Actor.Guard(Context)) ? Actor.Home(Url, Context) : Php.Route(Url, "home");
+}
+<div class="wrap"><div class="ptitle@(!Php.Truthy(Php.Empty(aside)) ? " flex" : "")"><div><div><nav class="crumbs" aria-label="@(Lang.T("مسار التنقل"))"><a href="@(home)"><span>@(Lang.T("الرئيسية"))</span></a>@foreach (var (i_, c_) in Php.Each((object?)(crumbs))) {<text><i class="bi bi-chevron-left"></i>@if (i_ == Php.Count(crumbs) - 1) {<text><b>@(Php.Idx(c_, 0))</b></text>} else if (!Php.Truthy(Php.Empty(Php.Idx(c_, 1)))) {<text><a href="@(Php.Idx(c_, 1))"><span>@(Php.Idx(c_, 0))</span></a></text>} else {<text><span>@(Php.Idx(c_, 0))</span></text>} </text>}</nav></div><h1>@(title)@if (!Php.Truthy(Php.Empty(badge))) {<text> @Html.Raw(badge)</text>}</h1>@if (!Php.Truthy(Php.Empty(sub)) && !Php.Truthy(Php.Empty(keep))) {<text><p>@(sub)</p></text>}</div>@if (!Php.Truthy(Php.Empty(aside))) {<text>@Html.Raw(aside)</text>}</div></div>

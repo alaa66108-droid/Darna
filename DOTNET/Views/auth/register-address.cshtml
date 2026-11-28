@@ -1,0 +1,13 @@
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    var errors = ViewErrorBag.From(ViewContext);
+    dynamic data = ViewData["data"];
+}
+
+@{ ViewData["title"] = Lang.T("عنوان السكن"); }
+@{ ViewData["photo"] = "owner"; }
+
+@await Html.PartialAsync("~/Views/auth/_Stepper.cshtml", new ViewDataDictionary(ViewData) { { "step", 2 }, { "type", "owner" } })<h1 style="font-size:32px">@(Lang.T("عنوان السكن"))</h1><p class="sub" style="margin-bottom:24px">@(Lang.T("سيكون عنوانك الأول المحفوظ، وتستطيع إضافة عناوين أخرى لاحقًا."))</p>
+<form method="post" action="@(Php.Route(Url, "register.owner.address.store"))">@Html.AntiForgeryToken()
+@if (Php.Truthy(errors.Any())) {<text><div class="alert err" role="alert"><i class="bi bi-exclamation-octagon-fill"></i><div><b>@(Lang.T("بعض بيانات العنوان تحتاج تصحيحًا"))</b>@(Lang.T("تحقّق من الشارع والرمز البريدي ثم احفظ العنوان."))</div></div><div style="height:22px"></div></text>}
+@await Html.PartialAsync("~/Views/Shared/_AddressFields.cshtml", new ViewDataDictionary(ViewData) { { "a", data } })<div style="height:6px"></div><div style="display:flex;gap:12px"><a class="btn btn-g btn-lg" href="@(Php.Route(Url, "register.owner"))"><i class="bi bi-arrow-right"></i> @(Lang.T("رجوع"))</a><button type="submit" class="btn btn-p btn-lg" style="flex:1" data-da-busy="@(Lang.T("جارٍ إنشاء الحساب…"))"><i class="bi bi-check2-circle"></i> @(Lang.T("إنشاء الحساب"))</button></div></form>

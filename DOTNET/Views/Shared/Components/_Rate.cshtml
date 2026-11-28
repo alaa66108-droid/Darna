@@ -1,0 +1,13 @@
+@model Darana.ViewModels.Components.RateProps
+@{
+    dynamic name = Model.Name;
+    dynamic label = Model.Label;
+    dynamic value = Model.Value;
+    var errors = ViewErrorBag.From(ViewContext);
+}
+
+@{
+    dynamic err = errors.Has(name);
+    dynamic val = Php.Int(OldInput.Old(ViewContext, name, value));
+}
+<div class="fld"><label>@(label)<em>*</em></label><div class="da-stars@(Php.Truthy(err) ? " err" : "")" role="radiogroup" aria-label="@(label)">@for (dynamic i_ = 5; i_ >= 1; i_--) {<text><input type="radio" class="da-hide" id="@(name)-@(i_)" name="@(name)" value="@(i_)" @Html.Raw(val == i_ ? "checked" : "") required><label for="@(name)-@(i_)" title="@(i_)"><i class="bi bi-star-fill"></i></label></text>}</div>@if (Php.Truthy(err)) {<text><div class="fmsg" role="alert"><i class="bi bi-exclamation-circle-fill"></i>@(errors.First(name))</div></text>}</div>
